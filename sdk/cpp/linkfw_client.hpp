@@ -1,0 +1,355 @@
+// 接入框架的 C++ 客户端（开发计划 L4-2）：只依赖 Protocol Buffers 与系统套接字，单个头文件。TCP、二进制编码。
+// 消息类型用 protoc 从应用的消息定义生成（海洋：oceansim_link.proto），框架自己的报文用 linkfw.proto 生成。
+//
+//   linkfw::client::Options o; o.name = "my-controller"; o.points = {"control"};
+//   （这里的 "control" 是旧接入点 control：只在接入设置的绑定表或基准运行里开放；新建仿真的运行只开 control-runtime-v1，那里用 first_controller.py（连接旧接入点会被拒绝，拒绝信息列出本次开放的接入点）。）
+//   linkfw::client::Client link(o);                          // 握手；被拒时抛 linkfw::client::Rejected
+//   std::uint32_t period; linkfw::client::Batch data;
+//   while (link.next_period(&period, &data)) {               // 每个周期一次：data 是这个周期收到的报文（通道名 → 报文）
+//       oceansim::link::v1::VehicleState state; data.at("vehicle.state").as(&state);
+//       oceansim::link::v1::Wrench out; ...; link.publish("cmd.wrench", period, out);
+//   }
+//   // 运行结束：next_period 返回 false，原因在 link.bye()
+//
+// 多参与者运行（ADR-0143，1.3 起）：Options 另有 identity（control | observer | director）、participants（要绑的参与者标识）。
+//   options.points = {"control-runtime-v1"}; options.participants = {"auv-1", "auv-2"};
+//   linkfw::client::Client link(options);                    // link.participants()：绑到的参与者（标识、帧头的实例号、控制周期）
+//   linkfw::client::Message m;
+//   while (link.receive(&m)) { ...; link.publish("control.output", m.period, out, m.instance); }   // m.instance、m.participant 说明是哪个参与者的
+// - identity、participants 都不写时取环境变量 OCEANSIM_LINK_PARTICIPANTS（逗号分隔）：老程序不改代码也能选参与者。都没有时握手和以前逐字节相同。
+// - 新字段按 linkfw_participants.proto 的号（11、12）写在握手里，只要 linkfw.pb.h，不用另生成文件。旧平台（ADR-0143 以前）不认这两个号，
+//   当没写：只绑一个参与者时就是退回老握手（legacy() 为 true）；绑几个参与者、导调在旧平台上表达不了，断开并抛 Rejected。
+// - 导调：identity = "director"，token 填导调令牌；指令发在世界一层（kWorldInstance）的 director.command 上（消息类型 oceansim_world.proto）。
+// - 用了新字段时自动发心跳（heartbeat_seconds，缺省 2 s 没收到报文发一次 ping），导调暂停很久、等别的程序时连接不会因 10 s 没报文被断开。
+//
+// 帧：24 字节帧头（小端）+ 载荷，见契约第 1 节。
+#pragma once
+#include "linkfw.pb.h"
+
+#include <google/protobuf/unknown_field_set.h>
+
+#include <chrono>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#if defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#else
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <netinet/tcp.h>
+#include <sys/select.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#endif
+
+namespace linkfw::client {
+
+inline constexpr const char* kSdkVersion = "1.3";                       // 本客户端的版本（1.2：#1803b 起自动声明 observation-source.v1、报版本；1.3：多参与者运行，ADR-0143）
+inline constexpr const char* kObservationSource = "observation-source.v1"; // 认得正式运行的测量格式（ADR-0131）
+inline constexpr const char* kControlPoint = "control-runtime-v1";
+inline constexpr const char* kParticipantsEnv = "OCEANSIM_LINK_PARTICIPANTS"; // 程序自己不写 identity、participants 时从这里取要绑的参与者
+inline constexpr std::uint16_t kWorldInstance = 65535;                  // 世界一层（全局观察、导调）的实例号
+
+class Error : public std::runtime_error { public: using std::runtime_error::runtime_error; };
+class Rejected : public Error {
+public:
+    Rejected(std::string reason, std::string detail, const std::string& hint = {})
+        : Error(reason + (detail.empty() ? "" : "：" + detail) + hint), reason(std::move(reason)), detail(std::move(detail)) {}
+    std::string reason, detail;
+};
+
+// 欢迎报文里绑到的一个参与者（linkfw_participants.proto 的 ParticipantGrant）
+struct Participant {
+    std::string id;
+    std::uint16_t instance = 0;                 // 帧头的实例号（参与者在列表里的位置）
+    std::uint32_t control_period_steps = 1;     // 每几步交一次指令：只在这些步收到 control.input
+};
+
+struct Options {
+    std::string name, version, language = "c++", host = "127.0.0.1";
+    unsigned short port = 6100;
+    std::vector<std::string> points;            // 空 = 只读订阅
+    std::vector<std::string> subscribes;        // 空 = 接入点提供的全部
+    std::uint32_t instance = 0;
+    std::string token;                          // 跨机接入（L4-3）：平台设了令牌时，从别的机器接入要带上
+    std::vector<std::string> capabilities;      // 愿意接收的可选格式（ADR-0130），如 "sensor-samples.v2"：外控输入的传感器样本带索引，读法见 sensor_samples.hpp；
+                                                // "sensor-samples.v3"（ADR-0136）：样本另带秒时间和失效种类
+    // 多参与者运行（ADR-0143）
+    std::string identity;                       // control | observer | director；空 = 老规则（有接入点是控制，没有是观察）
+    std::vector<std::string> participants;      // 要绑的参与者标识；identity、participants 都空时取环境变量 OCEANSIM_LINK_PARTICIPANTS
+    double heartbeat_seconds = -1;              // 等报文时这么久没收到就发一次 ping：< 0 = 用了新字段时 2 s，否则不发（和以前一样）；0 = 不发
+};
+
+struct Message {
+    std::string channel;
+    std::uint32_t period = 0;
+    std::string payload;                        // 二进制编码
+    std::uint16_t instance = 0;                 // 帧头的实例号
+    std::string participant;                    // 它属于哪个参与者（世界一层、老握手为空）
+    template <class T> bool as(T* out) const { return out->ParseFromString(payload); }
+};
+using Batch = std::map<std::string, Message>;
+
+class Client {
+public:
+    explicit Client(const Options& options) : options_instance_(options.instance), instance_(static_cast<std::uint16_t>(options.instance)) {
+#if defined(_WIN32)
+        WSADATA wsa; if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) throw Error("WSAStartup 失败");
+#endif
+        socket_ = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+        if (socket_ == invalid()) throw Error("建不了套接字");
+        sockaddr_in address{}; address.sin_family = AF_INET; address.sin_port = htons(options.port);
+        if (inet_pton(AF_INET, options.host.c_str(), &address.sin_addr) != 1) { close_socket(); throw Error("地址无效：" + options.host); }
+        if (::connect(socket_, reinterpret_cast<sockaddr*>(&address), sizeof address) != 0) { close_socket(); throw Error("连不上平台 " + options.host + ":" + std::to_string(options.port) + "（先启动仿真）"); }
+        int on = 1; setsockopt(socket_, IPPROTO_TCP, TCP_NODELAY, reinterpret_cast<const char*>(&on), sizeof on);
+        std::string identity = options.identity;
+        std::vector<std::string> wanted = options.participants;
+        bool from_env = false;
+        if (identity.empty() && wanted.empty()) { wanted = environment_participants(); from_env = !wanted.empty(); }
+        declared_ = !identity.empty() || !wanted.empty();
+        v1::Control hello;
+        auto* h = hello.mutable_hello();
+        // 没给版本时报本客户端的版本；接外部控制接入点时加上 observation-source.v1（#1803b：平台据此判断外部程序是不是旧版本）
+        h->set_protocol(1); h->set_name(options.name); h->set_version(options.version.empty() ? std::string("linkfw-cpp ") + kSdkVersion : options.version);
+        h->set_language(options.language); h->set_instance(options.instance); h->set_token(options.token);
+        for (const auto& p : options.points) h->add_points(p);
+        for (const auto& s : options.subscribes) h->add_subscribes(s);
+        for (const auto& c : options.capabilities) h->add_capabilities(c);
+        bool control_point = false, declared = false;
+        for (const auto& p : options.points) control_point = control_point || p == kControlPoint;
+        for (const auto& c : options.capabilities) declared = declared || c == kObservationSource;
+        if (control_point && !declared) h->add_capabilities(kObservationSource);
+        // ADR-0143：identity（11）、participants（12）按 linkfw_participants.proto 的号写在已知字段之后；不写时握手和以前逐字节相同
+        auto* extra = h->GetReflection()->MutableUnknownFields(h);
+        if (!identity.empty()) extra->AddLengthDelimited(11, identity);
+        for (const auto& p : wanted) extra->AddLengthDelimited(12, p);
+        send_frame(1, 0, hello.SerializeAsString(), instance_);
+        for (;;) {
+            std::uint16_t channel, instance; std::uint32_t period; std::string payload;
+            if (!read_frame(&channel, &instance, &period, &payload)) { close_socket(); throw Error("握手时连接断开"); }
+            if (channel != 1) continue;
+            v1::Control answer;
+            if (!answer.ParseFromString(payload)) continue;
+            if (answer.has_reject()) {
+                close_socket();
+                const bool hint = from_env && answer.reject().reason().rfind("participant-", 0) == 0;
+                throw Rejected(answer.reject().reason(), answer.reject().detail(), hint ? std::string("（要绑的参与者取自环境变量 ") + kParticipantsEnv + "）" : std::string());
+            }
+            if (answer.has_welcome()) { welcome_ = answer.welcome(); break; }
+        }
+        for (const auto& c : welcome_.channels()) { ids_[c.name()] = static_cast<std::uint16_t>(c.id()); names_[static_cast<std::uint16_t>(c.id())] = c.name(); }
+        granted_participants(identity, wanted);
+        heartbeat_ = options.heartbeat_seconds < 0 ? (declared_ ? 2.0 : 0.0) : options.heartbeat_seconds;
+    }
+    ~Client() { close(); }
+    Client(const Client&) = delete;
+    Client& operator=(const Client&) = delete;
+
+    const v1::Welcome& welcome() const { return welcome_; }
+    const std::string& bye() const { return bye_; }
+    bool granted(const std::string& channel) const { return ids_.count(channel) != 0; }
+    // 多参与者运行（ADR-0143）：绑到的参与者；写了新字段而平台是旧版本、退回了老握手时 legacy() 为 true（participants() 为空）
+    const std::vector<Participant>& participants() const { return participants_; }
+    bool legacy() const { return legacy_; }
+    // 绑到的参与者的实例号（publish 用）；没绑这个参与者时抛 Error
+    std::uint16_t instance_of(const std::string& participant) const {
+        for (const auto& p : participants_) if (p.id == participant) return p.instance;
+        if (legacy_ && participant == legacy_id_) return instance_;
+        throw Error("这条连接没有绑参与者“" + participant + "”");
+    }
+
+    // 收一条数据报文；运行结束或断开时返回 false（原因在 bye()）
+    bool receive(Message* out) {
+        while (socket_ != invalid()) {
+            std::uint16_t channel, instance; std::uint32_t period; std::string payload;
+            if ((heartbeat_ > 0 && !await_frame()) || !read_frame(&channel, &instance, &period, &payload)) { close_socket(); if (bye_.empty()) bye_ = "connection-lost"; return false; }
+            if (channel == 1) {
+                v1::Control message;
+                if (message.ParseFromString(payload) && message.has_bye()) { bye_ = message.bye().reason(); close_socket(); return false; }
+                continue;                                     // status、pong 不打扰使用者
+            }
+            auto name = names_.find(channel);
+            if (name == names_.end()) continue;
+            out->channel = name->second; out->period = period; out->payload = std::move(payload); out->instance = instance; out->participant.clear();
+            for (const auto& p : participants_) if (p.instance == instance) out->participant = p.id;
+            return true;
+        }
+        return false;
+    }
+    // 收到一个周期为止（平台每个周期最后发 host.clock）
+    bool next_period(std::uint32_t* period, Batch* data) {
+        data->clear();
+        Message m;
+        while (receive(&m)) {
+            if (m.channel == "host.clock") { *period = m.period; return true; }
+            (*data)[m.channel] = std::move(m);
+        }
+        return false;
+    }
+    // 交回一条输出；进闭环的输出带上它所依据的周期号。绑了几个参与者时用带实例号的那个（instance_of(标识) 或收到的 Message::instance）
+    void publish(const std::string& channel, std::uint32_t period, const google::protobuf::Message& body) {
+        if (several_) throw Error("这条连接绑了几个参与者：publish 要写实例号（instance_of(参与者标识)，或收到的报文的 instance）");
+        publish(channel, period, body, instance_);
+    }
+    void publish(const std::string& channel, std::uint32_t period, const google::protobuf::Message& body, std::uint16_t instance) {
+        auto id = ids_.find(channel);
+        if (id == ids_.end()) throw Error("没有被授予这个通道：" + channel);
+        send_frame(id->second, period, body.SerializeAsString(), instance);
+    }
+    void ping(std::uint32_t nonce = 1) {
+        v1::Control ping; ping.mutable_ping()->set_nonce(nonce);
+        send_frame(1, 0, ping.SerializeAsString(), instance_);
+    }
+    void close() {
+        if (socket_ == invalid()) return;
+        v1::Control bye; bye.mutable_bye()->set_reason("done");
+        try { send_frame(1, 0, bye.SerializeAsString(), instance_); } catch (const Error&) {}
+        close_socket();
+    }
+
+private:
+#if defined(_WIN32)
+    using Socket = SOCKET;
+    static Socket invalid() { return INVALID_SOCKET; }
+#else
+    using Socket = int;
+    static Socket invalid() { return -1; }
+#endif
+    void close_socket() {
+        if (socket_ == invalid()) return;
+#if defined(_WIN32)
+        closesocket(socket_); WSACleanup();
+#else
+        ::close(socket_);
+#endif
+        socket_ = invalid();
+    }
+    static std::vector<std::string> environment_participants() {
+        std::string text;
+#if defined(_WIN32)
+        char* value = nullptr; std::size_t size = 0;
+        if (_dupenv_s(&value, &size, kParticipantsEnv) == 0 && value) { text = value; std::free(value); }
+#else
+        if (const char* value = std::getenv(kParticipantsEnv)) text = value;
+#endif
+        std::vector<std::string> list;                       // 逗号分隔，去掉两端空白，空项不算
+        std::string item;
+        for (std::size_t i = 0; i <= text.size(); ++i) {
+            if (i < text.size() && text[i] != ',') { item += text[i]; continue; }
+            const auto first = item.find_first_not_of(" \t"), last = item.find_last_not_of(" \t");
+            if (first != std::string::npos) list.push_back(item.substr(first, last - first + 1));
+            item.clear();
+        }
+        return list;
+    }
+    // 欢迎报文的 participants（12）：v1::Welcome 不认它，留在未知字段里，按 ParticipantGrant 的号读出来
+    void granted_participants(const std::string& identity, const std::vector<std::string>& wanted) {
+        const auto& extra = welcome_.GetReflection()->GetUnknownFields(welcome_);
+        for (int i = 0; i < extra.field_count(); ++i) {
+            const auto& field = extra.field(i);
+            google::protobuf::UnknownFieldSet entry;
+            if (field.number() != 12 || field.type() != google::protobuf::UnknownField::TYPE_LENGTH_DELIMITED || !entry.ParseFromString(field.length_delimited())) continue;
+            Participant p;
+            for (int j = 0; j < entry.field_count(); ++j) {
+                const auto& item = entry.field(j);
+                if (item.number() == 1 && item.type() == google::protobuf::UnknownField::TYPE_LENGTH_DELIMITED) p.id = item.length_delimited();
+                else if (item.number() == 2 && item.type() == google::protobuf::UnknownField::TYPE_VARINT) p.instance = static_cast<std::uint16_t>(item.varint());
+                else if (item.number() == 3 && item.type() == google::protobuf::UnknownField::TYPE_VARINT) p.control_period_steps = static_cast<std::uint32_t>(item.varint());
+            }
+            participants_.push_back(p);
+        }
+        instance_ = static_cast<std::uint16_t>(welcome_.instance());
+        if (!declared_) { instance_ = static_cast<std::uint16_t>(options_instance_); return; }
+        // 旧平台（ADR-0143 以前）不认 11、12 号，当没写：只绑一个参与者就是老握手；几个参与者、导调表达不了
+        const bool old = (!wanted.empty() && participants_.empty()) || (identity == "director" && !granted("director.command"));
+        if (old) {
+            if (identity == "director" || wanted.size() > 1) {
+                close();
+                throw Rejected("expected-hello", "这个平台不认多参与者运行的握手（identity、participants，ADR-0143 以前的版本）。"
+                                                 "导调、一条连接绑几个参与者要新版平台；只接一个潜航器时去掉这几项。");
+            }
+            legacy_ = true; legacy_id_ = wanted.empty() ? std::string() : wanted.front();
+            return;
+        }
+        several_ = participants_.size() > 1;
+    }
+    bool await_frame() {                                      // 心跳：每 heartbeat_ 秒没收到报文且没发过东西就发一次 ping（平台回 pong）
+        for (;;) {
+            fd_set read; FD_ZERO(&read); FD_SET(socket_, &read);
+            timeval wait{}; wait.tv_sec = static_cast<long>(heartbeat_); wait.tv_usec = static_cast<long>((heartbeat_ - static_cast<double>(wait.tv_sec)) * 1e6);
+#if defined(_WIN32)
+            const int ready = ::select(0, &read, nullptr, nullptr, &wait);
+#else
+            const int ready = ::select(socket_ + 1, &read, nullptr, nullptr, &wait);
+#endif
+            if (ready > 0) return true;
+            if (ready < 0) return false;
+            if (std::chrono::duration<double>(std::chrono::steady_clock::now() - sent_).count() >= heartbeat_) {
+                try { ping(); } catch (const Error&) { return false; }
+            }
+        }
+    }
+    static void put16(char* p, std::uint16_t v) { p[0] = static_cast<char>(v & 0xff); p[1] = static_cast<char>(v >> 8); }
+    static void put32(char* p, std::uint32_t v) { for (int i = 0; i < 4; ++i) p[i] = static_cast<char>((v >> (8 * i)) & 0xff); }
+    static std::uint32_t get(const char* p, int bytes) { std::uint32_t v = 0; for (int i = 0; i < bytes; ++i) v |= static_cast<std::uint32_t>(static_cast<unsigned char>(p[i])) << (8 * i); return v; }
+    void send_frame(std::uint16_t channel, std::uint32_t period, const std::string& payload, std::uint16_t instance) {
+        std::string frame(24, '\0');
+        std::memcpy(&frame[0], "LKFW", 4); frame[4] = 1; frame[5] = 0;          // 版本 1，二进制编码
+        put16(&frame[6], channel); put16(&frame[8], instance); put16(&frame[10], 0);
+        put32(&frame[12], period); put32(&frame[16], static_cast<std::uint32_t>(payload.size())); put16(&frame[20], 0); put16(&frame[22], 1);
+        frame += payload;
+        std::size_t at = 0;
+        while (at < frame.size()) {
+            const int n = ::send(socket_, frame.data() + at, static_cast<int>(frame.size() - at), 0);
+            if (n <= 0) throw Error("发送失败");
+            at += static_cast<std::size_t>(n);
+        }
+        sent_ = std::chrono::steady_clock::now();
+    }
+    bool read_exact(char* out, std::size_t size) {
+        std::size_t at = 0;
+        while (at < size) {
+            const int n = ::recv(socket_, out + at, static_cast<int>(size - at), 0);
+            if (n <= 0) return false;
+            at += static_cast<std::size_t>(n);
+        }
+        return true;
+    }
+    bool read_frame(std::uint16_t* channel, std::uint16_t* instance, std::uint32_t* period, std::string* payload) {
+        char head[24];
+        if (!read_exact(head, sizeof head) || std::memcmp(head, "LKFW", 4) != 0) return false;
+        *channel = static_cast<std::uint16_t>(get(head + 6, 2)); *instance = static_cast<std::uint16_t>(get(head + 8, 2)); *period = get(head + 12, 4);
+        const std::uint32_t length = get(head + 16, 4);
+        if (length > (4u << 20)) return false;
+        payload->assign(length, '\0');
+        return length == 0 || read_exact(&(*payload)[0], length);
+    }
+
+    Socket socket_ = invalid();
+    std::uint32_t options_instance_ = 0;        // 握手里写的实例号（老握手的帧头照旧用它）
+    std::uint16_t instance_ = 0;                // 缺省发在这个实例号上
+    bool declared_ = false, legacy_ = false, several_ = false;
+    std::string legacy_id_;
+    std::vector<Participant> participants_;
+    double heartbeat_ = 0;
+    std::chrono::steady_clock::time_point sent_ = std::chrono::steady_clock::now();
+    v1::Welcome welcome_;
+    std::string bye_;
+    std::map<std::string, std::uint16_t> ids_;
+    std::map<std::uint16_t, std::string> names_;
+};
+
+}  // namespace linkfw::client

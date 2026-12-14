@@ -1,0 +1,158 @@
+// 接入框架自身的消息定义（第一层：与业务无关）。
+// 应用的通道消息由各应用自己的 .proto 定义，经 Profile.descriptor_set 交给框架做二进制 / JSON 互转与反射。
+syntax = "proto3";
+package linkfw.v1;
+
+enum Direction { DIRECTION_UNSPECIFIED = 0; TO_SERVICE = 1; TO_HOST = 2; }
+enum Delivery { DELIVERY_UNSPECIFIED = 0; LATEST = 1; PER_PERIOD = 2; RELIABLE = 3; BULK = 4; }
+enum Timing { TIMING_UNSPECIFIED = 0; EVERY_PERIOD = 1; WHEN_AVAILABLE = 2; }
+enum AbsentPolicy { ABSENT_UNSPECIFIED = 0; ZERO = 1; HOLD = 2; FALLBACK = 3; PAUSE = 4; ABORT = 5; }
+enum SessionState { STATE_UNSPECIFIED = 0; HANDSHAKING = 1; REJECTED = 2; READY = 3; ACTIVE = 4; DEGRADED = 5; LOST = 6; CLOSED = 7; }
+
+// ---- 应用配置（Profile）----
+message ChannelSpec {
+  string name = 1;            // 例："sample.reading"
+  uint32 id = 2;              // 帧头里的通道号；1–15 由框架保留
+  Direction direction = 3;
+  string message = 4;         // 消息全名，须在 descriptor_set 或框架自带定义里
+  Delivery delivery = 5;
+  double rate_hz = 6;         // 0 = 每周期
+  string summary = 7;
+  bool open_to_taps = 8;      // 只读订阅是否可订（TO_SERVICE），或可发（TO_HOST）
+  bool retained = 9;          // TO_SERVICE：框架记住最近一条，服务握手通过后立即补发（适合很少变化的配置类数据）
+                              // TO_HOST且为接入点交回的通道：回执，只留最近一条（不按周期排队，不判过期），宿主用 latest 读取
+}
+message PointSpec {
+  string name = 1;
+  repeated string provides = 2;            // 绑定者可订阅的通道（TO_SERVICE）
+  repeated string accepts = 3;             // 绑定者交回的通道（TO_HOST）
+  Timing timing = 4;
+  repeated AbsentPolicy absent_policies = 5;
+  string summary = 6;
+}
+message Profile {
+  string application = 1;
+  string version = 2;
+  repeated ChannelSpec channels = 3;
+  repeated PointSpec points = 4;
+}
+
+// ---- 控制通道（通道号 1）----
+message Hello {
+  uint32 protocol = 1;
+  string name = 2;
+  string version = 3;
+  string language = 4;
+  repeated string points = 5;              // 要绑定的接入点；为空 = 只读订阅
+  repeated string subscribes = 6;          // 为空 = 所绑接入点提供的全部通道
+  uint32 instance = 7;
+  string profile_digest = 8;               // 可空；非空时须与平台一致
+  string token = 9;                        // 跨机接入（开发计划 L4-3）：平台设了令牌时，从别的机器来的会话必须带上；本机来的不需要
+  repeated string capabilities = 10;       // 服务愿意接收的可选格式（如 sensor-samples.v2，ADR-0130）；平台据此选格式，不认识的忽略。为空 = 只收原格式
+}
+message GrantedChannel { string name = 1; uint32 id = 2; string message = 3; Direction direction = 4; Delivery delivery = 5; }
+message Welcome {
+  string session = 1;
+  uint32 protocol = 2;
+  repeated GrantedChannel channels = 3;
+  repeated string points = 4;
+  double step_seconds = 5;
+  string pacing = 6;
+  string profile_digest = 7;
+  uint32 instance = 8;
+  string run = 9;
+  SessionState state = 10;
+  string application = 11;
+}
+message Reject { string reason = 1; string detail = 2; }
+message Bye { string reason = 1; }
+message Ping { uint64 nonce = 1; }
+message Status { SessionState state = 1; uint32 period = 2; string reason = 3; }
+message Control {
+  oneof kind { Hello hello = 1; Welcome welcome = 2; Reject reject = 3; Bye bye = 4; Ping ping = 5; Ping pong = 6; Status status = 7; }
+}
+
+// ---- 框架自带通道的消息 ----
+// 约定：宿主每个周期最后发布 host.clock，表示本周期的数据已经发完（客户端以它作为"一个周期到齐"的标记）。
+message Clock { uint32 period = 1; uint32 step = 2; double time = 3; string pacing = 4; }
+message HostEvent { string kind = 1; string detail = 2; }
+message Telemetry { repeated string labels = 1; repeated double values = 2; }
+
+// ---- 状态与事件（给宿主与管理接口）----
+message SessionEvent {
+  uint64 sequence = 1;
+  string session = 2;
+  string service = 3;
+  string point = 4;
+  uint32 instance = 5;
+  SessionState from = 6;
+  SessionState to = 7;
+  string reason = 8;
+  uint32 period = 9;
+}
+message ChannelCounters { string channel = 1; uint64 frames_out = 2; uint64 frames_in = 3; uint64 bytes_out = 4; uint64 bytes_in = 5; uint32 last_period = 6; }
+message SessionStatus {
+  string session = 1;
+  string service = 2;
+  string version = 3;
+  string language = 4;
+  string peer = 5;
+  string encoding = 6;
+  uint32 instance = 7;
+  SessionState state = 8;
+  repeated string points = 9;
+  repeated ChannelCounters channels = 10;
+  uint64 stale = 11;
+  uint64 rejected = 12;
+  uint64 misses = 13;
+  double round_trip_last_us = 14;
+  double round_trip_max_us = 15;
+  double round_trip_mean_us = 16;
+  bool observer = 17;
+}
+message BindingStatus {
+  uint32 instance = 1;
+  string point = 2;
+  bool required = 3;
+  AbsentPolicy policy = 4;
+  string holder = 5;          // 会话号；空 = 待接入
+  uint32 consecutive_misses = 6;
+  uint32 last_taken_period = 7;
+}
+message HubStatus {
+  string application = 1;
+  string profile_digest = 2;
+  bool running = 3;
+  string run = 4;
+  repeated SessionStatus sessions = 5;
+  repeated BindingStatus bindings = 6;
+  uint64 unknown_frames = 7;
+  string recording = 8;        // 正在录的文件（空 = 没在录）
+  uint64 recorded_frames = 9;
+}
+
+// ---- 记录与回放（开发计划 L3-2）----
+// 记录文件是 JSON Lines（UTF-8）：第一行 RecordingHeader，之后每行一条 RecordedFrame。字段名按 proto3 的 JSON 约定（小驼峰），
+// data 是该通道消息的二进制编码（JSON 里为 Base64）。平台发出的与服务交来且被接受的都录，顺序即发生的顺序。
+message RecordingHeader {
+  string format = 1;              // 固定 "linkfw-recording"
+  uint32 version = 2;             // 1
+  string application = 3;
+  string profile_digest = 4;      // 回放时须与所用配置一致
+  string run = 5;
+  double step_seconds = 6;        // 一个周期多少秒
+  string pacing = 7;
+  repeated string channels = 8;   // 录了哪些通道
+  string started = 9;             // 开始录的时刻（UTC，ISO 8601）
+}
+message RecordedFrame {
+  double t_ms = 1;                // 距开始录多少毫秒
+  uint32 period = 2;
+  string channel = 3;
+  uint32 instance = 4;
+  bool inbound = 5;               // 真：服务交来（被接受的）；假：平台发出
+  string from = 6;                // 服务交来时：服务名
+  bytes data = 7;
+  string json = 8;                // data 为空时：内容的标准 JSON（只读订阅的客户端录的，它拿不到二进制）；回放时按消息定义转成二进制
+}
+

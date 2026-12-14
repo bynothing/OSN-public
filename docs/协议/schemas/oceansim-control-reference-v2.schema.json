@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/bynothing/OSN-public/docs/schemas/oceansim-control-reference-v2.schema.json",
+  "title": "已采用控制目标 v2（ADR-0118）",
+  "description": "ControlOutput.configurationJson.applicationReference 第 2 版。结构之外的规则（与通道表、本次连接能力、修订顺序一致）见《控制通道与控制量契约 v1》。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "policy", "runId", "entityId", "sourceStep", "inputId", "tableId", "tableSha256", "dictionaryId", "dictionarySha256", "channels", "revision", "commandId"],
+  "properties": {
+    "schemaVersion": { "const": 2 },
+    "policy": { "const": "channel-manual" },
+    "runId": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
+    "entityId": { "type": "string", "minLength": 1, "maxLength": 96 },
+    "sourceStep": { "type": "integer", "minimum": 0, "maximum": 2147483646 },
+    "inputId": { "$ref": "#/$defs/sha256" },
+    "tableId": { "$ref": "#/$defs/ident" },
+    "tableSha256": { "$ref": "#/$defs/sha256" },
+    "dictionaryId": { "$ref": "#/$defs/ident" },
+    "dictionarySha256": { "$ref": "#/$defs/sha256" },
+    "channels": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/channel" } },
+    "revision": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+    "commandId": { "type": ["string", "null"], "pattern": "^[!-~]{1,128}$" }
+  },
+  "allOf": [
+    { "if": { "properties": { "revision": { "minimum": 1 } }, "required": ["revision"] },
+      "then": { "properties": { "commandId": { "type": "string" } } } }
+  ],
+  "$defs": {
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "ident": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9-]{0,63}$" },
+    "channel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "mode", "axis", "target"],
+      "properties": {
+        "id": { "$ref": "#/$defs/ident" },
+        "mode": { "enum": ["open", "closed"] },
+        "axis": { "enum": ["Fx", "Fy", "Fz", "Mx", "My", "Mz"] },
+        "quantity": { "$ref": "#/$defs/ident" },
+        "target": { "type": "number" }
+      },
+      "oneOf": [
+        { "properties": { "mode": { "const": "open" } }, "not": { "required": ["quantity"] } },
+        { "properties": { "mode": { "const": "closed" } }, "required": ["quantity"] }
+      ]
+    }
+  }
+}

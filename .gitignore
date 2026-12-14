@@ -1,0 +1,10 @@
+build/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.jsonl
+records/
+sdk/csharp/build/
+sdk/csharp/**/bin/
+sdk/csharp/**/obj/
+.vs/

@@ -1,0 +1,33 @@
+OSN-public
+Copyright 2026 OSN-public contributors
+
+本仓库自己的代码和文档按 Apache License 2.0 发布（见 LICENSE）。
+以下第三方内容按各自的许可随仓库附带，许可原文在各自目录里：
+
+1. Protocol Buffers 3.21.12（third-party/protobuf/）
+   Copyright 2008 Google Inc.  BSD 3-Clause License（third-party/protobuf/LICENSE）
+   用途：C++ SDK 编码 / 解码控制报文。只附带构建 libprotobuf 与 protoc 所需的源码。
+
+2. OSQP 1.0.0（third-party/osqp/）
+   Copyright the OSQP developers.  Apache License 2.0（third-party/osqp/LICENSE、third-party/osqp/NOTICE）
+   用途：ControlLab 控制插件里的模型预测控制求解。未附带原仓库的文档、网站、测试和示例目录。
+
+3. QDLDL 0.1.8（third-party/qdldl/）
+   Copyright the QDLDL developers.  Apache License 2.0（third-party/qdldl/LICENSE）
+   用途：OSQP 的线性方程组求解。
+
+4. LAUV 水动力参数（hydrodynamics/models/lauv-uuvsim.json）
+   来源：UUV Simulator Authors，lauv_gazebo（提交 3529e028b2e7fcf33e92db0a319ce71afb3d9ea6）。
+   Apache License 2.0（hydrodynamics/models/LICENSE-APACHE-2.0.txt）。
+   改动：坐标从 FLU 换到 FRD，线性阻尼非对角项改写为有符号的水动力项，见 hydrodynamics/models/README.md。
+   只映射公开的物理配置，没有复制 UUV Simulator 的源码和 CAD 模型。
+
+5. BlueROV2 水动力参数（hydrodynamics/models/bluerov2-benzon2022.json）
+   来源：M. von Benzon, F. F. Sørensen, E. Uth, J. Jouffroy, J. Liniger, S. Pedersen,
+   "An Open-Source Benchmark Simulator: Control of a BlueROV2 Underwater Robot",
+   J. Mar. Sci. Eng. 2022, 10(12), 1898, https://doi.org/10.3390/jmse10121898 ，Table A1。
+   Creative Commons Attribution 4.0（CC BY 4.0）。
+   改动：系数符号约定、直接广义力接口和本仓库的求解设置，见 hydrodynamics/models/README.md。
+
+水动力方程依据 T. I. Fossen 的船舶与水下航行器模型（https://www.fossen.biz/html/marineCraftModel.html），
+本仓库是独立实现，没有复制其代码。

@@ -1,0 +1,7 @@
+{
+  "name": "OceanSim.ControlLab.Core",
+  "target": ".NET Framework 4.8",
+  "noEngineReferences": true,
+  "references": ["mscorlib", "System", "System.Core", "System.Web.Extensions"],
+  "forbiddenReferences": ["System.Windows", "UnityEngine", "WebView2", "OceanSim.Adapters.Native", "oceansim_kernel"]
+}

@@ -1,0 +1,80 @@
+// 接入框架：多参与者运行的握手（ADR-0143 第 2.2 节，任务 R31）。
+// linkfw.proto 一个字节也不改：它进每份配置的摘要，改了它，所有老程序看到的摘要、欢迎报文都会变（scripts/check-link-frozen.py 把关）。
+// 多出来的握手字段写在这里：
+//   - Hello 的前 10 个字段和 linkfw.v1.Hello 完全相同（号、类型、名字；框架测试 hello_fields 逐项比），只多 identity、participants。
+//     平台按这里的定义读握手，老报文读出来的结果和原来一样。
+//   - Welcome 的前 11 个字段和 linkfw.v1.Welcome 相同，只多 participants。只发给握手里写了新字段的程序；老程序收到的欢迎报文逐字节不变。
+// 这份文件不被任何通道引用，所以不进配置摘要。
+syntax = "proto3";
+package linkfw.participants.v1;
+
+import "linkfw.proto";
+
+message Hello {
+  uint32 protocol = 1;
+  string name = 2;
+  string version = 3;
+  string language = 4;
+  repeated string points = 5;              // 要绑定的接入点；为空 = 只读订阅
+  repeated string subscribes = 6;          // 为空 = 所绑接入点提供的全部通道
+  uint32 instance = 7;
+  string profile_digest = 8;               // 可空；非空时须与平台一致
+  string token = 9;
+  repeated string capabilities = 10;
+  string identity = 11;                    // control | observer | director；不写照老规则：有接入点是控制，没有是观察
+  repeated string participants = 12;       // 要绑的参与者标识（一条连接可以绑几个）；不写：落到唯一一个外部控制的参与者上
+}
+
+// 欢迎报文里的一个参与者：标识、帧头的实例号（它在参与者列表里的位置）、控制周期（每几步交一次指令）
+message ParticipantGrant {
+  string id = 1;
+  uint32 instance = 2;
+  uint32 control_period_steps = 3;
+}
+
+message Welcome {
+  string session = 1;
+  uint32 protocol = 2;
+  repeated linkfw.v1.GrantedChannel channels = 3;
+  repeated string points = 4;
+  double step_seconds = 5;
+  string pacing = 6;
+  string profile_digest = 7;
+  uint32 instance = 8;                     // 绑的第一个参与者的实例号
+  string run = 9;
+  linkfw.v1.SessionState state = 10;
+  string application = 11;
+  repeated ParticipantGrant participants = 12;   // 这条连接绑的参与者
+}
+
+// 控制通道（通道号 1）的报文：和 linkfw.v1.Control 同一套号，hello、welcome 换成上面两条
+message Control {
+  oneof kind {
+    Hello hello = 1;
+    Welcome welcome = 2;
+    linkfw.v1.Reject reject = 3;
+    linkfw.v1.Bye bye = 4;
+    linkfw.v1.Ping ping = 5;
+    linkfw.v1.Ping pong = 6;
+    linkfw.v1.Status status = 7;
+  }
+}
+
+// 多参与者运行的连接记录（宿主写进 link-sessions.ndjson）：接上、被拒、断开各一条（断开的带被拒收的帧数，R33）
+message ConnectionEvent {
+  uint64 sequence = 1;
+  string kind = 2;                         // connected | rejected | closed
+  string session = 3;                      // 会话号（被拒的没有）
+  string name = 4;
+  string version = 5;
+  string language = 6;
+  string peer = 7;                         // 对端地址，如 "tcp:127.0.0.1:54321"
+  string identity = 8;                     // control | observer | director
+  repeated string participants = 9;        // 绑的参与者（全局观察、导调为空）
+  repeated string points = 10;
+  string reason = 11;                      // 被拒、断开的原因
+  string detail = 12;                      // 被拒的说明
+  string at = 13;                          // 发生的时刻（UTC，ISO 8601）
+  uint32 process_id = 14;                  // 本机连接的进程号（查不到或跨机为 0）
+  uint64 frames_rejected = 15;             // R33：断开的那条连接一共有多少帧被拒收（实例号不在它的范围里、通道不归它、格式不对）
+}

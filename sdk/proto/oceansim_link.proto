@@ -1,0 +1,345 @@
+// 海洋应用配置的消息定义（第二层）。通道与接入点的清单在同目录 profile.json。
+// 首期只含"控制"节点迁移所需的消息（开发计划 O1）；其余节点的消息随各自阶段加入。字段只增不改号。
+syntax = "proto3";
+package oceansim.link.v1;
+
+// Incremental role-service-v1 capability. Port values remain opaque JSON text.
+message RoleMessage {
+  uint32 schema_version = 1;
+  string payload_json = 2;
+}
+
+// 潜航器运动状态（真值）。位置为相对场景原点的 NED；机体系 FRD。
+message VehicleState {
+  uint32 step = 1;                          // 计算步号
+  double time_s = 2;                        // 仿真时间
+  repeated double position_ned_m = 3;       // 3
+  repeated double attitude_quat_wxyz = 4;   // 4，机体到 NED
+  repeated double velocity_body = 5;        // 6：u v w（m/s）、p q r（rad/s）
+  repeated double acceleration_body = 6;    // 6：线加速度（m/s²）、角加速度（rad/s²）
+  repeated double velocity_ned_m_s = 7;     // 3
+  repeated double euler_rpy_rad = 8;        // 3：横滚、俯仰、航向（ZYX）
+}
+
+// 本次运行的潜航器参数与场景原点：握手通过后立即收到一次（保留最新值的通道）。
+message VehicleConfig {
+  string snapshot = 1;                      // 运行快照号
+  double mass_kg = 2;
+  double volume_m3 = 3;
+  repeated double command_limits = 4;       // 6：各轴指令限幅（X Y Z：N；K M N：N·m）
+  repeated bool active_axes = 5;            // 6：动力学启用的轴；未启用的轴指令会被清零
+  double origin_depth_m = 6;                // 场景原点深度：绝对深度 = 它 + position_ned_m[2]
+  double step_seconds = 7;                  // 计算步长
+  uint32 control_period_steps = 8;          // 一个控制周期多少计算步
+  repeated double initial_position_ned_m = 9;   // 3：出发时的位置（相对场景原点的 NED）。导航服务把它当作已知的起点定位
+}
+
+// 一台导航传感器的一条读数（导航节点）。values 的键与平台观测记录一致：
+//   depth：depthM（绝对深度）；attitude：rollRad pitchRad yawRad；dvl：uMps vMps wMps 等；altimeter：rangeM；usbl：northM eastM 等。
+// valid 为假时 values 可能为空，reason 写明原因（如测速仪底锁定丢失、超短基线超出量程）。
+message SensorReading {
+  string sensor = 1;                        // 设备标识
+  string kind = 2;                          // depth | attitude | dvl | altimeter | usbl
+  uint32 step = 3;                          // 采样的计算步（按当步开头的真值采样）
+  bool valid = 4;
+  string reason = 5;
+  map<string, double> values = 6;
+}
+
+// 状态估计（导航节点交回）。三组量各自可以不给（留空）：没给的那一组平台沿用内置来源。
+message Estimate {
+  uint32 step = 1;                          // 依据到哪一步的读数（可不填，只作记录）
+  repeated double position_ned_m = 2;       // 3 或不给：相对场景原点的 NED（下 = 绝对深度 - 原点深度）
+  repeated double euler_rpy_rad = 3;        // 3 或不给：横滚、俯仰、航向
+  repeated double velocity_body = 4;        // 3 或不给：u v w（m/s）
+  repeated double position_std_m = 5;       // 3 或不给：位置各分量标准差，非负
+  string status = 6;                        // normal（缺省）| degraded | unaided
+}
+
+// 导引与控制实际用的那一份状态（开发计划 O5）。source：truth 真值（理想定位）| estimation 快照里的内置估计 | external 外部导航的估计（进闭环时）。
+message NavState {
+  uint32 step = 1;
+  double time_s = 2;
+  repeated double position_ned_m = 3;       // 3：相对场景原点
+  repeated double euler_rpy_rad = 4;        // 3
+  repeated double velocity_body = 5;        // 3：u v w
+  repeated double velocity_ned_m_s = 6;     // 3
+  string source = 7;
+}
+
+// 本次运行的导引任务（运行开始时的参考）：握手通过后收到一次（保留最新值）。外部规划在它的基础上改参考。
+message GuidanceTask {
+  string kind = 1;                          // los-path | depth-pitch | rov-position | heading-reference | pose-reference
+  repeated double waypoints_ne_m = 2;       // 航路：北、东交替（los-path）
+  optional double surge_speed_mps = 3;
+  optional double target_depth_m = 4;       // 目标深度（绝对深度）
+  optional double heading_rad = 5;
+  optional double altitude_m = 6;
+  repeated double position_ned_m = 7;       // 保持点（rov-position）
+  double lookahead_m = 8;
+  double acceptance_m = 9;                  // 到达半径：新航路相邻两点的距离须大于它的两倍
+  bool depth_keeping = 10;
+  repeated string accepts = 11;             // cmd.reference 里这种导引接受的字段（JSON 名）
+  string navigation_json = 12;              // 快照里 navigation 段原文
+  double origin_depth_m = 13;
+}
+
+// 导引现在跟的参考与进度。source：task 任务原参考 | external 外部规划给的 | fallback 外部规划缺席后平台按任务原航路补的。
+message GuidanceStatus {
+  uint32 step = 1;
+  string kind = 2;
+  string source = 3;
+  uint32 revision = 4;                      // 已经生效的参考个数
+  uint32 leg = 5;                           // 航路的当前段（从 0 起）
+  double cross_track_m = 6;
+  double along_track_m = 7;
+  double distance_to_end_m = 8;
+  bool path_completed = 9;
+  double surge_speed_mps = 10;
+  double heading_rad = 11;
+  double pitch_rad = 12;
+  double target_depth_m = 13;
+  repeated double position_target_ned_m = 14;
+}
+
+// 周围的环境（宿主的世界查询层），只在运行带场景时有。测距在水平面内，方向相对艇首（右为正）。
+message WorldSample {
+  uint32 step = 1;
+  double depth_m = 2;                       // 载体所在的绝对深度
+  optional double bottom_depth_m = 3;
+  optional double altitude_m = 4;           // 离底高度
+  repeated double current_ned_m_s = 5;      // 3：载体所在处的水流
+  repeated double bearings_rad = 6;
+  repeated double ranges_m = 7;             // 各方向到最近实体表面的距离；没碰到时为 max_range_m
+  repeated string range_elements = 8;       // 各方向碰到的实体；没碰到为空
+  double max_range_m = 9;
+  optional double nearest_clearance_m = 10; // 到最近实体表面的距离
+  string nearest_element = 11;
+}
+
+// 规划给的参考（规划与导引节点交回）。没写的项保持原值；写了的各项一起生效，有一项不合法则整条不用。
+message Reference {
+  repeated double waypoints_ne_m = 1;       // 新航路：北、东交替，至少两个点（从它的第一段重新开始）
+  optional double surge_speed_mps = 2;
+  optional double target_depth_m = 3;
+  optional double heading_rad = 4;
+  optional double altitude_m = 5;
+  repeated double position_ned_m = 6;       // 0 或 3
+  repeated double attitude_rpy_rad = 7;     // 0 或 3
+}
+
+// 六轴力与力矩指令，机体系。
+message Wrench {
+  repeated double force_n = 1;              // 3：X Y Z
+  repeated double moment_nm = 2;            // 3：K M N
+}
+
+// 上一计算步实际施加的力与力矩（经限幅与执行器模型之后）。
+message Applied {
+  uint32 step = 1;
+  repeated double force_moment = 2;         // 6：X Y Z（N）、K M N（N·m）
+}
+
+// U1 complete control boundary. Original v1 messages above retain their semantics.
+message ControlSetup {
+  uint32 schema_version = 1;
+  string run_id = 2;
+  string entity_id = 3;
+  string algorithm_json = 4;               // Frozen compatibility metadata; only the external app interprets it.
+  double step_seconds = 5;
+  repeated double command_limits = 6;
+  double origin_depth_m = 7;
+  string physical_context_json = 8;         // Frozen physical capability facts; no strategy configuration.
+  repeated string capabilities = 9;         // Optional versioned input extensions, e.g. navigation-input.v1.
+}
+message ControlCommit {
+  uint32 schema_version = 1;
+  string run_id = 2;
+  string entity_id = 3;
+  uint32 source_step = 4;
+  uint32 committed_step = 5;
+  string input_id = 6;
+  uint32 reference_revision = 9;            // Last physically accepted control reference.
+  repeated double actuator_actual = 7;      // ActuatorRole resolved wrench, NOT an inferred kernel value.
+  VehicleState physical_state = 8;          // ADR-0131: only sent in "ideal-debug" runs; the platform's own record keeps it.
+  // ADR-0133 (actuation-receipt.v1): sent only to a holder that declared the capability in its hello; others get fields 1-9 unchanged.
+  // All four have presence (a message and proto3 `optional`), so a commit without them prints exactly as before, also in JSON
+  // (the JSON encoding writes zero values of ordinary fields).
+  LimitedWrench limited_wrench = 10;        // the request after the vehicle's actuator capability limit; absent: the model gave none
+  optional uint32 limited_axes = 11;        // bit i: axis i of limited_wrench differs from the request (ControlOutput.force)
+  optional bool limited = 12;               // "已限幅": limited_axes != 0 or a thruster saturated
+  optional string actuation_json = 13;      // oceansim-actuation-detail/1: granularity, model, per-thruster command/force/limit/saturation
+}
+message LimitedWrench {
+  repeated double values = 1;               // 6: X Y Z (N), K M N (N·m), body FRD
+}
+message ControlInput {
+  uint32 schema_version = 1;
+  string run_id = 2;
+  string entity_id = 3;
+  uint32 source_step = 4;
+  double time_s = 5;
+  string input_id = 6;
+  repeated double position_ned_m = 7;       // Adopted pose, separate from model truth.
+  repeated double euler_rpy_rad = 8;
+  string position_source = 9;
+  string attitude_source = 10;
+  repeated double base_force = 11;
+  uint32 control_mask = 12;
+  repeated double targets = 13;             // depth m; heading/pitch/roll rad.
+  uint32 measurement_step = 14;
+  repeated double measured = 15;
+  string measurement_quality = 16;
+  repeated double actuator_previous = 17;
+  VehicleState model_truth = 18;            // ADR-0131: only in "ideal-debug" runs (monitoring); never sent in formal "devices" runs.
+  ControlCommit previous_commit = 19;
+  string navigation_input_json = 20;        // navigation-input.v1: adopted quaternion/velocity and nullable sensor feedback.
+  string sensor_samples_json = 21;          // ADR-0114 rev.1: oceansim-sensor-samples/1, every sensor sample taken since the last committed input; empty without sensors.
+  // ADR-0131 (observation-source.v1): which of the 4 measured values come from a valid device sample. Present only when the run's
+  // observation source is "devices" (formal). A message (with presence, like LimitedWrench) so that an "ideal-debug" input prints
+  // exactly as before, also in JSON (absent = all 4 valid).
+  MeasuredValid measured_valid = 22;
+}
+message MeasuredValid {
+  repeated bool values = 1;                 // 4: depth, heading, pitch, roll
+}
+message ControlOutput {
+  uint32 schema_version = 1;
+  string run_id = 2;
+  string entity_id = 3;
+  uint32 source_step = 4;
+  string input_id = 5;
+  repeated double force = 6;
+  string feedback_json = 7;
+  string configuration_json = 8;
+  string diagnostic_candidate_json = 9;    // Pending until the physical Host commits this step.
+}
+
+// 摄像头帧。
+message CameraFrame {
+  string sensor = 1;                        // 安装实例号
+  bytes jpeg = 2;
+  uint32 width = 3;
+  uint32 height = 4;
+  uint32 frame = 5;                         // 帧号（这台设备从 1 起）：det.targets 按它回填
+  uint32 step = 6;                          // 拍摄时的计算步
+  repeated double position_ned_m = 7;       // 3：相机光心（相对场景原点的 NED）。以下几项界面给了才有
+  repeated double forward_ned = 8;          // 3：视线方向（单位向量，NED）
+  repeated double up_ned = 9;               // 3：画面的上方
+  repeated double right_ned = 10;           // 3：画面的右方
+  double vertical_fov_deg = 11;
+  double horizontal_fov_deg = 12;
+}
+
+// 声呐几何回波图：beams × bins 个强度，波束为主序（左舷到右舷），每个波束内由近到远。
+message SonarFrame {
+  string sensor = 1;
+  uint32 beams = 2;
+  uint32 bins = 3;
+  double range_m = 4;
+  double horizontal_deg = 5;
+  double nadir_gap_deg = 6;
+  bytes intensity = 7;
+  uint32 frame = 8;                         // 帧号（这台设备从 1 起）
+  uint32 step = 9;
+  repeated double position_ned_m = 10;      // 3：声呐中心。以下几项界面给了才有
+  repeated double bore_ned = 11;            // 3：声轴（方位 0）
+  repeated double up_ned = 12;              // 3：竖向
+  repeated double lateral_ned = 13;         // 3：方位为正的一侧（第 0 个波束在负侧）
+  double vertical_deg = 14;                 // 垂直开角
+}
+
+// 一个检测目标。摄像头帧用图像框（像素：左、上、宽、高），声呐帧用方位（相对声轴，弧度，与波束同向）加斜距。
+message Target {
+  string label = 1;
+  double confidence = 2;
+  repeated double box_px = 3;               // 4 或不给
+  optional double bearing_rad = 4;
+  optional double range_m = 5;
+}
+
+// 感知结果（感知节点交回）：依据哪台设备的哪一帧，加一组目标。
+message Detections {
+  string sensor = 1;
+  string kind = 2;                          // camera | sonar
+  uint32 frame = 3;
+  repeated Target targets = 4;
+}
+
+// 这一帧里实际看得见的一个实体（宿主的世界查询层按帧的位姿算出，被遮挡的不算）。
+message TruthTarget {
+  string element = 1;
+  double bearing_min_rad = 2;               // 声呐：所占方位与斜距范围
+  double bearing_max_rad = 3;
+  double range_min_m = 4;
+  double range_max_m = 5;
+  repeated double box_px = 6;               // 摄像头：所占的图像框（左、上、宽、高）
+  repeated double center_px = 7;            // 摄像头：可见部分的中心
+  bool detected = 8;
+}
+
+// 平台对一条感知结果的比对（perception.result）：给规划与导引、观测程序用。
+message PerceptionResult {
+  string sensor = 1;
+  string kind = 2;
+  uint32 frame = 3;
+  uint32 step = 4;
+  string service = 5;
+  repeated Target targets = 6;
+  repeated TruthTarget truth = 7;
+  uint32 hits = 8;                          // 检出：被某个目标对上的真值实体数
+  uint32 misses = 9;                        // 漏检
+  uint32 false_alarms = 10;                 // 虚警：没对上任何真值实体的目标数
+  bool evaluated = 11;                      // 这一帧有位姿、算得出真值
+}
+
+// ---- 作业机构（开发计划 S5 第 3 步，契约《机械手运动模型 v1》）----
+// 机械手参数（握手通过后收到一次）：服务据此做自己的运动学。坐标系与式子见契约第 1、3 节。
+message ArmJoint {
+  string id = 1;
+  repeated double axis = 2;                 // 3：本关节坐标系里的转轴（单位向量）
+  repeated double offset_m = 3;             // 3：在上一关节坐标系里的位置
+  double min_rad = 4;
+  double max_rad = 5;
+  double max_speed_rad_s = 6;
+}
+message ArmConfig {
+  string model = 1;
+  repeated ArmJoint joints = 2;
+  repeated double tool_offset_m = 3;        // 3：末端在最后一个关节坐标系里的位置
+  double gripper_min_rad = 4;
+  double gripper_max_rad = 5;
+  double gripper_max_speed_rad_s = 6;
+  repeated double mount_position_m = 7;     // 3：机械手坐标系原点在机体系（FRD）里的位置
+  repeated double mount_rpy_rad = 8;        // 3：机械手坐标系相对机体系的 ZYX 欧拉角
+}
+// 机械手状态（每控制周期一条，与 vehicle.state 同一步）
+message ArmState {
+  uint32 step = 1;
+  repeated double q_rad = 2;
+  repeated double qdot_rad_s = 3;
+  double gripper_rad = 4;
+  repeated double tool_arm_m = 5;           // 3：末端在机械手坐标系里
+  repeated double tool_body_m = 6;          // 3：末端在机体系里
+  repeated double tool_body_r = 7;          // 9：末端姿态（机体系，行优先）
+  repeated double tool_world_m = 8;         // 3：末端在世界里（相对场景原点的 NED）
+  string mode = 9;                          // 现在执行的指令方式：position | velocity | hold
+}
+// 机械手指令（每控制周期一条）：mode = position（target_rad，可带 gripper_rad）| velocity（velocity_rad_s，可带 gripper_rad_s）| hold
+message ArmCommand {
+  string mode = 1;
+  repeated double target_rad = 2;
+  repeated double velocity_rad_s = 3;
+  optional double gripper_rad = 4;
+  optional double gripper_rad_s = 5;
+}
+
+// 宿主成像帧（ADR-0108 成像设备，ADR-0114 提议的只读显示通道）：payload_json 是 oceansim-imaging-frames/1，
+// 只含这一步新采的画面，每帧与角色端口 sensor.imaging、运行记录逐字节相同。只给只读订阅显示，不进控制周期。
+message ImagingFrames {
+  uint32 schema_version = 1;
+  string payload_json = 2;
+}
+
+// Out-of-band command from the current control binding, valid while the physical clock is held.
+message ControlLifecycle { string run_id = 1; string session = 2; string command_id = 3; string action = 4; }

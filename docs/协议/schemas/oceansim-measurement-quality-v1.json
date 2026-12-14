@@ -1,0 +1,16 @@
+{
+  "schema": "oceansim.measurement-quality/1",
+  "id": "oceansim-measurement-quality-v1",
+  "title": "测量质量表（BUG-1803a）：宿主、桌面程序、SDK 共用",
+  "note": "外控输入的 measurementQuality 和诊断候选里的 measurementQuality 只能取这里的值。只在这里改，然后运行 scripts/sync-measurement-quality.py --write，把宿主、桌面程序、SDK 的副本一起重生成。",
+  "values": [
+    { "value": "ideal", "measurementStep": "source", "meaning": "理想测量（调试）：本步真值" },
+    { "value": "initial", "measurementStep": "optional", "meaning": "第 0 步的初始测量" },
+    { "value": "sampled", "measurementStep": "optional", "meaning": "本步采到的测量" },
+    { "value": "delayed", "measurementStep": "optional", "meaning": "按延迟策略交付的较早测量" },
+    { "value": "held", "measurementStep": "optional", "meaning": "超过采样周期仍保持的旧测量" },
+    { "value": "sensors", "measurementStep": "required", "meaning": "正式运行：已装设备至少一项有效读数" },
+    { "value": "external", "measurementStep": "required", "meaning": "外部导航的估计进闭环（ADR-0041）" },
+    { "value": "unavailable", "measurementStep": "optional", "meaning": "正式运行：已装设备这一步一个有效读数都没有（包括没装深度计和姿态设备）" }
+  ]
+}

@@ -1,0 +1,3000 @@
+{
+ "schemaVersion": 1,
+ "note": "本仓库由海智演域（OceanSim Nexus）主仓库导出；下列提交与摘要用于核对每个文件的来源。",
+ "sources": [
+  {
+   "commit": "1814e00cf8f8b16f976adfc1c0721dca4ecf626c",
+   "uncommittedChanges": false
+  }
+ ],
+ "files": {
+  ".gitattributes": {
+   "source": "open-source/osn-public/.gitattributes",
+   "sha256": "14374a28118a4e011e099589c45990708080245ad77435e0883845a3f1a3a77f"
+  },
+  ".github/workflows/ci.yml": {
+   "source": "open-source/osn-public/.github/workflows/ci.yml",
+   "sha256": "b42f6f6b517aa59cec7f2409ca15ab16a279b1562e82077397b89792209d37bd"
+  },
+  ".gitignore": {
+   "source": "open-source/osn-public/.gitignore",
+   "sha256": "5bbea55942dc661193c38983452908d7993be0e7a62b708120b713a9a7ab24e5"
+  },
+  "AGENTS.md": {
+   "source": "open-source/osn-public/AGENTS.md",
+   "sha256": "f1d09f1894779a0594379224816061eaabf1872a45f429335107accc1d052c68"
+  },
+  "LICENSE": {
+   "source": "models/hydrodynamics/LICENSE-APACHE-2.0.txt",
+   "sha256": "486526d15cf5ef999b0f2cb7d2bbfd8edd159e9e83a6359bf7d2841bf110d216"
+  },
+  "NOTICE": {
+   "source": "open-source/osn-public/NOTICE",
+   "sha256": "2c5496eacb60d6a9c0a4ac839bc24babafbab32251f77377fbf61b3dab4b292e"
+  },
+  "README.md": {
+   "source": "open-source/osn-public/README.md",
+   "sha256": "f0bd043a71b6fdc2a3a5a6409f93288d5e07dbc3b7f7e5aac16f8673377a89bc"
+  },
+  "ROADMAP.md": {
+   "source": "open-source/osn-public/ROADMAP.md",
+   "sha256": "3d8acdcb33488c65bb7ba134326ede66bb2e3704cdc18031c71e8121e70a9af2"
+  },
+  "controllab/CMakeLists.txt": {
+   "source": "open-source/osn-public/controllab/CMakeLists.txt",
+   "sha256": "ec8682e199cd19fdb3578c59e8cc1c0fef7137e0949adf1cfad1b4d3dcae3aca"
+  },
+  "controllab/README.md": {
+   "source": "open-source/osn-public/controllab/README.md",
+   "sha256": "0b7c903153a4ef4a38f0533a55f75788ebd9cbe760c2c9cea3f7532206a56e3d"
+  },
+  "controllab/bridge/command_session.py": {
+   "source": "apps/control-lab/bridge/command_session.py",
+   "sha256": "162092d81bd1ad6c4ca7b8c14e0696dc0a233c0e1c19242dbeec03aef8d34cc0"
+  },
+  "controllab/bridge/control_channels.py": {
+   "source": "apps/control-lab/bridge/control_channels.py",
+   "sha256": "90913039d2e1f7ec9c88e6fdf4c45949905abf03572bdb6000fba09b69c92b30"
+  },
+  "controllab/bridge/control_link.py": {
+   "source": "apps/control-lab/bridge/control_link.py",
+   "sha256": "df91d834f19720676bca2c94ccf080ec6035b4346bd696fcf3e4f006aa192c0f"
+  },
+  "controllab/build.ps1": {
+   "source": "open-source/osn-public/controllab/build.ps1",
+   "sha256": "03ab15fa5f7ea6fc2fc351aa378509f3130b3a0b53c1f50a3730d563111f4d51"
+  },
+  "controllab/channels/marine-6dof.json": {
+   "source": "apps/control-lab/channels/marine-6dof.json",
+   "sha256": "cc27c62b950599cbd31e6f02e5cbb77073698e5f1baf4d6075080d79c4f2c236"
+  },
+  "controllab/managed/Cli/Program.cs": {
+   "source": "apps/control-lab/managed/Cli/Program.cs",
+   "sha256": "e02d421cdf45842585cc3507991a338ed39f10bdc1ac910e8168fb767ae9c8fb"
+  },
+  "controllab/managed/Core/BridgeProcess.cs": {
+   "source": "apps/control-lab/managed/Core/BridgeProcess.cs",
+   "sha256": "5a2dc1efb155d576736db323ab9e62b9665089d67f4eef8c2185e98b820ef437"
+  },
+  "controllab/managed/Core/ChannelGuidance.cs": {
+   "source": "apps/control-lab/managed/Core/ChannelGuidance.cs",
+   "sha256": "15930269eee40d13427904665d8790ef757bb42606200ffb725bcdc8cffca638"
+  },
+  "controllab/managed/Core/Channels.cs": {
+   "source": "apps/control-lab/managed/Core/Channels.cs",
+   "sha256": "97b92be36db1122841e61abf8a038d3f684e6c25312b5d47d9d7d27a50d7316f"
+  },
+  "controllab/managed/Core/Json.cs": {
+   "source": "apps/control-lab/managed/Core/Json.cs",
+   "sha256": "26f040453a778dcb2859c8f9a553a1fb59713a9b73f148f732aaefd3da5dae6e"
+  },
+  "controllab/managed/Core/Monitor.cs": {
+   "source": "apps/control-lab/managed/Core/Monitor.cs",
+   "sha256": "60e0dbba048bcc34aa2344a316f215f02157c6c6e24a13e074fd09fd6255f4cf"
+  },
+  "controllab/managed/Core/Project.cs": {
+   "source": "apps/control-lab/managed/Core/Project.cs",
+   "sha256": "3916b1613ebd5d1399709e891057f416101f7f6bec38dd395ca315e923da76f7"
+  },
+  "controllab/managed/Core/SensorDisplay.cs": {
+   "source": "apps/control-lab/managed/Core/SensorDisplay.cs",
+   "sha256": "6022aa1fa2276f9cae9bfc46be3e4998934472913c726917700ffe7193b7178b"
+  },
+  "controllab/managed/Core/module.json": {
+   "source": "apps/control-lab/managed/Core/module.json",
+   "sha256": "38b64cd5ca94fa047d780fa5ad7fc9dd337dd54c56cf3de57345af7c749cf7bb"
+  },
+  "controllab/managed/Shell/ScreenPlacement.cs": {
+   "source": "desktop-shell/ScreenPlacement.cs",
+   "sha256": "360fc7316330f44e60c271036eb4926c3203542f66fb0c4894a1b2945ac3b656"
+  },
+  "controllab/managed/Shell/WindowCaption.cs": {
+   "source": "desktop-shell/WindowCaption.cs",
+   "sha256": "9c7b4464de1139cac30ece918dfc2500beb18d884007da58097fbe5ef15bf825"
+  },
+  "controllab/managed/Shell/app.manifest": {
+   "source": "desktop-shell/app.manifest",
+   "sha256": "5d9f7ea31b8a42334f54955ed523719354a70ee84289bcb4abb9a2d7ed15a459"
+  },
+  "controllab/managed/Ui/ChannelRow.cs": {
+   "source": "apps/control-lab/managed/Ui/ChannelRow.cs",
+   "sha256": "99ffd9d607c39afa44ed91856b96a5638c5da61876e00727f4f7e7202cb5157c"
+  },
+  "controllab/managed/Ui/GuidanceWindow.cs": {
+   "source": "apps/control-lab/managed/Ui/GuidanceWindow.cs",
+   "sha256": "68210cd923ee8b92f9749f217af5b1bb818298eb4e8d441c0f77de5ff86c8e26"
+  },
+  "controllab/managed/Ui/MainWindow.cs": {
+   "source": "apps/control-lab/managed/Ui/MainWindow.cs",
+   "sha256": "173872c76533c2d786c617fc274a42a8d5064bfd21fdab9f96965fd6932d98ee"
+  },
+  "controllab/managed/Ui/NativePlacement.cs": {
+   "source": "apps/control-lab/managed/Ui/NativePlacement.cs",
+   "sha256": "bb3cafe72f30c7106b3010aeb03cc9ab56ebb1464d11b0e93b34a767356b717f"
+  },
+  "controllab/managed/Ui/ParameterWindow.cs": {
+   "source": "apps/control-lab/managed/Ui/ParameterWindow.cs",
+   "sha256": "bd584c5972b55dc03724f510b5955f8ba96c193a9081a6f5136d3f0c8ce05e2c"
+  },
+  "controllab/managed/Ui/Plot.cs": {
+   "source": "apps/control-lab/managed/Ui/Plot.cs",
+   "sha256": "62d4b4673c6380f0e7315768ff6cc1cd6906ed8d9ee87e8359220867c2a5eca8"
+  },
+  "controllab/managed/Ui/Program.cs": {
+   "source": "apps/control-lab/managed/Ui/Program.cs",
+   "sha256": "504694deec8c0f79761ea00c9a5eb99ce37d5661a22cda9225cb1ffea30fcf3f"
+  },
+  "controllab/managed/Ui/QaDriver.cs": {
+   "source": "apps/control-lab/managed/Ui/QaDriver.cs",
+   "sha256": "b4ff9f90de204976d15ecb49dc5c36ac8fe76e97977f5ba8a25f91a059b17387"
+  },
+  "controllab/managed/Ui/SensorWindow.cs": {
+   "source": "apps/control-lab/managed/Ui/SensorWindow.cs",
+   "sha256": "4295ad0d4594e11f80ec4adf0c80e9adbe1ec27e42ea886e9525470c352b6cdc"
+  },
+  "controllab/managed/Ui/Theme.cs": {
+   "source": "apps/control-lab/managed/Ui/Theme.cs",
+   "sha256": "c597a1277d326a707d1dba04567128d3fa85a07f4181ef0b402e33891811e585"
+  },
+  "controllab/managed/Ui/ToolWindow.cs": {
+   "source": "apps/control-lab/managed/Ui/ToolWindow.cs",
+   "sha256": "e423edb6b83563648c58d2f47d322d59ddf68d3155d5df85c3b539217ce8f8c2"
+  },
+  "controllab/native/channel_guidance.h": {
+   "source": "apps/control-lab/native/channel_guidance.h",
+   "sha256": "91de38f45510d8129c3625c3210284fd8613a6969bbf9cbd4316b4d81f160203"
+  },
+  "controllab/native/channel_runtime.h": {
+   "source": "apps/control-lab/native/channel_runtime.h",
+   "sha256": "aa41a720b82c6e9e481fe9fd24986e2f80c5f19469998d854384722784e81a22"
+  },
+  "controllab/native/control_adapters.h": {
+   "source": "apps/control-lab/native/control_adapters.h",
+   "sha256": "674a1a90db7e80002289c2ac2cbdf3a17926ea560c9c932a707a474e4da6033d"
+  },
+  "controllab/native/main.cpp": {
+   "source": "apps/control-lab/native/main.cpp",
+   "sha256": "8e37c438046bbf43b4727e2142f445cdf581277ed3b85833b49d06f92cb3c2da"
+  },
+  "controllab/native/shared/control_measurement.h": {
+   "source": "native/shared/control_measurement.h",
+   "sha256": "17406dcfa8cc2b37317d7a50d1bb7fde60a963035ef628ead2ade869bae2123e"
+  },
+  "controllab/native/shared/controller_contract.h": {
+   "source": "profiles/oceansim/runtime/controller_contract.h",
+   "sha256": "0916acf8ff63092f7063ce36ad68d7da412224816f506c32e06dd95f3b74ef58"
+  },
+  "controllab/native/shared/verified_module.h": {
+   "source": "native/shared/verified_module.h",
+   "sha256": "6c68279b9aae3af7a9eedcb7ef8aec912fd062840daba6accff9454a9948ecc2"
+  },
+  "controllab/plugin/advanced_control.h": {
+   "source": "native/simulation-host/advanced_control.h",
+   "sha256": "d9463ab90cc8770a71a8490c7e2ac58aea9a3ace8ef838b1e5dbc9ffe612e943"
+  },
+  "controllab/plugin/control_plugin.cpp": {
+   "source": "native/simulation-host/control_plugin.cpp",
+   "sha256": "2304f97e76daf961579e4ef507639826379616a109e96c7f94ccb51e9b0a605d"
+  },
+  "controllab/plugin/control_plugin.h": {
+   "source": "native/simulation-host/control_plugin.h",
+   "sha256": "d94d2017295961ed1115e7ce5740547251500bf8b7e51adc481b710347e792f8"
+  },
+  "controllab/plugin/control_plugin_v2.cpp": {
+   "source": "native/simulation-host/control_plugin_v2.cpp",
+   "sha256": "76864237439ab6ddc73341c716589f6f1118081124697ca9c7b1cf47fd7ac293"
+  },
+  "controllab/plugin/control_plugin_v2.h": {
+   "source": "native/simulation-host/control_plugin_v2.h",
+   "sha256": "542287d52c1a3909cafd6ae5deef08849fe7eaef5ff2df3f22f173e4389b9a9d"
+  },
+  "controllab/plugin/control_plugin_v3.cpp": {
+   "source": "native/simulation-host/control_plugin_v3.cpp",
+   "sha256": "d9b1000eb4d5e6e5c99c8031d8c6abe58bcf53436ac627d7aaf66ff5463b0fb9"
+  },
+  "controllab/plugin/control_plugin_v3.h": {
+   "source": "native/simulation-host/control_plugin_v3.h",
+   "sha256": "f9cb0fb51f342afc429d82f1f94f660e7bc1e40102b3e4b2fdef45b4bdeb06a2"
+  },
+  "controllab/plugin/guidance.h": {
+   "source": "native/simulation-host/guidance.h",
+   "sha256": "a2f112a72a1d1dd43c8b5238d19dc1bef3907c91db8e3ca5285302a17409fb51"
+  },
+  "controllab/plugin/mpc_solver.cpp": {
+   "source": "native/simulation-host/mpc_solver.cpp",
+   "sha256": "69cd200d4e660404cf3d786c3cced6f50af1085b8562bf41b0786641582e9374"
+  },
+  "controllab/test.ps1": {
+   "source": "open-source/osn-public/controllab/test.ps1",
+   "sha256": "c8c720abc11d2612b98b95a90233fc38775c198b6b29d878c5d729a78744dbe7"
+  },
+  "controllab/tests/ControlLabGuidanceTests.cs": {
+   "source": "tests/headless/ControlLabGuidanceTests.cs",
+   "sha256": "3a6b8a8c08def9766bd83248b0ffc91a77abb174037366230a386cf9bf326908"
+  },
+  "controllab/tests/test_cli_mini_platform.py": {
+   "source": "open-source/osn-public/controllab/tests/test_cli_mini_platform.py",
+   "sha256": "c69996ff538d3c9484dd3606b570d2abbb1be82bc9282a60e8447aac8f46df82"
+  },
+  "controllab/tools/control_bench.py": {
+   "source": "open-source/osn-public/controllab/tools/control_bench.py",
+   "sha256": "f02d69427de7ee100c3f64c5f0d3c100d316bcd412b3a4a9b8aca6db1bdda271"
+  },
+  "controllab/tools/make_templates.py": {
+   "source": "scripts/control-lab-templates.py",
+   "sha256": "25b10a7359a30a0ee8292dd5b52a2221c4e846b7e6e4fd8f9068f2441829a44e"
+  },
+  "controllab/使用说明.md": {
+   "source": "apps/control-lab/使用说明.md",
+   "sha256": "1a0eab6e7fe3fde3e35fc3922d67a111c9d0affe5131ff1f850a2195626d985a"
+  },
+  "docs/README.md": {
+   "source": "open-source/osn-public/docs/README.md",
+   "sha256": "2e2952114565adb786c44dcad5ce951ca61bc85afb0ba3b32a322e849a16efbd"
+  },
+  "docs/使用指导/从零构建与运行.md": {
+   "source": "open-source/osn-public/docs/使用指导/从零构建与运行.md",
+   "sha256": "0d6ac166763cd58d9632807b27c73053c6785e9c18cab1e7e9470abcff6b46fe"
+  },
+  "docs/使用指导/常见问题.md": {
+   "source": "open-source/osn-public/docs/使用指导/常见问题.md",
+   "sha256": "d7c59a3e6429e67306e15e6c58aaddbc417f39628fe13c58d6f6082c4836b86f"
+  },
+  "docs/协议/schemas/oceansim-control-quantities-v1.json": {
+   "source": "contracts/schemas/oceansim-control-quantities-v1.json",
+   "sha256": "84d0e9703558997bbf85eaa67ac5f3cb7d1d3ec013cf91dbae03ea9f2da91e2b"
+  },
+  "docs/协议/schemas/oceansim-control-reference-v2.schema.json": {
+   "source": "contracts/schemas/oceansim-control-reference-v2.schema.json",
+   "sha256": "54911bc52c1a8ad83f10cfd372bd41e39423f537d6e42247b9641419c0c3f546"
+  },
+  "docs/协议/schemas/oceansim-measurement-quality-v1.json": {
+   "source": "contracts/schemas/oceansim-measurement-quality-v1.json",
+   "sha256": "11acd80e16a60575a052578102a1361dcd4063a5ad7bd6ebdc9ffe6021a26867"
+  },
+  "docs/协议/外部算法接入契约-v1.md": {
+   "source": "contracts/外部算法接入契约-v1.md",
+   "sha256": "66ae7206829e5721b1908a4929ec45b7ea9d2ad3dc7ead4391c3093a96302b21"
+  },
+  "docs/协议/完整控制周期接入契约-v1.md": {
+   "source": "contracts/完整控制周期接入契约-v1.md",
+   "sha256": "449fa33538b277cb9e4d6128746977cd0b7fb64b7acf7f2c5eaac072936cac54"
+  },
+  "docs/协议/控制通道与控制量契约-v1.md": {
+   "source": "contracts/控制通道与控制量契约-v1.md",
+   "sha256": "19d96075aadc4dd3635b4cc82cf3976aff4707082d51f4c32e3648767294fc1c"
+  },
+  "docs/协议/数值与接口规格-v1.md": {
+   "source": "contracts/数值与接口规格-v1.md",
+   "sha256": "9d097e4eaae5df16148b0bb2a011810c57363688146a3ac4ba585ae3e227d692"
+  },
+  "docs/原理说明/六自由度水动力模型.md": {
+   "source": "open-source/osn-public/docs/原理说明/六自由度水动力模型.md",
+   "sha256": "7214505ca2141180137179f5ba75912636b64d4080f2483ea3c436d39686cbb1"
+  },
+  "docs/原理说明/外部控制示例原理.md": {
+   "source": "open-source/osn-public/docs/原理说明/外部控制示例原理.md",
+   "sha256": "62512d85082335a58af9b3680e738ae8fe4f064ef64700233d324833411cc239"
+  },
+  "docs/设计文档/总体设计.md": {
+   "source": "open-source/osn-public/docs/设计文档/总体设计.md",
+   "sha256": "de0dde34eeaec92e7c2e7a4ae50d8657068f51bbb0cb4efbf29b88a1791e69c3"
+  },
+  "hydrodynamics/README.md": {
+   "source": "open-source/osn-public/hydrodynamics/README.md",
+   "sha256": "2c24fb43890274ace1bf32799a67033707c9c39d7e2ebb635dccff20d7425275"
+  },
+  "hydrodynamics/kernel/CMakeLists.txt": {
+   "source": "native/oceansim-kernel/CMakeLists.txt",
+   "sha256": "14ce8ea4cad3766c00661c0bcbbc19ffa603a2b8e6b723054c70f665c9c64c53"
+  },
+  "hydrodynamics/kernel/README.md": {
+   "source": "open-source/osn-public/hydrodynamics/kernel/README.md",
+   "sha256": "4c7b3b5767118b3a40ea517e18a3761f7ee7b1adfbe393b6897c94d51ca2f036"
+  },
+  "hydrodynamics/kernel/include/oceansim_kernel.h": {
+   "source": "native/oceansim-kernel/include/oceansim_kernel.h",
+   "sha256": "65d2b539d53bd7273d2fa4e1816fec138378afe7482c30af0c97fd25e6082872"
+  },
+  "hydrodynamics/kernel/src/kernel.cpp": {
+   "source": "native/oceansim-kernel/src/kernel.cpp",
+   "sha256": "d2d66d1c534c1c44491b76a26366493a20cce2745cf1a98889f83c0e1f7f0dca"
+  },
+  "hydrodynamics/kernel/tests/c_header_test.c": {
+   "source": "native/oceansim-kernel/tests/c_header_test.c",
+   "sha256": "d30b311fca6074cffa9b8639f566ad7e6877884517ccf65770da02332ff0d994"
+  },
+  "hydrodynamics/kernel/tests/model_tests.cpp": {
+   "source": "native/oceansim-kernel/tests/model_tests.cpp",
+   "sha256": "215077510cdc46cca90f22241252fe64c38a8a168a2ef0f1dfde772900126729"
+  },
+  "hydrodynamics/kernel/tests/native_tests.cpp": {
+   "source": "native/oceansim-kernel/tests/native_tests.cpp",
+   "sha256": "59ef94be315fb166edd2b3cb18ac939de8ee2690c4547baee0ce757249245ceb"
+  },
+  "hydrodynamics/kernel/tests/sequence_export.cpp": {
+   "source": "native/oceansim-kernel/tests/sequence_export.cpp",
+   "sha256": "d48b90604a1ccbc0fd08169c9ca6f7bf866a72b9ecaeded0f94305f3dae331e4"
+  },
+  "hydrodynamics/models/LICENSE-APACHE-2.0.txt": {
+   "source": "models/hydrodynamics/LICENSE-APACHE-2.0.txt",
+   "sha256": "486526d15cf5ef999b0f2cb7d2bbfd8edd159e9e83a6359bf7d2841bf110d216"
+  },
+  "hydrodynamics/models/README.md": {
+   "source": "models/hydrodynamics/README.md",
+   "sha256": "f8613c5fada3aba3dad75438af16d7142c03ae42546d986dd3ff2962888652d4"
+  },
+  "hydrodynamics/models/bluerov2-benzon2022.json": {
+   "source": "models/hydrodynamics/bluerov2-benzon2022.json",
+   "sha256": "e387a02fc518715e24f8d86db2921f8bb1156a8fefed63c95a6336c9d78320c2"
+  },
+  "hydrodynamics/models/demo-auv.json": {
+   "source": "open-source/osn-public/hydrodynamics/models/demo-auv.json",
+   "sha256": "25fae5cc69193cf2c228879b3dfda35f72f692e9ab047e7ea43ee9272b05fbaa"
+  },
+  "hydrodynamics/models/lauv-uuvsim.json": {
+   "source": "models/hydrodynamics/lauv-uuvsim.json",
+   "sha256": "669059bc823c00a7510bfa44e7fd817a311c7af67e54ce7f1aa72514da5fcd59"
+  },
+  "hydrodynamics/python/osn_hydro.py": {
+   "source": "open-source/osn-public/hydrodynamics/python/osn_hydro.py",
+   "sha256": "80907c3f204e36ff502f5851fb942135816158c89a1535eff03b3b5a0585779c"
+  },
+  "hydrodynamics/reference/oceansim_ref/__init__.py": {
+   "source": "open-source/osn-public/hydrodynamics/reference/oceansim_ref/__init__.py",
+   "sha256": "d87938858d19040a873dedacb883ab22e9d845e74e6dc1f409bb660fcb947064"
+  },
+  "hydrodynamics/reference/oceansim_ref/dynamics.py": {
+   "source": "reference/oceansim_ref/dynamics.py",
+   "sha256": "50cb3b8e3edc7ead2f771ab2401f5e74456edd39f316e9c3ac5c12f64baa070d"
+  },
+  "hydrodynamics/reference/oceansim_ref/kernel_bridge.py": {
+   "source": "reference/oceansim_ref/kernel_bridge.py",
+   "sha256": "08e99611507c24ea7f7310aaa345cc03c1a76a931b259f453ee0e5887d4c62fd"
+  },
+  "hydrodynamics/reference/oceansim_ref/mathx.py": {
+   "source": "reference/oceansim_ref/mathx.py",
+   "sha256": "62c7fb60ea52111ca3d8b230a9d4d725538e29926d6947b790bbf3b1d0e8a672"
+  },
+  "hydrodynamics/reference/oceansim_ref/parity.py": {
+   "source": "reference/oceansim_ref/parity.py",
+   "sha256": "fecf5ce7140eb0687fc137ee92006bb012420cda86cf864b0cbdad419e1fac46"
+  },
+  "hydrodynamics/tests/conftest.py": {
+   "source": "open-source/osn-public/hydrodynamics/tests/conftest.py",
+   "sha256": "64e37c2651ce786bf92c7b4cad6016dffaf8df6aa5fad64bde55351e7148ec6c"
+  },
+  "hydrodynamics/tests/test_osn_hydro.py": {
+   "source": "open-source/osn-public/hydrodynamics/tests/test_osn_hydro.py",
+   "sha256": "752d2f8f53cee05a926d289f827a8179b3966660588873c7b7c0e87901118e3c"
+  },
+  "hydrodynamics/tests/test_parity.py": {
+   "source": "reference/tests/test_kernel_parity.py",
+   "sha256": "81b80e4eeff1cb89f4d6747fc195a95d51cb7f011b65605855be0b859d654377"
+  },
+  "requirements-dev.txt": {
+   "source": "open-source/osn-public/requirements-dev.txt",
+   "sha256": "dbdca4b0567af06783fe7bf59b8ada30d77f8ecdd416df3ed3ed231844eb8643"
+  },
+  "sdk/README.md": {
+   "source": "open-source/osn-public/sdk/README.md",
+   "sha256": "ff6934c2c40d75bcdc60a704907b13881bdaa10965e08470e1574ea38bc6a800"
+  },
+  "sdk/cpp/CMakeLists.txt": {
+   "source": "open-source/osn-public/sdk/cpp/CMakeLists.txt",
+   "sha256": "8d28493f3bea0d6bdcee2e73b9a3f4c860bfcf1e0835dfb0aa0a6912b011aeed"
+  },
+  "sdk/cpp/actuation_receipt.hpp": {
+   "source": "sdk/link/cpp/actuation_receipt.hpp",
+   "sha256": "05d2d8357d4f6daba557d3d53a16cfc2a66114422848f6f09e582f8a1618fcd1"
+  },
+  "sdk/cpp/fleet_control.cpp": {
+   "source": "sdk/link/cpp/fleet_control.cpp",
+   "sha256": "c1e7ee94fcb04ec2f218539bffa06b3b1d8442fa68b838d2d799bd0bdc605d53"
+  },
+  "sdk/cpp/linkfw_client.hpp": {
+   "source": "sdk/link/cpp/linkfw_client.hpp",
+   "sha256": "b7f12ff1458bcd928e7a4055c647ba31f319bce0ff036090960d932fe77f2810"
+  },
+  "sdk/cpp/sensor_samples.hpp": {
+   "source": "sdk/link/cpp/sensor_samples.hpp",
+   "sha256": "47e47a211bb5b6f6fe6a6ec293228155450cca99d0a76f529cc6267097c7c93d"
+  },
+  "sdk/cpp/tests/loopback_test.cpp": {
+   "source": "open-source/osn-public/sdk/cpp/tests/loopback_test.cpp",
+   "sha256": "d97a258053fec3d937f584b2e76fd3bca4be4168258877fc1d8ca2e04891584a"
+  },
+  "sdk/csharp/DepthHeading/DepthHeading.csproj": {
+   "source": "sdk/link/csharp/DepthHeading/DepthHeading.csproj",
+   "sha256": "ecde97091972798c47e06d538dbc21121cdb6f439aa5af3753cd633029dba642"
+  },
+  "sdk/csharp/DepthHeading/Program.cs": {
+   "source": "sdk/link/csharp/DepthHeading/Program.cs",
+   "sha256": "84a1cf426b20954496377174e1f5a1003eec3cc5bd8d314af246d41cd73ef91a"
+  },
+  "sdk/csharp/LinkClient.cs": {
+   "source": "sdk/link/csharp/LinkClient.cs",
+   "sha256": "9023db7683049e27e48854420b01c2c53e90c56e6da91310197c1abae7bccd6e"
+  },
+  "sdk/csharp/build.ps1": {
+   "source": "sdk/link/csharp/build.ps1",
+   "sha256": "f4bdab91a0c7a5a9486ae4c4b4f9fb1f090fb2582058b808917f696b61ff1281"
+  },
+  "sdk/matlab/LinkClient.m": {
+   "source": "sdk/link/matlab/LinkClient.m",
+   "sha256": "24f5e0967c63507b96f40c4a770579f6b75e388578c6561635113342d648ea2c"
+  },
+  "sdk/matlab/depth_heading.m": {
+   "source": "sdk/link/matlab/depth_heading.m",
+   "sha256": "6da359b79cf5f4ad4d5919f510e28d070ef683e873a7d44bb31247173c0830ef"
+  },
+  "sdk/proto/linkfw.proto": {
+   "source": "native/link/proto/linkfw.proto",
+   "sha256": "90e4dfbb6607b8cccfcc26bf5ca8ea19d51e7f275285bfefb5bdb644aec2ca35"
+  },
+  "sdk/proto/linkfw_participants.proto": {
+   "source": "native/link/proto/linkfw_participants.proto",
+   "sha256": "004faf00bf53a4839b3bfdc0f45f1c2143b40cf344fbab9968c3b90e5f7cc69e"
+  },
+  "sdk/proto/oceansim_link.proto": {
+   "source": "profiles/oceansim/oceansim_link.proto",
+   "sha256": "7caa1cdeff7a12d8d07834fcdfd30a12f6b82c03e088feba4583d0f25529a9b3"
+  },
+  "sdk/python/actuation_receipt.py": {
+   "source": "sdk/link/python/actuation_receipt.py",
+   "sha256": "3caf7f18bf3abd2144dd6ebc1733801411d5d6bc1dd3ac7657365b787c0b0fa2"
+  },
+  "sdk/python/depth_heading.py": {
+   "source": "sdk/link/python/depth_heading.py",
+   "sha256": "cded5a40d1831bb3473f54de1bbe4f9f1b482adc61bc97693c9edfdd58bd354d"
+  },
+  "sdk/python/first_controller.py": {
+   "source": "sdk/link/python/first_controller.py",
+   "sha256": "b46c45dec8bb7a7ce334fd08fecf6aba5f701ee52b697af7f3ac3593168654a6"
+  },
+  "sdk/python/linkfw.py": {
+   "source": "sdk/link/python/linkfw.py",
+   "sha256": "3c1245d9802da059415f08747a5b0bb009cc89bb0f313dbc37c801a4bdfd1ade"
+  },
+  "sdk/python/observation_receipt.py": {
+   "source": "sdk/link/python/observation_receipt.py",
+   "sha256": "56de57f7f69b1c718ac286cc293a485fd52a6bcfd6ce54c783185731219d7f4e"
+  },
+  "sdk/python/record_states.py": {
+   "source": "sdk/link/python/record_states.py",
+   "sha256": "8918ed83003d669db0f11e91b7a1bb5cc635b1a6829a4cee44f8ee9b859bc313"
+  },
+  "sdk/python/sensor_samples.py": {
+   "source": "sdk/link/python/sensor_samples.py",
+   "sha256": "fced7fa74fc9f393fdfe576e72fa06879b329d344d6767966b7a738d80c74639"
+  },
+  "sdk/python/tests/conftest.py": {
+   "source": "open-source/osn-public/sdk/python/tests/conftest.py",
+   "sha256": "266b473020425607009a440a7b78ef07a9192224fe24f91ecac3e92c5c1ca5c6"
+  },
+  "sdk/python/tests/test_depth_heading_units.py": {
+   "source": "open-source/osn-public/sdk/python/tests/test_depth_heading_units.py",
+   "sha256": "ce6f2cc16a4e7dd705f3f8f886665675d43fbb3fa9966434017a22c15f6d3a0a"
+  },
+  "sdk/python/tests/test_examples.py": {
+   "source": "open-source/osn-public/sdk/python/tests/test_examples.py",
+   "sha256": "d8f18f917a743b344d1094843910989c143f1cc228eeae11dd9c2478981adb8d"
+  },
+  "third-party/osqp/.editorconfig": {
+   "source": "native/third-party/osqp/.editorconfig",
+   "sha256": "16c0b9323c5de8975cb2493339c192c9b25f110e217fddc6900cbea054f1db24"
+  },
+  "third-party/osqp/.gitattributes": {
+   "source": "native/third-party/osqp/.gitattributes",
+   "sha256": "fc0059e873742f1fd3879bf1d3f7f63c51747f0aaf0570b389c262ebfd37efcd"
+  },
+  "third-party/osqp/.github/dependabot.yaml": {
+   "source": "native/third-party/osqp/.github/dependabot.yaml",
+   "sha256": "e93f9492d2c13f392abdca097851d7ab323856acc3e295bf9366a6d2dd6b00b9"
+  },
+  "third-party/osqp/.github/workflows/algebra-builtin.yml": {
+   "source": "native/third-party/osqp/.github/workflows/algebra-builtin.yml",
+   "sha256": "50d57f9026ca75f589e10b2e018d840b568cb9503f11ccd0d7ad3eae7e04ba40"
+  },
+  "third-party/osqp/.github/workflows/algebra-cuda.yml": {
+   "source": "native/third-party/osqp/.github/workflows/algebra-cuda.yml",
+   "sha256": "9d89ba8917abc8010c5c64a79b79a329f2cb80957213d92a15f33745e08ab5d3"
+  },
+  "third-party/osqp/.github/workflows/algebra-mkl.yaml": {
+   "source": "native/third-party/osqp/.github/workflows/algebra-mkl.yaml",
+   "sha256": "5c69502a45a83d6a98bec8c3158ddc76ba8eb33a9010534a6fe90ebb99e73b13"
+  },
+  "third-party/osqp/.github/workflows/check-links.yaml": {
+   "source": "native/third-party/osqp/.github/workflows/check-links.yaml",
+   "sha256": "57dfafd8351e42180e4892387f35b0884553ee3c7caf4213b192f8e85b483335"
+  },
+  "third-party/osqp/.github/workflows/cmake-install.yaml": {
+   "source": "native/third-party/osqp/.github/workflows/cmake-install.yaml",
+   "sha256": "d35db5db1c18444c7f2e37363ff0c22405bd19390c283fb97bcefe5b1ae06ef0"
+  },
+  "third-party/osqp/.github/workflows/codegen.yaml": {
+   "source": "native/third-party/osqp/.github/workflows/codegen.yaml",
+   "sha256": "d4e82eb426b9fca8a9ede0a1ac46dd1fc4a4a1183ce60810244600597410455e"
+  },
+  "third-party/osqp/.github/workflows/codeql.yml": {
+   "source": "native/third-party/osqp/.github/workflows/codeql.yml",
+   "sha256": "a69544357f40847f5b7e2986e7c5a39aa948641ce1b708864d93f12f456f78c8"
+  },
+  "third-party/osqp/.github/workflows/coverage.yaml": {
+   "source": "native/third-party/osqp/.github/workflows/coverage.yaml",
+   "sha256": "be870635596717744a918d845f4679f45d8ebdd668e5fe05f646b6d6d93f800f"
+  },
+  "third-party/osqp/.github/workflows/docs.yml": {
+   "source": "native/third-party/osqp/.github/workflows/docs.yml",
+   "sha256": "7e57c1f83b8cd9d985513ad322fd09eb929e949ae7c2c239ab707edc78fe0a2a"
+  },
+  "third-party/osqp/.github/workflows/embedded.yaml": {
+   "source": "native/third-party/osqp/.github/workflows/embedded.yaml",
+   "sha256": "69bf67c75b0adaf059299478cdd47fc086c08a3f1b1a5d807b6e24280a47dfc1"
+  },
+  "third-party/osqp/.github/workflows/precommit.yml": {
+   "source": "native/third-party/osqp/.github/workflows/precommit.yml",
+   "sha256": "188ae11c9e7d0798e484b848373344aecb4983710f128902f65e1219a914c29f"
+  },
+  "third-party/osqp/.github/workflows/release.yml": {
+   "source": "native/third-party/osqp/.github/workflows/release.yml",
+   "sha256": "c80426198d91f9b80b6373b54f348403bfc6614999595d87efb78767085515bc"
+  },
+  "third-party/osqp/.gitignore": {
+   "source": "native/third-party/osqp/.gitignore",
+   "sha256": "ff1052a7e9d3db46c0587f6ce2139687319b085bbecf65c7cde0d85ae7e361ee"
+  },
+  "third-party/osqp/.pre-commit-config.yaml": {
+   "source": "native/third-party/osqp/.pre-commit-config.yaml",
+   "sha256": "7af0ddd19dc0c303644196f18a2668d40033deba84bca35c260fcfdf21dabc16"
+  },
+  "third-party/osqp/.valgrind-suppress.supp": {
+   "source": "native/third-party/osqp/.valgrind-suppress.supp",
+   "sha256": "84647e081b45868b340312c4285871bb54a364ca8bda557dd5b0f2631f01a607"
+  },
+  "third-party/osqp/CHANGELOG.md": {
+   "source": "native/third-party/osqp/CHANGELOG.md",
+   "sha256": "967dd38ea600bc3fddef5a134975970c1b5a19bc0b2d6ff726c7259ffe9dec71"
+  },
+  "third-party/osqp/CITATION.cff": {
+   "source": "native/third-party/osqp/CITATION.cff",
+   "sha256": "38dcfe982277a8a91496c58b59e195a3045365c845e50947262f3ee1f12552d9"
+  },
+  "third-party/osqp/CMakeLists.txt": {
+   "source": "native/third-party/osqp/CMakeLists.txt",
+   "sha256": "adb795e0c1694da07113194782ab0c2bac5267936fe54e407acc66c6316b2ea6"
+  },
+  "third-party/osqp/CMakePresets.json": {
+   "source": "native/third-party/osqp/CMakePresets.json",
+   "sha256": "6f9d1ed7c2cdd5f6314ba00cc0146fb630670f21c85fb774d87420f5c93914f8"
+  },
+  "third-party/osqp/LICENSE": {
+   "source": "native/third-party/osqp/LICENSE",
+   "sha256": "ae5e69b1fea4c316b80e4bc2cb49ac82c0e9b34785415e128e00c975bd10f687"
+  },
+  "third-party/osqp/NOTICE": {
+   "source": "native/third-party/osqp/NOTICE",
+   "sha256": "3fdcb6e49c21d6aee32e1b09c7a9f7890511cdef83abe141915036f1f49f8dd6"
+  },
+  "third-party/osqp/README.md": {
+   "source": "native/third-party/osqp/README.md",
+   "sha256": "4dfa72b960cae35434a28f213655787c16dafdba8e301b21090a56ad7eaacc9a"
+  },
+  "third-party/osqp/algebra/CMakeLists.txt": {
+   "source": "native/third-party/osqp/algebra/CMakeLists.txt",
+   "sha256": "395273bcc992351610c2503c0e1b3d3857191203042710ae7c5cf1a0ec85b95e"
+  },
+  "third-party/osqp/algebra/_common/csc_math.c": {
+   "source": "native/third-party/osqp/algebra/_common/csc_math.c",
+   "sha256": "7a81ef139e5b3df5a14e142cd7f17570c423f7e747defe9b03df56f69d347f84"
+  },
+  "third-party/osqp/algebra/_common/csc_math.h": {
+   "source": "native/third-party/osqp/algebra/_common/csc_math.h",
+   "sha256": "59dc9657784c87f97e7b5b033394ec5605e72f1f2d0da21e6ffdfeef31081b4e"
+  },
+  "third-party/osqp/algebra/_common/csc_utils.c": {
+   "source": "native/third-party/osqp/algebra/_common/csc_utils.c",
+   "sha256": "0389f1951f2f536c98abae1e281334cdf577d69114b5c2a90a86ab3d34ef6a71"
+  },
+  "third-party/osqp/algebra/_common/csc_utils.h": {
+   "source": "native/third-party/osqp/algebra/_common/csc_utils.h",
+   "sha256": "b80a5c904786f3538e4b4bf42afc50644e1698024a702671d82cbad51fbd436e"
+  },
+  "third-party/osqp/algebra/_common/kkt.c": {
+   "source": "native/third-party/osqp/algebra/_common/kkt.c",
+   "sha256": "87bd0d3503da4df3b9c8b40227ee0ee1dee749d77a4adfc484f189e08a50e338"
+  },
+  "third-party/osqp/algebra/_common/kkt.h": {
+   "source": "native/third-party/osqp/algebra/_common/kkt.h",
+   "sha256": "8c50a0ba6c1a9e077e6e9d94f522d965b756f6d4b229b0ac896030f1f9c5e485"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/LICENSE": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/LICENSE",
+   "sha256": "09d5c2e5ee64fd5fd338ca8d0fce940385ef61bb0d36b855531a675a46176f00"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/include/SuiteSparse_config.h": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/include/SuiteSparse_config.h",
+   "sha256": "1a1b2e03082f624cbf1664763b584b9a450befa4e944d72455072adacd023acb"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/include/amd.h": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/include/amd.h",
+   "sha256": "1827e1b5cb989e6dda7869b8425e54c5a61b8579a92dc0dcc6386a9b6fd51113"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/include/amd_internal.h": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/include/amd_internal.h",
+   "sha256": "8a1a5353b07b7ba4243ad9a85d86c2d7c2f75c0c2a9c6ce70d7e2675fc983cd2"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/SuiteSparse_config.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/SuiteSparse_config.c",
+   "sha256": "c877594d2af178b8541d93e41d76e4584dc4a8e32d6a6df5ee7d3cef66509f04"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_1.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_1.c",
+   "sha256": "246798ba429d0b5474cf98e7104e1d77b4cf671d55c5e09255b1c30b04b39dcc"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_2.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_2.c",
+   "sha256": "1ddcbf2540171b669caf8af08b51ab0675f67db4844e654d906da2e7ee78cb65"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_aat.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_aat.c",
+   "sha256": "823b15833e913af293c0b059f7bf5174b387f77699253ce0a0ff92a281e4fb2c"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_control.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_control.c",
+   "sha256": "28332db3a647186f4002b1e4f45bb13eb01dc863036243b1510cd0ffcc2981d1"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_defaults.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_defaults.c",
+   "sha256": "0c8c7acfddaaa6a1c1bfc1a50e6b79fce07be1fbb6269e3de181d55fa51ee008"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_info.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_info.c",
+   "sha256": "1ef5b3f8faa0d2d297ee192c449a002ec5c9db768307d97319d3ddafe1b1a763"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_order.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_order.c",
+   "sha256": "c8e733de701400d4afbf610cc17247fa3144249c4a0d7511d05c4333c5380918"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_post_tree.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_post_tree.c",
+   "sha256": "f97d516d22e20ea6e81d3a1a4dfd04f8ad38a5e434657620a1b2ff89c34ebb87"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_postorder.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_postorder.c",
+   "sha256": "49e2ec4776e8638a07c3504fcafac8b28cf4b6773d80ffe198f0976ce14e93d6"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_preprocess.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_preprocess.c",
+   "sha256": "e7022d7a1ff673e8d7e0c8325a916f1c8205653e9b1b8ecc79112c27bf44ff75"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_valid.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/amd/src/amd_valid.c",
+   "sha256": "45bb926b9fbdffd3bf6712d48be030c3fad160d58cf15b25fc63f4b8806a739c"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/qdldl.cmake": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/qdldl.cmake",
+   "sha256": "172a1589c5247b347d06edc19feab1c0f998d76b695887c76464038ea144452d"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/qdldl_codegen_types.h.in": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/qdldl_codegen_types.h.in",
+   "sha256": "7ac3a235a0201402a18d41e95ca6b1b83012481d36407d6847bbc8a0dff5196b"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/qdldl_interface.c": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/qdldl_interface.c",
+   "sha256": "419cbf3f84e1d5ae3d2d23df2d2c5800d0e6575d3663fa3ba3cc00a9cd1a11aa"
+  },
+  "third-party/osqp/algebra/_common/lin_sys/qdldl/qdldl_interface.h": {
+   "source": "native/third-party/osqp/algebra/_common/lin_sys/qdldl/qdldl_interface.h",
+   "sha256": "3406fef071315e6b11738333e8c23fa9299189f77fb0c94306d505aae6034396"
+  },
+  "third-party/osqp/algebra/_common/reduced_kkt.c": {
+   "source": "native/third-party/osqp/algebra/_common/reduced_kkt.c",
+   "sha256": "f271dad555fda4f6c049cc76e6a05da74617f63d0c39097502533f970aa8ea64"
+  },
+  "third-party/osqp/algebra/_common/reduced_kkt.h": {
+   "source": "native/third-party/osqp/algebra/_common/reduced_kkt.h",
+   "sha256": "09fa8f99e114c5406ff5d8fa2aeb65121625f0fe4705946ebde95405d530a299"
+  },
+  "third-party/osqp/algebra/builtin/CMakeLists.txt": {
+   "source": "native/third-party/osqp/algebra/builtin/CMakeLists.txt",
+   "sha256": "1348fa7f17af145101b253012a357f54ae0a2194fe22e8e08b3c9059136c68d4"
+  },
+  "third-party/osqp/algebra/builtin/algebra_impl.h": {
+   "source": "native/third-party/osqp/algebra/builtin/algebra_impl.h",
+   "sha256": "99564076cfb3fc7ad53c975473f169265e002158a2be670ffc2080ce2efa3310"
+  },
+  "third-party/osqp/algebra/builtin/algebra_libs.c": {
+   "source": "native/third-party/osqp/algebra/builtin/algebra_libs.c",
+   "sha256": "fffc067763bf613538dfb1a528ee480baf0dd13545ca980d6d0211f33bf663ac"
+  },
+  "third-party/osqp/algebra/builtin/matrix.c": {
+   "source": "native/third-party/osqp/algebra/builtin/matrix.c",
+   "sha256": "9de2c33cae4822b4f3f9dd8356397eea07781e8efeb8679a4939c5276645744a"
+  },
+  "third-party/osqp/algebra/builtin/vector.c": {
+   "source": "native/third-party/osqp/algebra/builtin/vector.c",
+   "sha256": "830a1785a174f15c5322d7fc0db70123d021d2f645cc49c4d469c3b2d8912b63"
+  },
+  "third-party/osqp/algebra/cuda/CMakeLists.txt": {
+   "source": "native/third-party/osqp/algebra/cuda/CMakeLists.txt",
+   "sha256": "53a80a0f0a477adb4d922f8c02318f3d2188abe47a15c85da167936a01523881"
+  },
+  "third-party/osqp/algebra/cuda/algebra_libs.cu": {
+   "source": "native/third-party/osqp/algebra/cuda/algebra_libs.cu",
+   "sha256": "8e98232f1a3dee4230b2ee7c21669cb0ff4612984f6ec224531aedd89c8b97be"
+  },
+  "third-party/osqp/algebra/cuda/algebra_types.h": {
+   "source": "native/third-party/osqp/algebra/cuda/algebra_types.h",
+   "sha256": "8b1a8096589238e2a1889f17867fdc5809828d348d372cac1743074048ca9667"
+  },
+  "third-party/osqp/algebra/cuda/findAlgebraDependency.cmake.in": {
+   "source": "native/third-party/osqp/algebra/cuda/findAlgebraDependency.cmake.in",
+   "sha256": "39f30b37ebd12435d9c548d4b3ee7768cf33fa85285d8f8423d1e296eb4b30ba"
+  },
+  "third-party/osqp/algebra/cuda/include/csr_type.h": {
+   "source": "native/third-party/osqp/algebra/cuda/include/csr_type.h",
+   "sha256": "03a14f51b56c33bb789ca91593d71e4e3ac9d44c5f15005d9df6c1927516b0cf"
+  },
+  "third-party/osqp/algebra/cuda/include/cuda_configure.h": {
+   "source": "native/third-party/osqp/algebra/cuda/include/cuda_configure.h",
+   "sha256": "d89e2c89c993741a024400d748c97045f07398704d678a74346a7887e7a34cbe"
+  },
+  "third-party/osqp/algebra/cuda/include/cuda_csr.h": {
+   "source": "native/third-party/osqp/algebra/cuda/include/cuda_csr.h",
+   "sha256": "4b7491f477be04e6935a11a37faf74d0505cbbebdd5b61c89c1d56d950c18802"
+  },
+  "third-party/osqp/algebra/cuda/include/cuda_handler.h": {
+   "source": "native/third-party/osqp/algebra/cuda/include/cuda_handler.h",
+   "sha256": "33fa833c15c89cad65260d4e0c40324a6560b5db87d12c8fc1b5b7f733f31431"
+  },
+  "third-party/osqp/algebra/cuda/include/cuda_lin_alg.h": {
+   "source": "native/third-party/osqp/algebra/cuda/include/cuda_lin_alg.h",
+   "sha256": "8efe067a97240bf6519c68b920c1364211dd32cd51586203fe799b31c545d228"
+  },
+  "third-party/osqp/algebra/cuda/include/cuda_memory.h": {
+   "source": "native/third-party/osqp/algebra/cuda/include/cuda_memory.h",
+   "sha256": "7954e8b0d0afa7377cc8f0e11ac9187b17bf89328411a79eb2e9d021b3ab5305"
+  },
+  "third-party/osqp/algebra/cuda/include/cuda_wrapper.h": {
+   "source": "native/third-party/osqp/algebra/cuda/include/cuda_wrapper.h",
+   "sha256": "f38c9d7d2143dd00fbbf4b313d56ffcddb159765a2980f2cc1f3b4ddbf55d4fb"
+  },
+  "third-party/osqp/algebra/cuda/include/helper_cuda.h": {
+   "source": "native/third-party/osqp/algebra/cuda/include/helper_cuda.h",
+   "sha256": "953f20ccd8d2bcdd39854983f04804de6201f34187b00dc60fdd13cca3ac10ad"
+  },
+  "third-party/osqp/algebra/cuda/include/helper_string.h": {
+   "source": "native/third-party/osqp/algebra/cuda/include/helper_string.h",
+   "sha256": "b080878c1f433fab0d7937f3134b714977461a9609069a7f1af8dbb0e48d3593"
+  },
+  "third-party/osqp/algebra/cuda/lin_sys/indirect/cuda_pcg.cu": {
+   "source": "native/third-party/osqp/algebra/cuda/lin_sys/indirect/cuda_pcg.cu",
+   "sha256": "1fa989a620e2bf9e666e250a2984eda1cdb67f31d6af0d83c625ce4ac93dedc7"
+  },
+  "third-party/osqp/algebra/cuda/lin_sys/indirect/cuda_pcg.h": {
+   "source": "native/third-party/osqp/algebra/cuda/lin_sys/indirect/cuda_pcg.h",
+   "sha256": "92d8ff7692683ade7e68b65874b9b8d18d914554cdef8af961534fc5f11c4e95"
+  },
+  "third-party/osqp/algebra/cuda/lin_sys/indirect/cuda_pcg_interface.cu": {
+   "source": "native/third-party/osqp/algebra/cuda/lin_sys/indirect/cuda_pcg_interface.cu",
+   "sha256": "af74ec6af69cd28d99526228da615383da3c222c2b8e05bd2020f23fd2df677f"
+  },
+  "third-party/osqp/algebra/cuda/lin_sys/indirect/cuda_pcg_interface.h": {
+   "source": "native/third-party/osqp/algebra/cuda/lin_sys/indirect/cuda_pcg_interface.h",
+   "sha256": "d988045e129758551f2a1c623d27f0d61d7f87710f180c5e878c292f8495aea8"
+  },
+  "third-party/osqp/algebra/cuda/matrix.cu": {
+   "source": "native/third-party/osqp/algebra/cuda/matrix.cu",
+   "sha256": "f510ded3d91f2a084c0ce8b058f9135ec85639c45e367e22723e267d7ff9c897"
+  },
+  "third-party/osqp/algebra/cuda/src/cuda_csr.cu": {
+   "source": "native/third-party/osqp/algebra/cuda/src/cuda_csr.cu",
+   "sha256": "7e7e1bf19555d9ccfb93518bd628b45457a7a6c717e3b8dc7aea8cc0df1a69af"
+  },
+  "third-party/osqp/algebra/cuda/src/cuda_handler.cu": {
+   "source": "native/third-party/osqp/algebra/cuda/src/cuda_handler.cu",
+   "sha256": "f3d00a269c87a578b8abcf6d9be0dc518b5991c16c49c48b713bb755d820677e"
+  },
+  "third-party/osqp/algebra/cuda/src/cuda_lin_alg.cu": {
+   "source": "native/third-party/osqp/algebra/cuda/src/cuda_lin_alg.cu",
+   "sha256": "278d7b377f896f5f3e39c5a05d2e435b73df2fe669d7dece4b0bd89df66f9a03"
+  },
+  "third-party/osqp/algebra/cuda/src/cuda_memory.cu": {
+   "source": "native/third-party/osqp/algebra/cuda/src/cuda_memory.cu",
+   "sha256": "f9ee832100030a8ba83b10baf6d72108e471d0ed8bc2d701c9b5eae2f3f79741"
+  },
+  "third-party/osqp/algebra/cuda/vector.cu": {
+   "source": "native/third-party/osqp/algebra/cuda/vector.cu",
+   "sha256": "099c38e328e6fdb8ca5cd4145bbe8e3e2369a1952fa07b0a739e6998da525870"
+  },
+  "third-party/osqp/algebra/mkl/CMakeLists.txt": {
+   "source": "native/third-party/osqp/algebra/mkl/CMakeLists.txt",
+   "sha256": "432f65322d12d9a8a044d9caf0e590cba8d9861258b85d9a35acb71d854c6fef"
+  },
+  "third-party/osqp/algebra/mkl/algebra_impl.h": {
+   "source": "native/third-party/osqp/algebra/mkl/algebra_impl.h",
+   "sha256": "ef934ad36d925502f615f5af8d7df980674cdca68c45f5502ad667507bd851f7"
+  },
+  "third-party/osqp/algebra/mkl/algebra_libs.c": {
+   "source": "native/third-party/osqp/algebra/mkl/algebra_libs.c",
+   "sha256": "e4b74ba8090a6a5cd093da8a23d1394cece823e6de189c77a05b4a0e1ac0783b"
+  },
+  "third-party/osqp/algebra/mkl/blas_helpers.h": {
+   "source": "native/third-party/osqp/algebra/mkl/blas_helpers.h",
+   "sha256": "ec06dbba30bcbf438be70ee3a5b65464b4b2196eaa75a1691ee1aad1b84f6663"
+  },
+  "third-party/osqp/algebra/mkl/findAlgebraDependency.cmake.in": {
+   "source": "native/third-party/osqp/algebra/mkl/findAlgebraDependency.cmake.in",
+   "sha256": "109071e474dd48fcdf7dbed0ab09a28843950cdc263a38b47faf08d58628dd81"
+  },
+  "third-party/osqp/algebra/mkl/lin_sys/direct/pardiso_interface.c": {
+   "source": "native/third-party/osqp/algebra/mkl/lin_sys/direct/pardiso_interface.c",
+   "sha256": "6eba7a84546c34a66c4171d90a0ee324d45fe9c49673464b0a7f31e83011c919"
+  },
+  "third-party/osqp/algebra/mkl/lin_sys/direct/pardiso_interface.h": {
+   "source": "native/third-party/osqp/algebra/mkl/lin_sys/direct/pardiso_interface.h",
+   "sha256": "f1524def91045f199098a1c44fb46ecf85f881c5c07f4474728d3e24a6262292"
+  },
+  "third-party/osqp/algebra/mkl/lin_sys/indirect/mkl-cg_interface.c": {
+   "source": "native/third-party/osqp/algebra/mkl/lin_sys/indirect/mkl-cg_interface.c",
+   "sha256": "7aae0b29f88602bdb274710d83936f48a52cdad56d574ea11f3b999721f00675"
+  },
+  "third-party/osqp/algebra/mkl/lin_sys/indirect/mkl-cg_interface.h": {
+   "source": "native/third-party/osqp/algebra/mkl/lin_sys/indirect/mkl-cg_interface.h",
+   "sha256": "6a0bc7838023602c49d6f5977114a45b59244496e1381966df6fd1c6c469b6b0"
+  },
+  "third-party/osqp/algebra/mkl/matrix.c": {
+   "source": "native/third-party/osqp/algebra/mkl/matrix.c",
+   "sha256": "b5df554fa3a0ac1ce1feed7d65383ea3ed31b028bc2b70111f2b9da9cce4ec9e"
+  },
+  "third-party/osqp/algebra/mkl/vector.c": {
+   "source": "native/third-party/osqp/algebra/mkl/vector.c",
+   "sha256": "4711ea779e4c5f23c00babd181d6957e191da4197086478af99fc465e11efcdd"
+  },
+  "third-party/osqp/configure/Makefile.emosqp": {
+   "source": "native/third-party/osqp/configure/Makefile.emosqp",
+   "sha256": "ff52f5e2d18615b9e696b9a0798bb341b455786a51d59f936ccc2f7c999ca254"
+  },
+  "third-party/osqp/configure/cmake/FindITTAPI.cmake": {
+   "source": "native/third-party/osqp/configure/cmake/FindITTAPI.cmake",
+   "sha256": "191a6dc695fdeb4a559012f7a86ef145d8af0c680daa050eb7ae600fec880b25"
+  },
+  "third-party/osqp/configure/cmake/FindR.cmake": {
+   "source": "native/third-party/osqp/configure/cmake/FindR.cmake",
+   "sha256": "a6c5d938c20bd38bbad63e316a8a8836a33be6f338d0906fddb1a8c350598d06"
+  },
+  "third-party/osqp/configure/cmake/FindROCTX.cmake": {
+   "source": "native/third-party/osqp/configure/cmake/FindROCTX.cmake",
+   "sha256": "59744069c92fbd974f8ceaece69d5f599ff43510c47e53fe5b9b17d0f202f0e6"
+  },
+  "third-party/osqp/configure/cmake/Utils.cmake": {
+   "source": "native/third-party/osqp/configure/cmake/Utils.cmake",
+   "sha256": "363546c473438c95ad26a83186e669594c36774414ebbf0b0676308b9a5e7b2c"
+  },
+  "third-party/osqp/configure/cmake/cmake_uninstall.cmake.in": {
+   "source": "native/third-party/osqp/configure/cmake/cmake_uninstall.cmake.in",
+   "sha256": "2c8e0de74da2b80ba1289b8cf49878ef976b21a9af74039152ed1c5b557d5f46"
+  },
+  "third-party/osqp/configure/cmake/osqp-config.cmake.in": {
+   "source": "native/third-party/osqp/configure/cmake/osqp-config.cmake.in",
+   "sha256": "8ad3932db6d558fe8ad3bb416de62d655a1ccd3055c184be272c0ba7ba237b57"
+  },
+  "third-party/osqp/configure/osqp_configure.h.in": {
+   "source": "native/third-party/osqp/configure/osqp_configure.h.in",
+   "sha256": "834882d72b43c1b373ab95428318ea1f69eff4b4efa482a2a0e356d684affdd2"
+  },
+  "third-party/osqp/configure/version.h.in": {
+   "source": "native/third-party/osqp/configure/version.h.in",
+   "sha256": "2066dd64726bcbdd1b4dc772e3ecd84890b2d70f45bbfb092a0d04aeef844f36"
+  },
+  "third-party/osqp/include/CMakeLists.txt": {
+   "source": "native/third-party/osqp/include/CMakeLists.txt",
+   "sha256": "ed98afcbf4970141e63a3e97696556f9ee7ba1bf55ce62d5fcae1d4b21a7fbc2"
+  },
+  "third-party/osqp/include/private/algebra_matrix.h": {
+   "source": "native/third-party/osqp/include/private/algebra_matrix.h",
+   "sha256": "b1b4ec679c970c98bf90357a970bd3c43ecb7d84722afe08f407652ec8975ccd"
+  },
+  "third-party/osqp/include/private/algebra_vector.h": {
+   "source": "native/third-party/osqp/include/private/algebra_vector.h",
+   "sha256": "dd2feba7b43788c0bbfd96efe9e007935a734d7010f1672cebc783fb9cf57e10"
+  },
+  "third-party/osqp/include/private/auxil.h": {
+   "source": "native/third-party/osqp/include/private/auxil.h",
+   "sha256": "26fef26efc842bddad2680df4d163611a80eb8146a9610c0eef55a27a3994d72"
+  },
+  "third-party/osqp/include/private/codegen.h": {
+   "source": "native/third-party/osqp/include/private/codegen.h",
+   "sha256": "7e89d29f26304dff20711e8d3205f720316f84ed1bf85cef8b88be3392f9c51f"
+  },
+  "third-party/osqp/include/private/derivative.h": {
+   "source": "native/third-party/osqp/include/private/derivative.h",
+   "sha256": "8bd9d41f3369f8932f9ac7cadd9de94875054229ea07400cf6467a2cbb7bed90"
+  },
+  "third-party/osqp/include/private/error.h": {
+   "source": "native/third-party/osqp/include/private/error.h",
+   "sha256": "08e697eb6532288cfaf7d3c578e107164834cdb6f4e8d3867f6808d56e535e7d"
+  },
+  "third-party/osqp/include/private/glob_opts.h": {
+   "source": "native/third-party/osqp/include/private/glob_opts.h",
+   "sha256": "1b218caf0d3749804019682e8f1fbb402563a2037c7fbc11514b4c72d3b796c7"
+  },
+  "third-party/osqp/include/private/interrupt.h": {
+   "source": "native/third-party/osqp/include/private/interrupt.h",
+   "sha256": "23ffc9d1aea4caf55cbd2e512fbb14c5f77f726335089158ea8ba3d278156bda"
+  },
+  "third-party/osqp/include/private/lin_alg.h": {
+   "source": "native/third-party/osqp/include/private/lin_alg.h",
+   "sha256": "fd89ea6cc4bffbc5d1cbb144264faea4139b3de77634f9c15e3c6152d59a157e"
+  },
+  "third-party/osqp/include/private/polish.h": {
+   "source": "native/third-party/osqp/include/private/polish.h",
+   "sha256": "72cf953dc18645a53ad2bbe46de1bcd2e66ad3d21eae275da9ea2d3b61bbf1ae"
+  },
+  "third-party/osqp/include/private/printing.h": {
+   "source": "native/third-party/osqp/include/private/printing.h",
+   "sha256": "bafed5b8349cb219636ee09bfc6a66b5119ef1a3f71dd348ca6f51eb64d5ba4e"
+  },
+  "third-party/osqp/include/private/profilers.h": {
+   "source": "native/third-party/osqp/include/private/profilers.h",
+   "sha256": "7bbe85f35a8dff4e83c9e71fbf721a8790de824623fc2831c9ce052b0c4f7388"
+  },
+  "third-party/osqp/include/private/scaling.h": {
+   "source": "native/third-party/osqp/include/private/scaling.h",
+   "sha256": "71e71583838e05d126b1e0464ef7169ac2d19e10c2460b99e7e17526eeb699ee"
+  },
+  "third-party/osqp/include/private/timing.h": {
+   "source": "native/third-party/osqp/include/private/timing.h",
+   "sha256": "2abbefcd3a973a0dfc611cea6daf62fc1475d4be42056263f6154b78f38f546e"
+  },
+  "third-party/osqp/include/private/types.h": {
+   "source": "native/third-party/osqp/include/private/types.h",
+   "sha256": "8d76c2cfda30e92b4a531c0be53384e85f446a6c9901f1979109e60d7c079dec"
+  },
+  "third-party/osqp/include/private/util.h": {
+   "source": "native/third-party/osqp/include/private/util.h",
+   "sha256": "9075aba00d7d0ec196df467f49d42eff3c791e064595d735f7a8baaea1d47527"
+  },
+  "third-party/osqp/include/private/version.h": {
+   "source": "native/third-party/osqp/include/private/version.h",
+   "sha256": "e12e7feb0ddb26c5b670bb184c9caaf870bc710afb561c5c454043d7561d2aed"
+  },
+  "third-party/osqp/include/public/osqp.h": {
+   "source": "native/third-party/osqp/include/public/osqp.h",
+   "sha256": "05a25a8f1cb7cfec3cbae83313714c53fef58b8ceeb0adf2c22884e75c1ab834"
+  },
+  "third-party/osqp/include/public/osqp_api_constants.h": {
+   "source": "native/third-party/osqp/include/public/osqp_api_constants.h",
+   "sha256": "b10318c4284d08e9c4ad1cd078bb7d0a152b08e07878a1b098bb2a73a652a4d9"
+  },
+  "third-party/osqp/include/public/osqp_api_functions.h": {
+   "source": "native/third-party/osqp/include/public/osqp_api_functions.h",
+   "sha256": "748c9ae5f31ff576bbabd9b57cf99cbf21f5ab50587fcba1738896fe67092ed7"
+  },
+  "third-party/osqp/include/public/osqp_api_types.h": {
+   "source": "native/third-party/osqp/include/public/osqp_api_types.h",
+   "sha256": "c65577b9c9682aa611f0b5beed009d52f1b45cbddcfb1d4daf5379860ac7be9b"
+  },
+  "third-party/osqp/include/public/osqp_api_utils.h": {
+   "source": "native/third-party/osqp/include/public/osqp_api_utils.h",
+   "sha256": "7cc2fe89bf4d92ba54fc5751441c38f725a650f91667c62400f36cfb8f520a6b"
+  },
+  "third-party/osqp/include/public/osqp_export_define.h": {
+   "source": "native/third-party/osqp/include/public/osqp_export_define.h",
+   "sha256": "a391987ba62dd0cf753f7241c089b2b78685cb9b92210a5d14bf378f9cc8e0f3"
+  },
+  "third-party/osqp/src/CMakeLists.txt": {
+   "source": "native/third-party/osqp/src/CMakeLists.txt",
+   "sha256": "974e8e5f82cc94599aa75333353f1f47f64e633a4198d0b6c804216c0358c8ee"
+  },
+  "third-party/osqp/src/auxil.c": {
+   "source": "native/third-party/osqp/src/auxil.c",
+   "sha256": "b682e3fba83dc2aba7d39d08c1a0f3059d538d74814e464cffbefa6a35cc5591"
+  },
+  "third-party/osqp/src/codegen.c": {
+   "source": "native/third-party/osqp/src/codegen.c",
+   "sha256": "415cd2c4996681bf2ecb76df5eb31c725420abbb1d4e74f4b078348545d0f33c"
+  },
+  "third-party/osqp/src/derivative.c": {
+   "source": "native/third-party/osqp/src/derivative.c",
+   "sha256": "457f3850c8fcb1541db7c481b7898e39c48d2c2ecb0564ec36feae029100c0f6"
+  },
+  "third-party/osqp/src/error.c": {
+   "source": "native/third-party/osqp/src/error.c",
+   "sha256": "cdf034c6004eecfcde842221637b220b5a42b824c45344a73eaa4924fcbb1718"
+  },
+  "third-party/osqp/src/interrupt_unix.c": {
+   "source": "native/third-party/osqp/src/interrupt_unix.c",
+   "sha256": "c28118a8c8bbe00d9fa29f024bb63afb73ed9ac923b0c62dc461b24ebdc4e188"
+  },
+  "third-party/osqp/src/interrupt_windows.c": {
+   "source": "native/third-party/osqp/src/interrupt_windows.c",
+   "sha256": "47ca33feaf478fa42c3965e183ca8ecf25a969fdf009df3a25e2616f6a4dadb6"
+  },
+  "third-party/osqp/src/osqp_api.c": {
+   "source": "native/third-party/osqp/src/osqp_api.c",
+   "sha256": "f5921f7941581335f44622902ed21b9b6813db69d19c6879484d08a509b8d143"
+  },
+  "third-party/osqp/src/polish.c": {
+   "source": "native/third-party/osqp/src/polish.c",
+   "sha256": "999f34dc02dcb91a3ea0cd941d18af6bec6c4a90bba82bfd7bea458b99bbfae8"
+  },
+  "third-party/osqp/src/profilers.c": {
+   "source": "native/third-party/osqp/src/profilers.c",
+   "sha256": "8298ca4541c26df587afff574a8200d67cbeda7902e30571af24672c88d1f611"
+  },
+  "third-party/osqp/src/profilers_impl.c": {
+   "source": "native/third-party/osqp/src/profilers_impl.c",
+   "sha256": "88c765bd968ee7d3732d02f4efea9adb4ae6ea7ce461e9322b4b0d2463991fdd"
+  },
+  "third-party/osqp/src/profilers_itt.c": {
+   "source": "native/third-party/osqp/src/profilers_itt.c",
+   "sha256": "41f265425a70cadc9dca8b468db5a2896549339bc9d9b78c5bca859f00932c51"
+  },
+  "third-party/osqp/src/profilers_nvtx.c": {
+   "source": "native/third-party/osqp/src/profilers_nvtx.c",
+   "sha256": "8bf8c4dd629dd21de836779a05a4057fe1d6c6e11bf3ea765e6b82b61d8cf33e"
+  },
+  "third-party/osqp/src/profilers_omnitrace.c": {
+   "source": "native/third-party/osqp/src/profilers_omnitrace.c",
+   "sha256": "a9aff9c2cae6390c4178caa916228b12753110987c7dc415ebe1b2e8567cfa8d"
+  },
+  "third-party/osqp/src/profilers_roctx.c": {
+   "source": "native/third-party/osqp/src/profilers_roctx.c",
+   "sha256": "84c6333ddd183de999fccf121f0106505a56b718997c46356502c7ae4dbebe37"
+  },
+  "third-party/osqp/src/profilers_terminal.c": {
+   "source": "native/third-party/osqp/src/profilers_terminal.c",
+   "sha256": "cd22edd839b6d0397ec257ed0e883d54db86ef9163c4be8c9abbfe0a92b5dafe"
+  },
+  "third-party/osqp/src/scaling.c": {
+   "source": "native/third-party/osqp/src/scaling.c",
+   "sha256": "64153c5e106de10ada67a277bd02ea4fcb19f764bc4ae61826b133fe5adfae02"
+  },
+  "third-party/osqp/src/timing_linux.c": {
+   "source": "native/third-party/osqp/src/timing_linux.c",
+   "sha256": "383bf0f1ce05477875d7361edc78571c4ff5ca9d2fb84cfc04f1bafa64937936"
+  },
+  "third-party/osqp/src/timing_macos.c": {
+   "source": "native/third-party/osqp/src/timing_macos.c",
+   "sha256": "6f163e5530d9a231ffc65ee8d032c6512dfc9e66e58d99090ee09bc6233ebb3c"
+  },
+  "third-party/osqp/src/timing_windows.c": {
+   "source": "native/third-party/osqp/src/timing_windows.c",
+   "sha256": "2ea37783e4fd09e126106ed40773cc5aa025815ca9f0e608100598e787bd3cdf"
+  },
+  "third-party/osqp/src/util.c": {
+   "source": "native/third-party/osqp/src/util.c",
+   "sha256": "9115443be3b8cae3d65f65b65228bd3d1786be091e52c5519cbfea393104cce3"
+  },
+  "third-party/protobuf/CMakeLists.txt": {
+   "source": "native/third-party/protobuf/CMakeLists.txt",
+   "sha256": "ceca9c9757f279109ba37c5e88e7c1f69e124e1ca2bd424405ea8d93b4fc931f"
+  },
+  "third-party/protobuf/LICENSE": {
+   "source": "native/third-party/protobuf/LICENSE",
+   "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+  },
+  "third-party/protobuf/README.md": {
+   "source": "native/third-party/protobuf/README.md",
+   "sha256": "58c31c2e969cb24363c3c88c793137b3c384f03a9c0e5e5decf4e2e3a2c07680"
+  },
+  "third-party/protobuf/cmake/CMakeLists.txt": {
+   "source": "native/third-party/protobuf/cmake/CMakeLists.txt",
+   "sha256": "119fa8601ec55f0f24c8b48d6f152bdce0cfbcb8d79546fd8cbec7bce9e330ad"
+  },
+  "third-party/protobuf/cmake/README.md": {
+   "source": "native/third-party/protobuf/cmake/README.md",
+   "sha256": "7e4cc2912e00f80ca6b9e6320cd046efd1dfca684feae8debde861d49bf5faab"
+  },
+  "third-party/protobuf/cmake/conformance.cmake": {
+   "source": "native/third-party/protobuf/cmake/conformance.cmake",
+   "sha256": "a6bcba87adb59886590a7fed9348e8c9db686f16be70d5252657a1e9edc70a22"
+  },
+  "third-party/protobuf/cmake/examples.cmake": {
+   "source": "native/third-party/protobuf/cmake/examples.cmake",
+   "sha256": "13a86afa0e2aa7733ffba66487c6df3dfd435a55e1399f9d416b83c16a4ef6c3"
+  },
+  "third-party/protobuf/cmake/extract_includes.bat.in": {
+   "source": "native/third-party/protobuf/cmake/extract_includes.bat.in",
+   "sha256": "7a096e45c054f1da5881ce95e498815fd3bd55468598333dac254ab74dad4182"
+  },
+  "third-party/protobuf/cmake/install.cmake": {
+   "source": "native/third-party/protobuf/cmake/install.cmake",
+   "sha256": "a85b664dd9845a934e2980bddde86754510de482d259f408895b4fce9da6a58e"
+  },
+  "third-party/protobuf/cmake/libprotobuf-lite.cmake": {
+   "source": "native/third-party/protobuf/cmake/libprotobuf-lite.cmake",
+   "sha256": "3b6125134c3795d8e720edbce31ed818fee772480e64bde4fc6b6b62489fa4fb"
+  },
+  "third-party/protobuf/cmake/libprotobuf.cmake": {
+   "source": "native/third-party/protobuf/cmake/libprotobuf.cmake",
+   "sha256": "ae13831c72a7bff5e047cfa8542860a6cdd73f05f94cef9e5558abd0b55bd3be"
+  },
+  "third-party/protobuf/cmake/libprotoc.cmake": {
+   "source": "native/third-party/protobuf/cmake/libprotoc.cmake",
+   "sha256": "3bf5aa486b1b0242592c855a1fd3d40a316e52e2cd4853cf63b044bdd1f5fa17"
+  },
+  "third-party/protobuf/cmake/protobuf-config-version.cmake.in": {
+   "source": "native/third-party/protobuf/cmake/protobuf-config-version.cmake.in",
+   "sha256": "e462fa6e2508a66c6168c1828ca488152ba0e21e84f49e8169bf0284eb63e7f1"
+  },
+  "third-party/protobuf/cmake/protobuf-config.cmake.in": {
+   "source": "native/third-party/protobuf/cmake/protobuf-config.cmake.in",
+   "sha256": "3771fc50ddc50ae8b6f0687375d0cad485bcb3133a935395d1347619eb0a04e3"
+  },
+  "third-party/protobuf/cmake/protobuf-lite.pc.cmake": {
+   "source": "native/third-party/protobuf/cmake/protobuf-lite.pc.cmake",
+   "sha256": "cdf17db1f7ad201adfb8d9425f759a5af1c031da80506f3fd269a7b46dcf97cf"
+  },
+  "third-party/protobuf/cmake/protobuf-module.cmake.in": {
+   "source": "native/third-party/protobuf/cmake/protobuf-module.cmake.in",
+   "sha256": "f475715b77c7081168a92c9fc2c59f47256955660839a49549ab1ecb87e755b7"
+  },
+  "third-party/protobuf/cmake/protobuf-options.cmake": {
+   "source": "native/third-party/protobuf/cmake/protobuf-options.cmake",
+   "sha256": "b53959fea83948c37e15a2bed57ead61bc70a3a55e81450f0033be5016306be0"
+  },
+  "third-party/protobuf/cmake/protobuf.pc.cmake": {
+   "source": "native/third-party/protobuf/cmake/protobuf.pc.cmake",
+   "sha256": "070c6e96cf11ab0ff8b2ec341a13f7b38b045b6597348f2cae1fe19ad3bb9fcb"
+  },
+  "third-party/protobuf/cmake/protoc.cmake": {
+   "source": "native/third-party/protobuf/cmake/protoc.cmake",
+   "sha256": "2661c838dc5410964786321c2e7634dfc4507cc3582ff82a5f5809c321e38a9c"
+  },
+  "third-party/protobuf/cmake/tests.cmake": {
+   "source": "native/third-party/protobuf/cmake/tests.cmake",
+   "sha256": "bf2d3d8fad38f72dd7c15544bafcc567575f9d7784ca6d82ca27a1414f10d682"
+  },
+  "third-party/protobuf/cmake/version.rc.in": {
+   "source": "native/third-party/protobuf/cmake/version.rc.in",
+   "sha256": "2492e7b3b3caf523b0872e1608293b2d750d83782420ca835c26f68ef78edf8a"
+  },
+  "third-party/protobuf/configure.ac": {
+   "source": "native/third-party/protobuf/configure.ac",
+   "sha256": "3f7c59a0359c27e2d142dc52b3745f511f1025e092376a79d7fa85e32618352a"
+  },
+  "third-party/protobuf/src/README.md": {
+   "source": "native/third-party/protobuf/src/README.md",
+   "sha256": "2bf364b685a7fc53fcab6e97c0c0f9bc0bcb447ff0999c66d79793956e6ae73a"
+  },
+  "third-party/protobuf/src/google/protobuf/any.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/any.cc",
+   "sha256": "1763f9741a6ec54d7ebec3bb9053225c33a6adb86cc6b798f734b3d85775c1c4"
+  },
+  "third-party/protobuf/src/google/protobuf/any.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/any.h",
+   "sha256": "f440a459a2d937353d5de284df86ea1da1d7a6dab5a370f9d406d12db6e49522"
+  },
+  "third-party/protobuf/src/google/protobuf/any.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/any.pb.cc",
+   "sha256": "1beb00dba05283f25782a6f921f0db1e049a5fc98ce08dc6b93ac7d7e9425f3a"
+  },
+  "third-party/protobuf/src/google/protobuf/any.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/any.pb.h",
+   "sha256": "6f0d11a124ea4ff049af0a4c73ee8d7dd4d205d15703951e804565675b0f8c61"
+  },
+  "third-party/protobuf/src/google/protobuf/any.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/any.proto",
+   "sha256": "1aa80cf90ddbd380b73b1422bae51d76d99b82a4cdf0b183f21a802f72aafe8b"
+  },
+  "third-party/protobuf/src/google/protobuf/any_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/any_lite.cc",
+   "sha256": "b5970eec3be45152e2a6b5d3d3fab2bc007e0dbb9563eb0af95fb988d43d0fc8"
+  },
+  "third-party/protobuf/src/google/protobuf/any_test.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/any_test.proto",
+   "sha256": "4bc591e00e894b946186acc972415e3bd1a04cae8039dfcc77248a92f323fb19"
+  },
+  "third-party/protobuf/src/google/protobuf/api.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/api.pb.cc",
+   "sha256": "050b703a8d4cd3b5fd01fd6ce706e07c0cd2d5d9139bcf9d8d0316840ae11dbd"
+  },
+  "third-party/protobuf/src/google/protobuf/api.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/api.pb.h",
+   "sha256": "310c2dd214aa2335a9ecdc479979c5ef8a195bcdc590066233616263ecf0bedf"
+  },
+  "third-party/protobuf/src/google/protobuf/api.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/api.proto",
+   "sha256": "4d050ed6172b20717022f081e26ddaaa9e534c58fc7b4cf1e88bde62ebed3c9b"
+  },
+  "third-party/protobuf/src/google/protobuf/arena.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/arena.cc",
+   "sha256": "b66edef5d588e65ad615ad8b05fbc050e1cb7d324928de18470acf9a51baa0d3"
+  },
+  "third-party/protobuf/src/google/protobuf/arena.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/arena.h",
+   "sha256": "b1137d1a74ef42f95964016ac927a0611618e289ab24fd1366072c4f3b4a918d"
+  },
+  "third-party/protobuf/src/google/protobuf/arena_impl.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/arena_impl.h",
+   "sha256": "50eb084362e39cbb99f578b3620b8d500508a72dc04a08d35ca466982c059741"
+  },
+  "third-party/protobuf/src/google/protobuf/arenastring.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/arenastring.cc",
+   "sha256": "d43ca7a06a41b1ca9d0aeee130c48582964a9dbbeb12353910807f9fe319d754"
+  },
+  "third-party/protobuf/src/google/protobuf/arenastring.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/arenastring.h",
+   "sha256": "231a557bdc01ddb75f45304a6ea8ab2bbb7d34905c87509bcbe309a5cc4d98e7"
+  },
+  "third-party/protobuf/src/google/protobuf/arenaz_sampler.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/arenaz_sampler.cc",
+   "sha256": "cf8f0522dc58c64ad121c1ef26c7c0af1ee153c0ab953c4ef0d85ce53ad00c96"
+  },
+  "third-party/protobuf/src/google/protobuf/arenaz_sampler.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/arenaz_sampler.h",
+   "sha256": "08ef4f5d6a3d2472b2a81f8b5308de2372cf854de0ac8c4f61f0239aaf6e40d7"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/code_generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/code_generator.cc",
+   "sha256": "92dd1d8121f4075c651aaec4bc8e1cc2d8a4c66e06cc387bcfcfde17aadc7112"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/code_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/code_generator.h",
+   "sha256": "c95985538e5478a7c1951f76ea03e0b0d249fe183defef655dddf1223a04928e"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/command_line_interface.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/command_line_interface.cc",
+   "sha256": "c4bd04df64ce850b6121719e9e01a464937285de0922dc62826b4825cb2a8e29"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/command_line_interface.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/command_line_interface.h",
+   "sha256": "f21b9691e06401ad8d42e26d615d0720dfa79bbabd42753e04a34e22b978b20a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/cpp_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/cpp_generator.h",
+   "sha256": "d935412b4fda099ed62768801a3dfdd9bd4a09540a6fe0f3fbcd9b84e63c785d"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/enum.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/enum.cc",
+   "sha256": "96b70901122af14ecd66489ce2a37cf7f29995261c954d69bc10313540693737"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/enum.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/enum.h",
+   "sha256": "2a242ef001ed3137f96071fcb1b0ff8dbac6b1d0c5a39c45af08005e265cf3f9"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/enum_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/enum_field.cc",
+   "sha256": "734b35724305abf0a017271e30c2b85c4b38f50cfe0deb25ff347d084d234717"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/enum_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/enum_field.h",
+   "sha256": "85b0d368e4705672446acdba74fdc8c1b587bc7f4209e50431e53a813ad71875"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/extension.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/extension.cc",
+   "sha256": "8d813678a5f8fdefe72717087c09dfc9216202730ef053a63678526bda3bce23"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/extension.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/extension.h",
+   "sha256": "a6d6c5ce5e9b0175f7936c48e9a7d57a10bc82091e931e8abcc501b9b8c2bee5"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/field.cc",
+   "sha256": "ba917ba221627f317ba266e5a1622cf9acee837158b36b1dc59ee3fe613181df"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/field.h",
+   "sha256": "7ee56bad12c33c38d30e6c77c1db7a1752faca4e69872fac262563e80706fd19"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/file.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/file.cc",
+   "sha256": "4b4fcd74734ed1d675baecc58108753e2c5dfa40b5a8acde01490847808fc9e0"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/file.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/file.h",
+   "sha256": "13bac35927cc82504b54b468d3ef914593d3c7f4814057bc222d33fe690307f0"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/generator.cc",
+   "sha256": "1972bd3fe8f680fde61cc13318ba1c5b810c138017185f5f69dbfe21ebfca6cd"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/generator.h",
+   "sha256": "9bfb9e6c8c69e6404b840828b84d06d9312c213c925f9bca49d54eb0772f381f"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/helpers.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/helpers.cc",
+   "sha256": "f148fcc0798d756ef83c0049fb7a2ab31320636a88b6c5f011144beb9b06f2fa"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/helpers.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/helpers.h",
+   "sha256": "fc797f7b819e60416546b1555a2311d106b455e5da19cfd5f366d009d4db6303"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/map_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/map_field.cc",
+   "sha256": "1952850347c8ed88f5b7edd3953196981e7b9460f2dc28f4920f68bbd045c993"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/map_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/map_field.h",
+   "sha256": "4828a065cbd3f56254c3c9d3dcc8fa9a268f3a159f185cfcc3865b03e334ed36"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/message.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/message.cc",
+   "sha256": "78d65781699ab0b11b8ef60ffc4cc4518faffccc6574c9627ee2dddd0e3d48f8"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/message.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/message.h",
+   "sha256": "173c182c2c01bcbc368ff029df39b585de68ef1e224337bc49d08e7be07e00b4"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/message_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/message_field.cc",
+   "sha256": "11de7709fc15447fff5e1b7ce9fe6f8c1cd424ff78d24cd57b7f13b4c83e227f"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/message_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/message_field.h",
+   "sha256": "8c14a0c3f4f4e9a863529950563867e175a5e1df06ad0dfbea4fb27eb6ba7707"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/message_layout_helper.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/message_layout_helper.h",
+   "sha256": "4c28349c7704ede1e9abe94d4675b30c55dc6403855872e0fc9ef98af0010f6c"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/names.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/names.h",
+   "sha256": "9aa27bc8aac2edc24889b4d687040e77f32c77bd1c028950b9de3f1b45e8842f"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/options.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/options.h",
+   "sha256": "4e838c2153c040bbdea63290a2dcee4a0116a6cad65f6b636de9d16045df7eb2"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/padding_optimizer.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/padding_optimizer.cc",
+   "sha256": "175a7a5273672461b76504ec8ecae2d747cbc9b2dd766cc16b6e039210ac6a35"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/padding_optimizer.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/padding_optimizer.h",
+   "sha256": "134e020d4d8045b7f9c559612a45c66a1d9873ae3912ee244693ac838c216a6d"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/parse_function_generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/parse_function_generator.cc",
+   "sha256": "a292c141eadd7712957f7ee9c60be1fad01ed11c4030eace5bc21f1c596a583f"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/parse_function_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/parse_function_generator.h",
+   "sha256": "5468bc346ebec504cd4ca777e96b66d1d3a4c297f2306a97a2f51ca913d1e4aa"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/primitive_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/primitive_field.cc",
+   "sha256": "cbdf7f872bd5587224f92504547dadceff6cbb069ee1f776059942eae86ce153"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/primitive_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/primitive_field.h",
+   "sha256": "ef26cf258b4d92472a857571e446221cde2f740371e076ed7dea78b0dc9c2016"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/service.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/service.cc",
+   "sha256": "043af7241f40a6c7bff58eb8c3f23bc1a44060a47c0b749117f7cf8c978810ac"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/service.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/service.h",
+   "sha256": "7deef2fe183172e24ceb2b3def6aa59828feeb49b2ac224a067227e1d1c8f2be"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/string_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/string_field.cc",
+   "sha256": "5bf58accb7b03ec7c6b34ce55ec2e605a62d9d066ccf7e13cba02a1dc9ab5b63"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/string_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/string_field.h",
+   "sha256": "9088d9506b2f53d5a3884d078fde3fe4fd1726af4ca87bec7215c211c5317f2a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/test_bad_identifiers.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/test_bad_identifiers.proto",
+   "sha256": "e54d45666e1899843af2a94955594a005d8a6298ac856a8e923e2442d143ef1a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/cpp/test_large_enum_value.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/cpp/test_large_enum_value.proto",
+   "sha256": "56b28f018d8c0566434939552f575605e8bc822be59d485f151dde3ed8a10e04"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_doc_comment.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_doc_comment.cc",
+   "sha256": "60d620c2377352c6d99287abfffedbdf2f2477128c79aaf4a7770a778463a0f7"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_doc_comment.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_doc_comment.h",
+   "sha256": "5e3fa74d6d6d5fbfac28de8575674706cdd97bee0b7955c0557c08002e54e577"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_enum.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_enum.cc",
+   "sha256": "43f055772dbe763cc5eeba88f09005bceada80acc83d3695a1f60e553a4acbb8"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_enum.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_enum.h",
+   "sha256": "c92577324a18242d184cd23e94747375e8368eb7aaf5f097b4cdf485a9bd30da"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_enum_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_enum_field.cc",
+   "sha256": "3e586e10c42e4dffe46d114263bf5f99356de56f21efedc7527f73e7774d6ae0"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_enum_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_enum_field.h",
+   "sha256": "c06ca8cde98fc9bdc4ec09c4d11c213e2787129b1034382e58243b07eb5ca200"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_field_base.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_field_base.cc",
+   "sha256": "936ca4082ae623b8daf0c3eda7298fcd5ab684cfdd6324c585cb899628897243"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_field_base.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_field_base.h",
+   "sha256": "592aa0c63834183aae65e63898ab0c845ddbbf90b75a4201b032a81182e857bb"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_generator.cc",
+   "sha256": "35db980f3a6b79ee5e18c61c01a09459c7aae45c4d63389fc7c61066ec290314"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_generator.h",
+   "sha256": "583ebfc1aeb150fb56a0f8ff9b6861762c1c68b98a3c2ce61303959bed10b0bc"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_helpers.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_helpers.cc",
+   "sha256": "bfa64cf160dcfae287a210553eae5f7953cb3104d8c10ceb1b6b3acf332ceb9d"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_helpers.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_helpers.h",
+   "sha256": "2d1a774b51b2d8cb3fa2422ee2a546de69f74a17fa26c7b37255a10b43a78d8b"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_map_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_map_field.cc",
+   "sha256": "25c2f31e7279a7b80bcc6571714ca435fe23ca39839e821c6f4ab91a820d3daf"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_map_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_map_field.h",
+   "sha256": "09f857c316f0ea2124a407415059ad02950300d2f9eec45da4e4db4d4d4c8fb8"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_message.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_message.cc",
+   "sha256": "df2e626448b0ef75bf163cd11fa36d822fc81b62c580c6c60edf4f568f3777be"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_message.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_message.h",
+   "sha256": "c9238698bff737186d920f23c300b77f08416165d3a0e6730bb65712a305392d"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_message_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_message_field.cc",
+   "sha256": "fe5989f7f732c972163e19f071c1dee4bdccb6d4a970034160bd1728e485f2f1"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_message_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_message_field.h",
+   "sha256": "5c206a5c434989b1fe1b9f616636b48b8ccd6acf6d310620eda04a28c32f0348"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_names.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_names.h",
+   "sha256": "795af61d7e0106bf02820cbe14297b83c42f35b3d14f2bff7120fdcfc823bbeb"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_options.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_options.h",
+   "sha256": "3138621f4548ae38a6c0c56d29ba56f7ded84d653fce7109e58bcea27980132a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_primitive_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_primitive_field.cc",
+   "sha256": "f8fffde703110e073e3b7cadb89944601e8fd27d3d4de1e32547ece1285c4d42"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_primitive_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_primitive_field.h",
+   "sha256": "93f97136f3f3428a85e8358758f11c28c88d4d1ebe507249398811557ff32b4c"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_reflection_class.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_reflection_class.cc",
+   "sha256": "07d6751708e519afaf459ea6b2361b0a76fb62ba988c1692eb28e9d172a0918d"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_reflection_class.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_reflection_class.h",
+   "sha256": "0e1ddce09d7c4dd9c22200622d1d0f5c04fa445e5bf67879d6dc05e3385fa613"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_enum_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_enum_field.cc",
+   "sha256": "84ca1bac6253439973b7d0c98661d91ec064bdd87a3e86d64d48a84711b6d9f5"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_enum_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_enum_field.h",
+   "sha256": "9c34b4ee60006fb0fed75c689e1e1b8284ae4ebde10341b177348c85e8ef7b67"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_message_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_message_field.cc",
+   "sha256": "59a5018c7099face15f17a171ff87701ba55582f3e62f724a487859b4a7499a9"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_message_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_message_field.h",
+   "sha256": "e3aeba3e34dbb72a74e6a6b98927f0fa4cb8375dbb9c97bd13fc8ac6d7fcb566"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_primitive_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_primitive_field.cc",
+   "sha256": "ce21e1615ad420245c55ea35362a476a900624a8cb4dae5af0192e450b1ab3d5"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_primitive_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_repeated_primitive_field.h",
+   "sha256": "072c18b3db082e4611f16a62f9bd896817161496ab2ba57288fe0265c5881828"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_source_generator_base.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_source_generator_base.cc",
+   "sha256": "ea174b0a6a794e950ba9b648393107e9ef944abbaf6a0fdfbeb8e34435a042dd"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_source_generator_base.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_source_generator_base.h",
+   "sha256": "4c9a914e310a18f299b1f04367f21089d249b8ee1cca12862b26b0f28f950568"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_wrapper_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_wrapper_field.cc",
+   "sha256": "612d233baa84d6adb40eac356627cecafcf750b3dd28d8e88108fea879db828b"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_wrapper_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/csharp/csharp_wrapper_field.h",
+   "sha256": "3e70f09303bcf35c8cbeba486e4d295556089eec4074b6f7d4394b92db941dff"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/importer.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/importer.cc",
+   "sha256": "94ae1ab6b061b9a11ae5faca2fe6d150c01d9c8595940044af6738884d2603a0"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/importer.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/importer.h",
+   "sha256": "c63b0b9e19079be761c17e546e07fe324c49b4b9e9fc9513eae6c6d9605f2d9b"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/context.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/context.cc",
+   "sha256": "c3de122d5fa34f9dbecc7e06f53372f54cc5092c0133307109b11c3a58a6224e"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/context.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/context.h",
+   "sha256": "288bd373f296d64244c3252ea8ac15cc6c8feac2fe4837b3e9105dcf3e5649d2"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/doc_comment.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/doc_comment.cc",
+   "sha256": "b0fc61d35b772badcdda24bda78958315852acfda80f43c234f40847dc6ed4ee"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/doc_comment.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/doc_comment.h",
+   "sha256": "4dc353cf77f15803ad767541bfecd261c01e326c3cb59bd61492d8cafab7dac1"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/enum.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/enum.cc",
+   "sha256": "b0f77b21fa89a82b468c8ba572d687e118e6899f908910d2f3f974e0391a163c"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/enum.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/enum.h",
+   "sha256": "6b1fdb4f514a47f8688860795c7b47b012ebb6af521b110cab8d63e01ae5dfe5"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/enum_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/enum_field.cc",
+   "sha256": "b30394d51e1a415a25fdf09c02552a2293baf7be6f78a8483c60906b930cb510"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/enum_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/enum_field.h",
+   "sha256": "9ef63169af1c02d19820d686f6eaaa24564ec8533b94d4dca034861861f34b3d"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/enum_field_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/enum_field_lite.cc",
+   "sha256": "3344a166f8acaed4721942d8eb34be297c676bde5537719319556bddcc641e8d"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/enum_field_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/enum_field_lite.h",
+   "sha256": "a3570a3f2bc9deb335f0d1402e6d15534cdf13487371ddbb3c03a472a6a49da4"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/enum_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/enum_lite.cc",
+   "sha256": "004aa454500471fd397c5a79a95e94071449da24155b62b776e7f33dcc163254"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/enum_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/enum_lite.h",
+   "sha256": "7865f547a44b2c1501302df566d98277db370936203f562d6e5a68fbd35bcdb0"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/extension.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/extension.cc",
+   "sha256": "6259df7c03b5f27e717824b69548f0d69f7b7763d4e92a7108be3b43dadde4ae"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/extension.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/extension.h",
+   "sha256": "bd182df7c3379c64ea4535e5898ba17ebc87dada91bbdd268de205b1b839864e"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/extension_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/extension_lite.cc",
+   "sha256": "9654e29d0c4ea872d39f30d09bef4ac889523226a30a34a1d7391c83c45c4af6"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/extension_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/extension_lite.h",
+   "sha256": "476578dd78ac69ae8a62dfc7576646b9cda7026068879edabce5c9e2fc2e33ae"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/field.cc",
+   "sha256": "814d97b7dc428b803ad9529e08ae4477509ee3b0078edb06b03239dd51b4405a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/field.h",
+   "sha256": "264aefbbd92dc46beb1682ae92405c776de4e16c44b5cf184102cdee95493995"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/file.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/file.cc",
+   "sha256": "e93021e6e239f070eef3dbc7f4982db982cdd43d33290ae075c13335ba4c7291"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/file.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/file.h",
+   "sha256": "7130d2a5c11e117dd67e4f0504849385ba79ba8641cbe2952da3a09454f7fb6c"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/generator.cc",
+   "sha256": "6f604b891ce7cd0c070240d6a188e1eda8005b7f1c253198b52f33eca864a9fc"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/generator.h",
+   "sha256": "9008ef6a92d202e6d89915ee2b9e1ee76849b393aac81416681ec22195207257"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/generator_factory.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/generator_factory.cc",
+   "sha256": "a0a312a833690363fe1ab1809709bc76a9201ca9b85887fb2a454567815a37dd"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/generator_factory.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/generator_factory.h",
+   "sha256": "1bd389b3ad17d7394bf367346ee23f9d03a56c39b9c0f11b090ec841e72ce808"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/helpers.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/helpers.cc",
+   "sha256": "de14ee36b1e59546cfd046102cc4d0ff0565ab057005b23932bb3c86fbb98456"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/helpers.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/helpers.h",
+   "sha256": "1070adc3d446c7a4f0553e1f57d876d2b510613fca92a8532ff91a4bf364593f"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/java_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/java_generator.h",
+   "sha256": "77a4788232f6ea8be8f1a3219cc2de134e72e57b893eb283087192caa8f670fb"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/kotlin_generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/kotlin_generator.cc",
+   "sha256": "2daf8e4b454d131e8ad2abc7bb05c0ec04cc57e07ff560024ae871cd07ce4e0d"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/kotlin_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/kotlin_generator.h",
+   "sha256": "0673a62b308c4fd1bf9291f8f9b29e48fb958dbec819376bb10b0ed7c52dac98"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/map_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/map_field.cc",
+   "sha256": "7ee6b9960fcde260b71115a7949edc9637705d44d36d27ef82123be6f68b4bc1"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/map_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/map_field.h",
+   "sha256": "96d29e48545ed9fe9c8978308e45fc617a00f801d98a113c596c5c62566f1295"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/map_field_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/map_field_lite.cc",
+   "sha256": "1eaf359455a88ceda479ae22f6204b1e75c77da4fc56a397c78d85fadd727f2a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/map_field_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/map_field_lite.h",
+   "sha256": "069d064020e515bc37df5a512c6c6fd5797f080b1d50a01e4356344067d4ec12"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message.cc",
+   "sha256": "d12f580b6b059fa441e989a492f34a2c7d89f177bb0ef88b18304c204ab083c7"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message.h",
+   "sha256": "9675f2ee3dfa6d45ed18cb48d85ab2cd5015d70108c3a0fa8c3f580e18fee723"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message_builder.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message_builder.cc",
+   "sha256": "89357cd3a500f0abc4d79c11814ab292ad734de96a59944d699335e667543603"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message_builder.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message_builder.h",
+   "sha256": "eaf4e0aff1a43eae255c7edc441cdcc39a1bdbb696840a4cd411adc4bdbff31a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message_builder_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message_builder_lite.cc",
+   "sha256": "7b4e042d2e78eca429130c1bc9a617964db51d99a65e2b096cb03bf1cf0b0138"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message_builder_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message_builder_lite.h",
+   "sha256": "aa4c1bfd497f078466d791c7bf8ec56f6db60656ffaf94dd7c3d837b77f860a2"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message_field.cc",
+   "sha256": "cfab4f34d10024c7a5b7a028fd56f77c36a3aaeeba816f968675c9495b199977"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message_field.h",
+   "sha256": "936ed8f778646b385b733293920cca4f0e527d019361c3692e75fbaa9c4b5380"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message_field_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message_field_lite.cc",
+   "sha256": "d5da87c52dd76d3cdc49a320d90f4e8ba970dbc8a333140d4a33629ea770644a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message_field_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message_field_lite.h",
+   "sha256": "f25fb281193d253d370d8c50692b1f8c778b64705d468db425371a9faf5c5de5"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message_lite.cc",
+   "sha256": "442d490e12e597f203636873e6efa6838572e513ea3235651ba385c4e709d860"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/message_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/message_lite.h",
+   "sha256": "a116c43e3107fc3f231f498388972659627a4ba23320613b543fbee3a5781160"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/name_resolver.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/name_resolver.cc",
+   "sha256": "b3e667bb93eb7ac98fcdc3aefb807d98d406bab7cb7652e8c9fa9afa6e5f3ff0"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/name_resolver.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/name_resolver.h",
+   "sha256": "79e51baf2f1a6228c301bd77dbe492ab6670d5dc78d38e9557bc818e40cd0710"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/names.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/names.h",
+   "sha256": "c14111931aa54e60c5f91fb8010c784284d9b935380888712b3380ddd14fffca"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/options.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/options.h",
+   "sha256": "658a9072386bd2d2099109ca081d113c014aad615a683adf2f6872244aaf2562"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/primitive_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/primitive_field.cc",
+   "sha256": "af88a543ea5748e84f05a7cd02758919e7fe5c79f8183ae3c365f32f00880e75"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/primitive_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/primitive_field.h",
+   "sha256": "769bd928c25b29a332ce06721e8a42492c764d7d476ee1115ee23151d271b4ce"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/primitive_field_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/primitive_field_lite.cc",
+   "sha256": "aea2b129213953d03d220f2f0ad8f1237a90d7ce7e11cb4a9a524ff99215e75c"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/primitive_field_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/primitive_field_lite.h",
+   "sha256": "47ccd997a9d7d9855cc025b850e4746f817a5da463d8c1afe857added645d06b"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/service.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/service.cc",
+   "sha256": "ac407c0bac5c1375fe861be194c4a7b505fc3047a02f759921ba1ec3b147c558"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/service.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/service.h",
+   "sha256": "79647297305c1c14ac30ebc452541377507e59cf35ee02650361bd69a0568081"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/shared_code_generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/shared_code_generator.cc",
+   "sha256": "c50824ee07025d2f4c7136f7522d53e9c0ab55a1e069c2c00c0fcd9c84138036"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/shared_code_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/shared_code_generator.h",
+   "sha256": "d8d69fc79dcabf3fe64ab0d5a37bf13346639cce65b8ac6c2627d40c3106902d"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/string_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/string_field.cc",
+   "sha256": "05dce493eb2c873e9e95b38b002ab8093500345131cef0b2b6489bd5b9df69b9"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/string_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/string_field.h",
+   "sha256": "204896837569d91a5e6f674b478e1d2963379cf2b916ef665f7e3605720e74b2"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/string_field_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/string_field_lite.cc",
+   "sha256": "4b3309fef76967464d3c141571a0a233dcbcac39418467948fc37b9020e66840"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/java/string_field_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/java/string_field_lite.h",
+   "sha256": "b2319a6800b8c5da48db6b683c22b706b042a36e56429e3744f95b225e7259bf"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/main.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/main.cc",
+   "sha256": "1c82a29d108189be5df592416ff245476642f8c382bddd7b200289ed8ca54b5a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_enum.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_enum.cc",
+   "sha256": "b8e8ee334c98cc56d8bd8a3a878406d56224fc10dc2b2daec05c7cf4a22e18f9"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_enum.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_enum.h",
+   "sha256": "a66a42521a2f3b2faa75e2f2ea2701985d5219534e0dde394be216a56ebcc3b5"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_enum_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_enum_field.cc",
+   "sha256": "6ba51851b9d158c51c71042dc5922d22c6e717e17b4540dffec7d2ebf93f2609"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_enum_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_enum_field.h",
+   "sha256": "9f6f3fce6d462c8a1242c1e71a78ac7916d404b5b90b4a9b579d39b60c15ef84"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_extension.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_extension.cc",
+   "sha256": "43c6eb520b4af1d3524270659f35d6228d5222402a87949b04c0e19ba5eea0ce"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_extension.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_extension.h",
+   "sha256": "2c82ab14a36d984cb24970743714c544ca1f27a1b079430fbf1cacc64fd43cf0"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_field.cc",
+   "sha256": "90e0a3261098ae7976815c8478be0c557eb962886ba13b4e2bbbb9b508cb1fb4"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_field.h",
+   "sha256": "c8dda9b0b0271f36255464ba1e99c208bc9099246c14b8ca778d7c8e30099525"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_file.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_file.cc",
+   "sha256": "53f6fdb44093926c759ecb0da1355a0c7917d03bf8ed14c5f850e04fda906973"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_file.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_file.h",
+   "sha256": "c505683714efcdffd8be9b8a9934f12f3624f3efa5e8eec8524cf5655c660242"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_generator.cc",
+   "sha256": "92849fa7df40b7e94c542addf23969f1101aa195bee31cbc0b4f2b53312c4457"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_generator.h",
+   "sha256": "30ce0378d7debfe896811377f7c4cf6e9e1e3226bae106a06105005fdc1ac675"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_helpers.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_helpers.cc",
+   "sha256": "0e8e1c5662e91bf2dd242b189a8f6d48f1bc26c069767458907e9111f2e4d2b9"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_helpers.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_helpers.h",
+   "sha256": "ef85396be45bf9486b78d6dd50a6b089d357e848c18717f51056b28c50738749"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_map_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_map_field.cc",
+   "sha256": "749c003aaf22fd85266b4b277d1298dd8146bc0f99c622983dc9d3f356a392ea"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_map_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_map_field.h",
+   "sha256": "d71131aafe7df8ea39d6a4b0b3e4136f2e797a2cfca01f338615a68652d10bb7"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_message.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_message.cc",
+   "sha256": "fbf737642f33a48e6114e25df8e90b02574099e61b7f3f57da0b5d59462a49fb"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_message.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_message.h",
+   "sha256": "b981fdc22cb1e260d0e6ee6507ec3767275c07950dde30735ceebf6f06302282"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_message_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_message_field.cc",
+   "sha256": "b09a2b14f660395b23f8f1c3f4c3c55034622b570f993f2bbac109632566a48e"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_message_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_message_field.h",
+   "sha256": "2be9388f4e420c4d2099279512a7f19c69b6604faf574ef8c322d608ba80217b"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_nsobject_methods.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_nsobject_methods.h",
+   "sha256": "13151b804d6f968004646b02e2160a1b0a60cfb798f97476888778c06d4d14b3"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_oneof.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_oneof.cc",
+   "sha256": "7d084d87d9aef4c2cb958bb06c1def7804cd651c99e9d01505b007ac129251a7"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_oneof.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_oneof.h",
+   "sha256": "d93b7402468d8756c898f1f2947ec3ab8e65b0b5d85527887b0d33e5e3944c2b"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_primitive_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_primitive_field.cc",
+   "sha256": "21ad495b85795bcdbdbd40ced0e8f95ae596ceed088355dbb46f5c8770e721b9"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_primitive_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/objectivec/objectivec_primitive_field.h",
+   "sha256": "2467f161252fcebe657b33c2d74584d50ddef17d21327dcedd98a5baa893c65f"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/package_info.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/package_info.h",
+   "sha256": "6d584b2c8496d8f70ccb8aa6bdff83b3fb1bb5931241e743208d2c4b8a7190d1"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/parser.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/parser.cc",
+   "sha256": "9977b40f88d4c3ab533ec1acf33e42bc5972ad119b4bc0fcec061e49f9288af8"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/parser.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/parser.h",
+   "sha256": "777207e461891bc867ddb70d6ea79975bc9b278c92b6782e219e9a44bacf4758"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/php/php_generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/php/php_generator.cc",
+   "sha256": "d8a7db520539c8ac56a012f17c043aaf7cc244ec3204a0f7676571cc2eb951be"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/php/php_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/php/php_generator.h",
+   "sha256": "cd861c5a8950a4a888233204094b9af5c14a5a943579e58c54b6fb963ed4de25"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/plugin.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/plugin.cc",
+   "sha256": "1d5689cc2be38f65a2f6ebc674e74a55ae9dfb7f499bb78e9da6eea8ed8cfaf7"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/plugin.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/plugin.h",
+   "sha256": "7b290bad978928d9345d2884440aa3f480f4beb960d9aaeca2ff117bde429a5d"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/plugin.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/plugin.pb.cc",
+   "sha256": "e8d537e6a667a5d16707392d2d4719ee50c46481168ac2cd4a3837328c32dc4a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/plugin.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/plugin.pb.h",
+   "sha256": "6c1339530a660e630d74444fedf3fa653de4ae780f8f30a8aa4a7fb9932101fc"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/plugin.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/plugin.proto",
+   "sha256": "cd2173be546c551d04a9d713821c0e00a82e83f8bc79ad585dc97e555571047f"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/python/generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/python/generator.cc",
+   "sha256": "b8169ab14517cf61a788dffd474fee4b3a53d7f59c6557c9b038ab08933434cb"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/python/generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/python/generator.h",
+   "sha256": "188e861800ab643fde4cf390864c6d1bcdc56858dc5d4a802b5965c463f8c161"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/python/helpers.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/python/helpers.cc",
+   "sha256": "ae0eea5e4cb7bf32da199ea91d371b285e69196c12caa8a0583ca6f29a0a5e28"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/python/helpers.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/python/helpers.h",
+   "sha256": "720839c7c0735608ec698e1bb8339ca3938c3da06cffb8e2e533775b28773397"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/python/pyi_generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/python/pyi_generator.cc",
+   "sha256": "c180836f76a265cf549494249d0ae99a8492a8e0876733aabc6d6a4f5aed53a9"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/python/pyi_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/python/pyi_generator.h",
+   "sha256": "6abf356b9ab4c8312dc0e8b1587d2da727cc4027bb1300827e24c6b25351b5c6"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/python/python_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/python/python_generator.h",
+   "sha256": "85f2e185f9217c97cc1d759c9d3df0914c444209de362ae90dafec90af61fcbe"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_code.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_code.proto",
+   "sha256": "ff5b88b3f053a2743cbf0ef9e8de14919ef6d0c4fcf5d166149054495a838b58"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_code_pb.rb": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_code_pb.rb",
+   "sha256": "453c146e10144bafab66fc0a1ba10dd1d6c454898663159de1992b4d8dbaece5"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_code_proto2.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_code_proto2.proto",
+   "sha256": "a221b271431169661b82c6ef4db5ce8b037ae23b67e4134175f9d22ed2f3cd16"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_code_proto2_import.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_code_proto2_import.proto",
+   "sha256": "069610e9994a2dcf7ece9029f9fc30baab5c1ad6d54ee9d1d88aa1399d213d71"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_code_proto2_pb.rb": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_code_proto2_pb.rb",
+   "sha256": "4c8117a8bdd5c3a6da3a3d84ffcc1592e508c2374964ad34f583549512d32638"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_explicit.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_explicit.proto",
+   "sha256": "332fd4a857e22b0b2c580a60f8f1d56f363c6583e33001a7c6c4f05dc2b73863"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_explicit_legacy.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_explicit_legacy.proto",
+   "sha256": "9ca1e70e7864d6330a65aebb4f7dc9b86a51158811ce3ed84170966256c13a21"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_explicit_legacy_pb.rb": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_explicit_legacy_pb.rb",
+   "sha256": "66bbc4a6951d3790693030291b3ef03a7d75055b4c96540f19eb8fbb9858e3a4"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_explicit_pb.rb": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_explicit_pb.rb",
+   "sha256": "19587926ed35aaf79200c228313c0ffeaca747fa3372d2a25998b49d9f3f6e54"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_implicit.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_implicit.proto",
+   "sha256": "6b613047f2af36bf67c4c7614a0b5033dae3eb9450031b8bc1662ec7062f3774"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_implicit_pb.rb": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generated_pkg_implicit_pb.rb",
+   "sha256": "6e6e2779c39b8f2496423336165b78e299ff152b207da5bb3e3551b9c200758a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generator.cc",
+   "sha256": "9afe0eab6e091d7ab9e2daba381288419347a5e01f20314de264c593e1d8b5c8"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/ruby/ruby_generator.h",
+   "sha256": "74a3d48de850a0fcb9866bfdd6bb668c4403e8ae44dbb938a0bc2ae3c7e2ef1a"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/scc.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/scc.h",
+   "sha256": "5a1db32c90a4aea6e54c2d8a1ccb1ba26866ec26a58a95659938a2de41214a34"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/subprocess.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/subprocess.cc",
+   "sha256": "9d25062454a0ed42fe80f726c973675bfe7527abf2e2aaa60bec43341f4df57c"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/subprocess.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/subprocess.h",
+   "sha256": "d26d748a7d21b3c42067b3b76c38f5d8d2207ea82e3855f80d26788d2933f0d8"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/test_plugin.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/test_plugin.cc",
+   "sha256": "d47d1318ebf5283ed5a358f6456425d8a1abf1a9ce3b5b8b578a913ca6964193"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/zip_writer.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/zip_writer.cc",
+   "sha256": "60506d0b9e688a024bdcde7ed94d5a7a1f3f0e3f9cfaa48772c7f8b2b03fd7a8"
+  },
+  "third-party/protobuf/src/google/protobuf/compiler/zip_writer.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/compiler/zip_writer.h",
+   "sha256": "e990fec69768945b9f4344166b8ee9eb2e9fe315d5687145b819b254584d684f"
+  },
+  "third-party/protobuf/src/google/protobuf/descriptor.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/descriptor.cc",
+   "sha256": "05ee5c034613801857288a77f6eb758037421d8f59b01e4e50ba573d74013d7f"
+  },
+  "third-party/protobuf/src/google/protobuf/descriptor.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/descriptor.h",
+   "sha256": "ed4dd3556260f650d7aa05480c3a25757f9d9dccd8590474548f0e0f366b1650"
+  },
+  "third-party/protobuf/src/google/protobuf/descriptor.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/descriptor.pb.cc",
+   "sha256": "e0ba7261c4f0268326f6d671194e1fb882ffbe4137a01bf0216a34490cfd23bb"
+  },
+  "third-party/protobuf/src/google/protobuf/descriptor.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/descriptor.pb.h",
+   "sha256": "ffa5f6ae8cfe1afb9e3c1acf5220f9f299df8c6536228fcae4a98b5918724af7"
+  },
+  "third-party/protobuf/src/google/protobuf/descriptor.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/descriptor.proto",
+   "sha256": "7b393792dec5a4931926fe6ac62b1939365572e9dc498232d267e9b7285818a9"
+  },
+  "third-party/protobuf/src/google/protobuf/descriptor_database.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/descriptor_database.cc",
+   "sha256": "80ca2957e3a3d4778d1cb3db6b9c33d1eaf210c1996965bd1e8e6ad90c09f437"
+  },
+  "third-party/protobuf/src/google/protobuf/descriptor_database.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/descriptor_database.h",
+   "sha256": "b5732e6ea6195d684dd031e2886e227d35e5f968f5cdc8921e50369a3512c67f"
+  },
+  "third-party/protobuf/src/google/protobuf/duration.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/duration.pb.cc",
+   "sha256": "5f6e8fceafe41236dca3de07289e441b699557b1ce62b529dd8a68c3197537ae"
+  },
+  "third-party/protobuf/src/google/protobuf/duration.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/duration.pb.h",
+   "sha256": "e3bcf905f50b67306e0ea295bd444b453a185ecbaebf31c24d1b04757a612b28"
+  },
+  "third-party/protobuf/src/google/protobuf/duration.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/duration.proto",
+   "sha256": "099047097e8fe73657b49ef67af914a7a686ac6154f9d872882708b5eb3db04c"
+  },
+  "third-party/protobuf/src/google/protobuf/dynamic_message.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/dynamic_message.cc",
+   "sha256": "d060de6b2079e9ff81f4fb36a914cb1acb6a2a6dc31b29a247eff3c681eb4602"
+  },
+  "third-party/protobuf/src/google/protobuf/dynamic_message.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/dynamic_message.h",
+   "sha256": "5d19c635745fa8422f7db1a78bdfe508d890fc176881be2ac32916d77346ad57"
+  },
+  "third-party/protobuf/src/google/protobuf/empty.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/empty.pb.cc",
+   "sha256": "de71a4a14d53720738bc336c2c0b2d6c8f1481878c5d747b6730186d6372848b"
+  },
+  "third-party/protobuf/src/google/protobuf/empty.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/empty.pb.h",
+   "sha256": "baab12eec299b6bfce2b9ec1f275a6142cb6dcb2210176ea2adc539d3ca17597"
+  },
+  "third-party/protobuf/src/google/protobuf/empty.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/empty.proto",
+   "sha256": "c6d0c8af3d26047a7f3717beb43f7032f5afe71c0c1b9162cd4a1a363629f273"
+  },
+  "third-party/protobuf/src/google/protobuf/endian.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/endian.h",
+   "sha256": "da3aca3a7db5708decac3fa6406c5930d55611c82f4dce840240ee2811708c77"
+  },
+  "third-party/protobuf/src/google/protobuf/explicitly_constructed.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/explicitly_constructed.h",
+   "sha256": "8b156a71c690e0b1e19f65b1dc399680a6ae007fe820b312ab204d0f2fbb6d79"
+  },
+  "third-party/protobuf/src/google/protobuf/extension_set.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/extension_set.cc",
+   "sha256": "76150ce625cf6b0d881c0c25e450f963c6de1324360a7e99f1025bea9d07367f"
+  },
+  "third-party/protobuf/src/google/protobuf/extension_set.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/extension_set.h",
+   "sha256": "80a69b0b2dc48e6c10b204044e3bc5c5ea1e4de125e5546d38d7fd48f1fdb012"
+  },
+  "third-party/protobuf/src/google/protobuf/extension_set_heavy.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/extension_set_heavy.cc",
+   "sha256": "2eca49496ff95812700cd9672f12df51eb800388e20ee711a20565c27e187901"
+  },
+  "third-party/protobuf/src/google/protobuf/extension_set_inl.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/extension_set_inl.h",
+   "sha256": "810b75e92dcadfbc1e7f91433c10d1469e5e312d95a92fc137d297fefed49b6a"
+  },
+  "third-party/protobuf/src/google/protobuf/field_access_listener.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/field_access_listener.h",
+   "sha256": "a579f26b0bd3e1ac7e70b46dc16a9529377dcdcaba5e565c16ea8a877a61896e"
+  },
+  "third-party/protobuf/src/google/protobuf/field_mask.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/field_mask.pb.cc",
+   "sha256": "f9bc651a1096f8b396d79a5cd453e320c7b52e8d51cfe77e7bf2a3598079cd4d"
+  },
+  "third-party/protobuf/src/google/protobuf/field_mask.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/field_mask.pb.h",
+   "sha256": "1e1ae5ad5bd3729adc1957bc2f40e687c9b7ca501017bf4d81f212bb9926f2c7"
+  },
+  "third-party/protobuf/src/google/protobuf/field_mask.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/field_mask.proto",
+   "sha256": "ed78e81d3f16618964b65692a02d229da6591bbec6eafc2ee4f052eaccf25b8a"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_enum_reflection.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_enum_reflection.h",
+   "sha256": "5bb1225e8735f582ff9dedd8e61b94e0d0bccdda6e3eaf579b51672d1a9f1d98"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_enum_util.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_enum_util.cc",
+   "sha256": "86c8604ae1d1af8900ba74ca57c6391232c96f5972d69af4453e8be91f3a9e5c"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_enum_util.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_enum_util.h",
+   "sha256": "208df2836b94d55ef30c5f94fcc11f1915523d685e786912a145d14749449f62"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_message_bases.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_message_bases.cc",
+   "sha256": "dec73499ab4edbe5e53fb5335be9b20120ce43c2ccc74d2dc17374c396da48de"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_message_bases.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_message_bases.h",
+   "sha256": "df36a50349710210926d439436d29e01e6f092013467b8adc2e8f321f5c06332"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_message_reflection.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_message_reflection.cc",
+   "sha256": "f0bae14a36ab4a9ed836bc8204e612548695cd1be2175442ff79aed05471bf7e"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_message_reflection.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_message_reflection.h",
+   "sha256": "4824f7de482e9f1c3ee285e10c08a7a8d15094b7915a61310290139dad3bc47d"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_message_tctable_decl.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_message_tctable_decl.h",
+   "sha256": "aa3f813c949153818033cac3ccb2ed3dcadd013d5215971d395fe54916bfdde5"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_message_tctable_full.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_message_tctable_full.cc",
+   "sha256": "539f12eea40fa442ef6e189adf66f3ff46bda7cf11564109eb3195a894ecbfcf"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_message_tctable_impl.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_message_tctable_impl.h",
+   "sha256": "6f3915c636199c8d1937420778db4e9ffb4ddbbcdd36beea17663dd7f2bb862d"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_message_tctable_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_message_tctable_lite.cc",
+   "sha256": "237b23aa37d6bb38c7e76da225915b0e655b018bd046f3a72f93fc49d7943846"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_message_util.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_message_util.cc",
+   "sha256": "c2de9adcdd4bee03597b05f3e190b0e94e7c3330c2ce2e078493850ff4b65962"
+  },
+  "third-party/protobuf/src/google/protobuf/generated_message_util.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/generated_message_util.h",
+   "sha256": "1062d7c5b794b377b36aaf8a061f7c37b88869d8bf380b45fbcdcf2e18697815"
+  },
+  "third-party/protobuf/src/google/protobuf/has_bits.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/has_bits.h",
+   "sha256": "d02a8e6fdc17befb9e756530d1e9a0542c18608a42ea8f814d9c8993a692c0c7"
+  },
+  "third-party/protobuf/src/google/protobuf/implicit_weak_message.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/implicit_weak_message.cc",
+   "sha256": "9eb0cd7a5b0c86e9a7b0b2773c3cd16b36912d1f02bcff73922f4c817d122182"
+  },
+  "third-party/protobuf/src/google/protobuf/implicit_weak_message.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/implicit_weak_message.h",
+   "sha256": "24b24f722cc87d106a90d2af427790299ecc9483439a89ab5e7b987102c30260"
+  },
+  "third-party/protobuf/src/google/protobuf/inlined_string_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/inlined_string_field.cc",
+   "sha256": "b0791437fa572082ec9245888126d8fead5a02e2e35c6db5cdc2822ae78883a9"
+  },
+  "third-party/protobuf/src/google/protobuf/inlined_string_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/inlined_string_field.h",
+   "sha256": "b680352342ec7f596dd30af308911902250295805d911ac2652099fdd271713c"
+  },
+  "third-party/protobuf/src/google/protobuf/io/coded_stream.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/coded_stream.cc",
+   "sha256": "ffc586a32b6497932eaf6992dee72ce31d4e951b022b1c5a23289e2b3a1928c9"
+  },
+  "third-party/protobuf/src/google/protobuf/io/coded_stream.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/coded_stream.h",
+   "sha256": "6f7b21887ca55ee7eefa5add27ed1026567bbf8e7cabe74b9334d7650a527ab6"
+  },
+  "third-party/protobuf/src/google/protobuf/io/gzip_stream.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/gzip_stream.cc",
+   "sha256": "457eaa751f34f5b7226ad5cf1281696b8c4302a6e1ddcec5d6adb1c4f901651e"
+  },
+  "third-party/protobuf/src/google/protobuf/io/gzip_stream.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/gzip_stream.h",
+   "sha256": "ad59c0403665f8765da1a744fff914f7cc8ecff46ec9b9bc54d240c0e393d19d"
+  },
+  "third-party/protobuf/src/google/protobuf/io/io_win32.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/io_win32.cc",
+   "sha256": "6f105a72d3884a35c53962836cdd5746da3da6f2073c194c33552a178215a99e"
+  },
+  "third-party/protobuf/src/google/protobuf/io/io_win32.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/io_win32.h",
+   "sha256": "6f434f9c31be747c90e69ebcc61a39e1bdf4cc29be3e838b5467920d43fd5268"
+  },
+  "third-party/protobuf/src/google/protobuf/io/package_info.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/package_info.h",
+   "sha256": "cfefefb26460bf0031950ae142dfab21ada9dabf8f199ac58a4889ed9136e2bf"
+  },
+  "third-party/protobuf/src/google/protobuf/io/printer.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/printer.cc",
+   "sha256": "b077205d2aec448f9eeefe45ab337623a9ca913f0c441b1295f19f534bb9b4ea"
+  },
+  "third-party/protobuf/src/google/protobuf/io/printer.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/printer.h",
+   "sha256": "43e22cd2aa641d073b168209d57fb376884284abbdfd8de63bca439daf414de7"
+  },
+  "third-party/protobuf/src/google/protobuf/io/strtod.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/strtod.cc",
+   "sha256": "faa0bf528ba3c5ca718462dc370ee96d4a058a33123fa9c96de8ede390830f7f"
+  },
+  "third-party/protobuf/src/google/protobuf/io/strtod.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/strtod.h",
+   "sha256": "ae2d41d0c114d40e6a1f6e30d80af22e46c9c7fe23ec2f5f50688e1be03e06cb"
+  },
+  "third-party/protobuf/src/google/protobuf/io/tokenizer.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/tokenizer.cc",
+   "sha256": "5fe114c3fece4852b085dfc16e15000f93458792c215172bcb6df63424f9f48e"
+  },
+  "third-party/protobuf/src/google/protobuf/io/tokenizer.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/tokenizer.h",
+   "sha256": "ecebcb358cc0bd706d8b324f64302218a0d37015f68575b22684ac6b6a65ef95"
+  },
+  "third-party/protobuf/src/google/protobuf/io/zero_copy_stream.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/zero_copy_stream.cc",
+   "sha256": "43484b2ee715d46bf46015ef98f2f94d401203b9a91ad4c3fbb47d8b7988dad5"
+  },
+  "third-party/protobuf/src/google/protobuf/io/zero_copy_stream.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/zero_copy_stream.h",
+   "sha256": "003def3e3a0ecfb34a110346a94998eb75a977ceed6e5ba7bd027fe1a1f30395"
+  },
+  "third-party/protobuf/src/google/protobuf/io/zero_copy_stream_impl.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/zero_copy_stream_impl.cc",
+   "sha256": "a84e47b7c080505d040243bbd2cd94871313d7814a8cef06e0f0508250d72323"
+  },
+  "third-party/protobuf/src/google/protobuf/io/zero_copy_stream_impl.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/zero_copy_stream_impl.h",
+   "sha256": "3e65fbe4b0cb2e469e22c50cf4eaf5e77c4bfc6e306740c76839b0a919ffc493"
+  },
+  "third-party/protobuf/src/google/protobuf/io/zero_copy_stream_impl_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/zero_copy_stream_impl_lite.cc",
+   "sha256": "813975589adf2e702ef44f50cfced1196ab39989cc62e37956baec31c6ab84bd"
+  },
+  "third-party/protobuf/src/google/protobuf/io/zero_copy_stream_impl_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/io/zero_copy_stream_impl_lite.h",
+   "sha256": "86d6233ed67deb5709e4fd364f61756e96c657596a139b3ac707c09b1c1df7ba"
+  },
+  "third-party/protobuf/src/google/protobuf/map.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/map.cc",
+   "sha256": "31411dcd5eb63f857b96e819fd0d910989d3219205aaebdcbb5db0bd4032a14f"
+  },
+  "third-party/protobuf/src/google/protobuf/map.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/map.h",
+   "sha256": "0dfeeb750e8bbf96d3d95e9535e5dfd909dedf7650c42b2c3802aea646e4ccbb"
+  },
+  "third-party/protobuf/src/google/protobuf/map_entry.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/map_entry.h",
+   "sha256": "860e63ed47a69413a9229f5046e472798e6c3fd5a395ce880084efd9b07c5cc6"
+  },
+  "third-party/protobuf/src/google/protobuf/map_entry_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/map_entry_lite.h",
+   "sha256": "6abb52145e9212a703864e941b761d29948e6c02abec32be34d408ae7003ed06"
+  },
+  "third-party/protobuf/src/google/protobuf/map_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/map_field.cc",
+   "sha256": "5605d630e2dfcd59e150a94bae039bf660f7e78f142bd6d2b87efb03ba1ee236"
+  },
+  "third-party/protobuf/src/google/protobuf/map_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/map_field.h",
+   "sha256": "8ad74002d7e6d826f4b857dc4d604ee195b45475e9993c23da82528be27d20d7"
+  },
+  "third-party/protobuf/src/google/protobuf/map_field_inl.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/map_field_inl.h",
+   "sha256": "7055d1a2963e093e1230cff8d0235f755773595b49e10ac31c750c5732d061f0"
+  },
+  "third-party/protobuf/src/google/protobuf/map_field_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/map_field_lite.h",
+   "sha256": "711852afedc964e7ce2b43c5a93993f9becd816a8f688fa44ea047f96802d2eb"
+  },
+  "third-party/protobuf/src/google/protobuf/map_test.inc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/map_test.inc",
+   "sha256": "572bff022ae77743c2882c66260301a604eff888aea538bb0bc187f88819d535"
+  },
+  "third-party/protobuf/src/google/protobuf/map_type_handler.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/map_type_handler.h",
+   "sha256": "037217301e6b728ff8297e2c3fa9f580c977de4392c33a9777290b19c7fe9281"
+  },
+  "third-party/protobuf/src/google/protobuf/message.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/message.cc",
+   "sha256": "9a8e42a73aca7f32915461dddec7ec3bda7d4e807fd74022275eb6950717c7fe"
+  },
+  "third-party/protobuf/src/google/protobuf/message.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/message.h",
+   "sha256": "0dedb81193d845297a74142d3fbd549f53de707f0f6d37cd85d55fb233dae993"
+  },
+  "third-party/protobuf/src/google/protobuf/message_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/message_lite.cc",
+   "sha256": "f4b9938f0d0260cdf7f5149b0256f0dc0227a247a3df1faf5173ab004cd33344"
+  },
+  "third-party/protobuf/src/google/protobuf/message_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/message_lite.h",
+   "sha256": "970d367165ccd5ed0cfc5f036f187cc70e601422ed68cc58afc4ec64c77e5ed8"
+  },
+  "third-party/protobuf/src/google/protobuf/metadata.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/metadata.h",
+   "sha256": "62aed07a3a413881f7b543f1f54e4d61d599fe5b1bbf766e83971164309f4bc7"
+  },
+  "third-party/protobuf/src/google/protobuf/metadata_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/metadata_lite.h",
+   "sha256": "7c000440737f1c26c9bb91f9758163333c7c638f461ef5706b8de372ad886342"
+  },
+  "third-party/protobuf/src/google/protobuf/package_info.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/package_info.h",
+   "sha256": "a542db85e8cc5417627e2dbab48c17ce8e0f330d40d5dfdd147bc40556867c40"
+  },
+  "third-party/protobuf/src/google/protobuf/parse_context.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/parse_context.cc",
+   "sha256": "4c949c15b0fd061519781b583a3dbb6efe6211e12ddf214f794cc12cc6698a91"
+  },
+  "third-party/protobuf/src/google/protobuf/parse_context.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/parse_context.h",
+   "sha256": "d28053688a427604f7e876f37aa9bf96e5efabe3daf984010b30c6dbafcb104e"
+  },
+  "third-party/protobuf/src/google/protobuf/port.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/port.h",
+   "sha256": "23fdf26e8fb8dbf4814dea8d4f2c677b2968b6a8348e30b1a9814ea4b56f9ab7"
+  },
+  "third-party/protobuf/src/google/protobuf/port_def.inc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/port_def.inc",
+   "sha256": "05ec2493d14fc2799ea91c55fe5f3956b85729903ee5935fb9997a15ead6a828"
+  },
+  "third-party/protobuf/src/google/protobuf/port_undef.inc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/port_undef.inc",
+   "sha256": "8585f7a7081fbdaa609f30daeb58893cf076eb938a34bb974105ad04a9fae379"
+  },
+  "third-party/protobuf/src/google/protobuf/reflection.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/reflection.h",
+   "sha256": "80f90e7211e1214903814537c7c51c2318e9adfbc8845daaae0e2f2e205f8e49"
+  },
+  "third-party/protobuf/src/google/protobuf/reflection_internal.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/reflection_internal.h",
+   "sha256": "fd368c7c48aa0f4d62cd55934d598f66af5adb5385305b8fb75dbf674a2fcdc0"
+  },
+  "third-party/protobuf/src/google/protobuf/reflection_ops.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/reflection_ops.cc",
+   "sha256": "87bab5bc1e243ffef60c3ca75bd49516ecbd1a73573454722c1344ccbcd800a1"
+  },
+  "third-party/protobuf/src/google/protobuf/reflection_ops.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/reflection_ops.h",
+   "sha256": "5e406b67f0255458463748bf3889d17b05ca1464d87643cd7d32b6f7d4d3905b"
+  },
+  "third-party/protobuf/src/google/protobuf/repeated_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/repeated_field.cc",
+   "sha256": "63ee311c7d55df85c0a95e8b3966cbbc6066ebd915db3454dfd49db26a3bd23b"
+  },
+  "third-party/protobuf/src/google/protobuf/repeated_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/repeated_field.h",
+   "sha256": "bcb966814dd6aea71f7df17ab8a0e482efd37f9566d4eeec528a9c314a6deff4"
+  },
+  "third-party/protobuf/src/google/protobuf/repeated_ptr_field.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/repeated_ptr_field.cc",
+   "sha256": "1b96882ebe03a484922cc2f9b201c25cbfd1b259b1587b982098024a63ff2a66"
+  },
+  "third-party/protobuf/src/google/protobuf/repeated_ptr_field.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/repeated_ptr_field.h",
+   "sha256": "02ea28f2d9f77716c08baaaf156a373c5c2f9d04ef872623ebc5a652307da959"
+  },
+  "third-party/protobuf/src/google/protobuf/service.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/service.cc",
+   "sha256": "61585fa3a3a92ba54fe9f8c6c1fad25b11bf3c2fbb93d7bcf2218c32da688a2a"
+  },
+  "third-party/protobuf/src/google/protobuf/service.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/service.h",
+   "sha256": "c855da5a3f07b313c3df0bdee994e8f43cd93bdc100f6576fe4d5bd614d112cd"
+  },
+  "third-party/protobuf/src/google/protobuf/source_context.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/source_context.pb.cc",
+   "sha256": "89d217b96c831cf15efbaf230fba564fc7a00afdca74eb6d7cefb9c85221eb26"
+  },
+  "third-party/protobuf/src/google/protobuf/source_context.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/source_context.pb.h",
+   "sha256": "07d793c6e591d68d5067c6d81b69dd445f6c127c6192ee7395938f54b848c4b9"
+  },
+  "third-party/protobuf/src/google/protobuf/source_context.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/source_context.proto",
+   "sha256": "28377609fb1df35293d637112cb574879465a987d943cd5e6c8feb8845438793"
+  },
+  "third-party/protobuf/src/google/protobuf/string_member_robber.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/string_member_robber.h",
+   "sha256": "c673b34aa0dc4fa0875ce87a7381060bf1c5d7ed443a3eb7a0f958156ec791d1"
+  },
+  "third-party/protobuf/src/google/protobuf/struct.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/struct.pb.cc",
+   "sha256": "7eb639dc3fd99e937bc0daafabac3fc9c570a91a7059edc729cf77c5590be437"
+  },
+  "third-party/protobuf/src/google/protobuf/struct.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/struct.pb.h",
+   "sha256": "4fb1c42e7bb58fcf09ea462270759ed54b43b72000f1d5959141643a950fdc16"
+  },
+  "third-party/protobuf/src/google/protobuf/struct.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/struct.proto",
+   "sha256": "da3ae94314e030bc6887a56b0f0a1b9f9731558fec7c68e99edd40e15e80f758"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/bytestream.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/bytestream.cc",
+   "sha256": "4bc07348f69b28728216cd3c894ae23dd7646541f27347624a331e492898ea8c"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/bytestream.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/bytestream.h",
+   "sha256": "acaf1446755d43e3fc1130f8f3d60e733818dda780123747e63561dde3ee181a"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/callback.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/callback.h",
+   "sha256": "6b345622449e3247cbe5c751ad11758642109c30207aa9ee667dde1a97bd041f"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/casts.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/casts.h",
+   "sha256": "36baac9c13767a576d457fcc63dc5059212c52fa5bc8dcd6a44b9309646358e8"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/common.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/common.cc",
+   "sha256": "bfbc2233240634dd0b0640abc01166cabf64f3ddea3dca36bd74a14f89219058"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/common.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/common.h",
+   "sha256": "0d67264d1da8cf32ba1a8fa2b86bb1d483d88388c0599766ab338add777b24f8"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/hash.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/hash.h",
+   "sha256": "3c8d7decf9f16be177ba3f744d874493afa9ca29901eab9f054b1b40446a6fcc"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/int128.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/int128.cc",
+   "sha256": "cda5d230f209584949843ba362114f3a4d056002be07e3e6133d02f8cacda627"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/int128.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/int128.h",
+   "sha256": "29a820a21a446ec3c6ed912795261224281cc1a0a7900666fa5d2efa7b3fff5f"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/logging.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/logging.h",
+   "sha256": "688d061b54c109dda561cc5a36d25d83915ad569aecdaa3abc11b5d7b3b77d85"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/macros.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/macros.h",
+   "sha256": "0c5fd870d557df942b59ad4610937a80e8e9432c45bbd8b7745955369b899229"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/map_util.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/map_util.h",
+   "sha256": "27c58f8e6713a9014775dffde0838e4fa6a39ef7db1a49ddeb83181d02efc208"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/mathutil.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/mathutil.h",
+   "sha256": "a5e58aef012aab8302d55fa35ebfbcdfc68d56be6e0711f242c153556f8c7877"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/mutex.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/mutex.h",
+   "sha256": "8fb4d68bc2eeab070d0202f83177b100a8de26ccc1ac84d9970bcef21aeb063e"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/once.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/once.h",
+   "sha256": "845dba208aeb44fd0bf6e1fe4109b35d066190d0566439cfa686775a9e0c9a04"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/platform_macros.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/platform_macros.h",
+   "sha256": "4e67d84bd3bb7c693fda08864736827e2f9813e419b1ddaffc8fd30259e597bb"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/port.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/port.h",
+   "sha256": "51185a60739a424b58de667f183c6d449e34e3560d3db0a11dc58c87846650ba"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/status.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/status.cc",
+   "sha256": "e9f8604b3ad040624581c90c4380cc83bfa96f59a324206b726b1e911609ce63"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/status.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/status.h",
+   "sha256": "c79a26a98f6026a42eb1afa736fbb82d763fb43c8aa6d94e03ba289dc8bf663e"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/status_macros.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/status_macros.h",
+   "sha256": "e65f71f7595514f684b61d7eb4688e9f73bc6a7c1f8f17e9bb8a31142950dc21"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/statusor.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/statusor.cc",
+   "sha256": "4f9b4bd22f551afde52ca69afb23efe27f02633f42bc91a2ab710bb9e5502bb2"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/statusor.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/statusor.h",
+   "sha256": "c6df3eb410f37953a1818a8a7523d0040a8ab11bbd3505dde41065d01613c5d0"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/stl_util.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/stl_util.h",
+   "sha256": "96a434e4fac57bf3e48790a0167b3a30e273ada69b48a9e604eb7b044f2a64e6"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/stringpiece.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/stringpiece.cc",
+   "sha256": "1ef8ea8673379559a4c6510cedd4c4df16c98ac16e19e32550b4e26a9dac8e24"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/stringpiece.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/stringpiece.h",
+   "sha256": "0d4cbad71a6f91891ad5783f5a84a6edc66183340b7609d3a9388968db8e8971"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/stringprintf.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/stringprintf.cc",
+   "sha256": "01e8ee15cd802f8b572183d8493fc3872bc58e681d823723c857a8949515ae21"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/stringprintf.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/stringprintf.h",
+   "sha256": "6a924a8350176621066d819501a8e809544ca739d3ffe842c447d6bb11e25aff"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/structurally_valid.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/structurally_valid.cc",
+   "sha256": "655794a30f79a3b3a16c36def1470ed2028ec53dfe0fd93e80ee3c4f259e4dd5"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/strutil.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/strutil.cc",
+   "sha256": "b91ada799597cab96a060e811aaa6597c33c9bfd330a1997eab7f8d1d1341cca"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/strutil.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/strutil.h",
+   "sha256": "ca9f8cb7158f5459d3c155f66526d53d7de13e9396d297950301f1988fb78174"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/substitute.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/substitute.cc",
+   "sha256": "cb990ad296ceace4383bcbf6e115d0e3487b2f8fdcf66628fdcd7440907c47db"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/substitute.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/substitute.h",
+   "sha256": "5687c2d565b939ac5e899807f76b15dacae8e975219826bc55b74eef2a32aa8b"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/template_util.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/template_util.h",
+   "sha256": "79659b54c2909ce47eeaa24201771dfb0e6b7cddd30b10cc6beeddf92153bc08"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/time.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/time.cc",
+   "sha256": "51b7cd55529d5ba602304dc1e1c1a1e10d143fc2c4a5edf823b9c6908c67af7f"
+  },
+  "third-party/protobuf/src/google/protobuf/stubs/time.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/stubs/time.h",
+   "sha256": "c1b95e80021e2b793cf88dced8a7ff64353e1af2fa13ea70cb7a7f1efc8733f8"
+  },
+  "third-party/protobuf/src/google/protobuf/text_format.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/text_format.cc",
+   "sha256": "10cdaf456a2731e7407ebf9de9f5d319b2423e3fe63680b9a6eacc2ae70c75d7"
+  },
+  "third-party/protobuf/src/google/protobuf/text_format.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/text_format.h",
+   "sha256": "e3145ed3b2341ca1d9f22f12876ebe34398b6d097f7b84a91a16a038b9496e12"
+  },
+  "third-party/protobuf/src/google/protobuf/timestamp.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/timestamp.pb.cc",
+   "sha256": "11e1ab3fb50c1c22a575a718155719ee2f25ddf0ff6b7cdb2f0b082e870ec633"
+  },
+  "third-party/protobuf/src/google/protobuf/timestamp.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/timestamp.pb.h",
+   "sha256": "231c0c154bc8a8911a54cc8704201e654fc01fde3b3fff1841db08cf1524de50"
+  },
+  "third-party/protobuf/src/google/protobuf/timestamp.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/timestamp.proto",
+   "sha256": "9489462cbd4eff7c013d10de596be38da1087c7824ea34357669bc21bf5c0800"
+  },
+  "third-party/protobuf/src/google/protobuf/type.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/type.pb.cc",
+   "sha256": "411f2be70d77235870baef969ba63e4abd9fa22f431e51bbc472518a371c6be4"
+  },
+  "third-party/protobuf/src/google/protobuf/type.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/type.pb.h",
+   "sha256": "21f65936bbc93883223c6f80d59dc99696cefc1a6337660348dc5746caa28cb2"
+  },
+  "third-party/protobuf/src/google/protobuf/type.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/type.proto",
+   "sha256": "18e4e0335dd6a5cd0d52530d818496c954ad95a69b304f1c8103d7b2ca2d509a"
+  },
+  "third-party/protobuf/src/google/protobuf/unknown_field_set.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/unknown_field_set.cc",
+   "sha256": "02ea7185540789d221506a01a05ce2edcfd25eafa5484db1b0326bf6dc16c5c0"
+  },
+  "third-party/protobuf/src/google/protobuf/unknown_field_set.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/unknown_field_set.h",
+   "sha256": "d430a0138db464ba43da9966e9b0b6730cd412959466ab680b1865c965c71f43"
+  },
+  "third-party/protobuf/src/google/protobuf/util/delimited_message_util.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/delimited_message_util.cc",
+   "sha256": "888215b3fbde38adc3069d4ab69825045ba560e0099e4c50d6cd42e997616271"
+  },
+  "third-party/protobuf/src/google/protobuf/util/delimited_message_util.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/delimited_message_util.h",
+   "sha256": "f4ee8dc3746533bef94e588894051037c886bee3cb89a79713e4d8e6f6cc689b"
+  },
+  "third-party/protobuf/src/google/protobuf/util/field_comparator.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/field_comparator.cc",
+   "sha256": "6c47c1785cd2c105de330d0ca7c42001686278758275fe0a1a3ce051a99ea9a0"
+  },
+  "third-party/protobuf/src/google/protobuf/util/field_comparator.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/field_comparator.h",
+   "sha256": "10986631be011887e1035caf719566f11372c4c7c3c69c3c993c7634ad55e028"
+  },
+  "third-party/protobuf/src/google/protobuf/util/field_mask_util.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/field_mask_util.cc",
+   "sha256": "87caf88dead4d85138cab8c1d529b75b16e8b88f22092b001d2260f06c134410"
+  },
+  "third-party/protobuf/src/google/protobuf/util/field_mask_util.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/field_mask_util.h",
+   "sha256": "9c0d2af98d930cbcbe02a4c62e16d68e54d780e7d028bbafaf6afb3be87c23d6"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/constants.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/constants.h",
+   "sha256": "f44869ea0357ba019df766d897c432338a1cee36755998488c9602fcca15f7c1"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/datapiece.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/datapiece.cc",
+   "sha256": "ab09f5c334771ac74c991d7661f0f4da9fc3610816ea7ee51bfa79a61ef6e259"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/datapiece.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/datapiece.h",
+   "sha256": "1c43a712c7bb9199dcfa2f24541881895bd44328dd18666cbf706b1d28269ee0"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/default_value_objectwriter.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/default_value_objectwriter.cc",
+   "sha256": "46a88bcbd23b45840f676d0a2bef8013b3ec2dc61f89f4e2189cb6820eb04333"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/default_value_objectwriter.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/default_value_objectwriter.h",
+   "sha256": "58b3679547f7afb44e2b439ff69cfeafe8078220c9943cf98d8c6cf50bceb276"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/error_listener.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/error_listener.cc",
+   "sha256": "7e139d11438cdffda689cf46456d72df5669d7a1774379998726e13a8e4b203b"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/error_listener.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/error_listener.h",
+   "sha256": "7f13d2dbb4a654ddac8820187aaf4272087a761e54c32ae754dd984d0ee276bc"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/expecting_objectwriter.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/expecting_objectwriter.h",
+   "sha256": "8a353ef5c69b3cad9e980f19ea0f1bf340747623f6c11d5ee9852ee1d32c70b0"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/field_mask_utility.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/field_mask_utility.cc",
+   "sha256": "105b3b3d1a81b9159e91dafd48eec471d7cf4ccf67f22bcae7a60f5347c7bb4b"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/field_mask_utility.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/field_mask_utility.h",
+   "sha256": "b29fbe5e78307f2098dba086270faae2c120e53d844a175ee63f8fc44eb8e861"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/json_escaping.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/json_escaping.cc",
+   "sha256": "7e5ebba39d0abc28bdc5abf485971db551bd22f0413bf714533a6f8213862170"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/json_escaping.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/json_escaping.h",
+   "sha256": "2d84334ee601cf8a3784713eaa4c661069cedf46b6d672123853bbbf0287e11e"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/json_objectwriter.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/json_objectwriter.cc",
+   "sha256": "c2f2c7f50d2d3b2c7aa18c0846e40b341ecce62fb5b284b2a0804fde2a4c979b"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/json_objectwriter.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/json_objectwriter.h",
+   "sha256": "1d8b17a522c2751c8a423314796d386ceade8d5751bc4787547ac7452e9e7d86"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/json_stream_parser.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/json_stream_parser.cc",
+   "sha256": "a6cfaed38c68b44d584c8aba2f4a467c1948601d4211f40bd321bd2f3e9842c6"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/json_stream_parser.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/json_stream_parser.h",
+   "sha256": "7f62f95112c22dc65fc50d63a823abdc09bc1f25835720aae94d2d719ffbbcf6"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/location_tracker.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/location_tracker.h",
+   "sha256": "aa1da7b52799b4b977877d3c8b4b16541d1542039278d3a25fb7b7b454e1d810"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/object_location_tracker.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/object_location_tracker.h",
+   "sha256": "2b8a886f7d709425397c0fc8de281caaa6c2490568d7cfa10e56c8f087969c63"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/object_source.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/object_source.h",
+   "sha256": "cb892f02566d26f71a6a11a6e3906c40f79917ef5a53a77ea28ff3834a7e23a0"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/object_writer.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/object_writer.cc",
+   "sha256": "d2de76cf39b7edae4244d35e938cd2b5916669e5a6c26ddd6dbae5631b0a1d64"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/object_writer.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/object_writer.h",
+   "sha256": "b1ab2c4f7876af09bcc70d692be78f1d4a1bc0733d1dcac0b7b38d300f27b271"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/proto_writer.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/proto_writer.cc",
+   "sha256": "c3e37a28fd9472c4629aeeb4be60ac0aeecea314f20c497e126f253913ec6376"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/proto_writer.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/proto_writer.h",
+   "sha256": "37c520c23b6f8278fe55b8868510c0c643bab50dc6a63855b385d353020dfc16"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/protostream_objectsource.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/protostream_objectsource.cc",
+   "sha256": "ff5ad02e5b675199e3253d5a951432b2819e2e14e7a38ecb9c63db460630c96f"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/protostream_objectsource.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/protostream_objectsource.h",
+   "sha256": "8376f3eaf6d6aadf390ff6053f95a349fa2806e8c2e822363110597cf01b559c"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/protostream_objectwriter.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/protostream_objectwriter.cc",
+   "sha256": "8a568196085ec6c517955af951ea091b32cc7378650b169e6f633e3194a69a7a"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/protostream_objectwriter.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/protostream_objectwriter.h",
+   "sha256": "4db186693eb772858406a7b02f0c9f1c5fe17bdecb30cfbc9b79ff3778a24357"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/structured_objectwriter.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/structured_objectwriter.h",
+   "sha256": "cca2fc7234f2b7e815ab5811596f439d9fc2dff106592295d470ac60c16e19de"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/type_info.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/type_info.cc",
+   "sha256": "fb744b9e78489672462a0044f3490767ab94a946f66aaa88cec9c5e38ccd3710"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/type_info.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/type_info.h",
+   "sha256": "3dd7ebef97db57912910b6d2f0d695e079666b21934a1cbfb9a5d97e5b5c0ea4"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/utility.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/utility.cc",
+   "sha256": "81af1b671f041534761378abe677c25d77cfce146be978547b76267cb13778a7"
+  },
+  "third-party/protobuf/src/google/protobuf/util/internal/utility.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/internal/utility.h",
+   "sha256": "5b6102c7179404819fb6c5376f69249101de278e03765e6811ba35867f419b08"
+  },
+  "third-party/protobuf/src/google/protobuf/util/json_format.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/json_format.proto",
+   "sha256": "09c35d97384532408517eeb727f1f413d384d9d8eec066db62c81af773ad08b2"
+  },
+  "third-party/protobuf/src/google/protobuf/util/json_format_proto3.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/json_format_proto3.proto",
+   "sha256": "f002fdf6c05ad7a6ba5f37ae9811963dbcf09cd31f0e39174bc5fdc410372197"
+  },
+  "third-party/protobuf/src/google/protobuf/util/json_util.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/json_util.cc",
+   "sha256": "7532ddf0a65f1555165b097afe6b21b60db8ec70d63e1398a396ced8f1762037"
+  },
+  "third-party/protobuf/src/google/protobuf/util/json_util.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/json_util.h",
+   "sha256": "91ba442a18e94d15d730edb19198ae0a3f62988c858ad3c1a2b196306036a42a"
+  },
+  "third-party/protobuf/src/google/protobuf/util/message_differencer.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/message_differencer.cc",
+   "sha256": "a2fbdb07b6aa0a6f1275c5c5baa9ed8e9ea3b6fb61d7277d01f59383c890aecf"
+  },
+  "third-party/protobuf/src/google/protobuf/util/message_differencer.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/message_differencer.h",
+   "sha256": "4000a6372003bcfa3e70c156f22164e960136a77f3d1ad45aa681def49b6e003"
+  },
+  "third-party/protobuf/src/google/protobuf/util/package_info.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/package_info.h",
+   "sha256": "803acffe14684905615085d874df248559ad44e7ca7015a65756549acc9c88f7"
+  },
+  "third-party/protobuf/src/google/protobuf/util/time_util.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/time_util.cc",
+   "sha256": "3c087ea3f159d9b462b9d85ab3079fcf426631e84c608eda7381cf8e9ef59649"
+  },
+  "third-party/protobuf/src/google/protobuf/util/time_util.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/time_util.h",
+   "sha256": "70c430b9fdd226bc4ede6670210219f0854605f29ba078092f0c267ac3aecbb8"
+  },
+  "third-party/protobuf/src/google/protobuf/util/type_resolver.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/type_resolver.h",
+   "sha256": "fd3037efc63f816addbaf4f03a97abfd50373084332840e326c5d5288e5c3c0b"
+  },
+  "third-party/protobuf/src/google/protobuf/util/type_resolver_util.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/type_resolver_util.cc",
+   "sha256": "ad6fc68e060a05e7c7d18656a1e58cef5cedb89854ae96e5e5b59597e6799a9e"
+  },
+  "third-party/protobuf/src/google/protobuf/util/type_resolver_util.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/util/type_resolver_util.h",
+   "sha256": "0abad55410f79044e6b83df3ad1c86819a9fd78737e9791f7e4ab8ebef7adca7"
+  },
+  "third-party/protobuf/src/google/protobuf/wire_format.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/wire_format.cc",
+   "sha256": "b16ee2385d3b21072f0d37238fe6de7b2f2763f039eba36e319ba1898c8596a6"
+  },
+  "third-party/protobuf/src/google/protobuf/wire_format.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/wire_format.h",
+   "sha256": "5024acb7141b004d7300ea3135f9364099443e292799dc9b13b94f6bb4e0b19c"
+  },
+  "third-party/protobuf/src/google/protobuf/wire_format_lite.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/wire_format_lite.cc",
+   "sha256": "41a2c2abb3f2320289c1d927c38349f1d3f607fab729f0d516b328bfead48cf6"
+  },
+  "third-party/protobuf/src/google/protobuf/wire_format_lite.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/wire_format_lite.h",
+   "sha256": "2403c97bf3813c5e75f48294f3a8ceee526a8a3ebe7545b23eeac8410e9c406c"
+  },
+  "third-party/protobuf/src/google/protobuf/wrappers.pb.cc": {
+   "source": "native/third-party/protobuf/src/google/protobuf/wrappers.pb.cc",
+   "sha256": "d23dffece19924ca397a90dbcb9574eb76374e9c8471c31c0464fd05855859ec"
+  },
+  "third-party/protobuf/src/google/protobuf/wrappers.pb.h": {
+   "source": "native/third-party/protobuf/src/google/protobuf/wrappers.pb.h",
+   "sha256": "0e70a53a214364aa144081ace16684bf1ca2a3a2c12e822ceecfffa0b1b46597"
+  },
+  "third-party/protobuf/src/google/protobuf/wrappers.proto": {
+   "source": "native/third-party/protobuf/src/google/protobuf/wrappers.proto",
+   "sha256": "020c88776e814647da13c1cd5675031a3ffd35b016e64f721c5e066d375d4f43"
+  },
+  "third-party/protobuf/src/libprotobuf-lite.map": {
+   "source": "native/third-party/protobuf/src/libprotobuf-lite.map",
+   "sha256": "58e59933bec7acd3876fcaf3fe790f90d6d954d7c2c6b7470cbfc4486ff181bc"
+  },
+  "third-party/protobuf/src/libprotobuf.map": {
+   "source": "native/third-party/protobuf/src/libprotobuf.map",
+   "sha256": "58e59933bec7acd3876fcaf3fe790f90d6d954d7c2c6b7470cbfc4486ff181bc"
+  },
+  "third-party/protobuf/src/libprotoc.map": {
+   "source": "native/third-party/protobuf/src/libprotoc.map",
+   "sha256": "58e59933bec7acd3876fcaf3fe790f90d6d954d7c2c6b7470cbfc4486ff181bc"
+  },
+  "third-party/protobuf/src/solaris/libstdc++.la": {
+   "source": "native/third-party/protobuf/src/solaris/libstdc++.la",
+   "sha256": "8c425588cedb14e1012e0a681dd416e9d749dfeb5fa545d3430c795aa815199b"
+  },
+  "third-party/qdldl/.clang-format": {
+   "source": "native/third-party/qdldl/.clang-format",
+   "sha256": "411897ff352cf80de9ad95d1a0ec1dbebad0a472bdcd546799fa8354df2d69bf"
+  },
+  "third-party/qdldl/.editorconfig": {
+   "source": "native/third-party/qdldl/.editorconfig",
+   "sha256": "ac7e58dbd68da1c4720d7a05ad7f7a956e1c676e51abb67f0e73ccb2c255b115"
+  },
+  "third-party/qdldl/.github/dependabot.yaml": {
+   "source": "native/third-party/qdldl/.github/dependabot.yaml",
+   "sha256": "52cf7e6b80a455687258c95876ae287db4aba00a15873543d4dba6b598dc880a"
+  },
+  "third-party/qdldl/.github/workflows/ci.yml": {
+   "source": "native/third-party/qdldl/.github/workflows/ci.yml",
+   "sha256": "2380caa73b97db25cc70e6889ac7037dd7efdce16e5c7b0338fd409dc3fae52c"
+  },
+  "third-party/qdldl/.gitignore": {
+   "source": "native/third-party/qdldl/.gitignore",
+   "sha256": "9ff92263aa4a8a616fd747fc532b1b1f56f948f67c834d71866e4998c7400057"
+  },
+  "third-party/qdldl/CHANGELOG.md": {
+   "source": "native/third-party/qdldl/CHANGELOG.md",
+   "sha256": "3f389a92eaaf6d2c4254b0785057a69324c6eaef12dde7ed53ceb10e6383af20"
+  },
+  "third-party/qdldl/CMakeLists.txt": {
+   "source": "native/third-party/qdldl/CMakeLists.txt",
+   "sha256": "294b1cb8665f3275071dad7e0b04c8868849b690826495e501fc1835dce6ba7b"
+  },
+  "third-party/qdldl/LICENSE": {
+   "source": "native/third-party/qdldl/LICENSE",
+   "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  "third-party/qdldl/README.md": {
+   "source": "native/third-party/qdldl/README.md",
+   "sha256": "a87d77e077dc14c7faf2268947ad0280235355cda067bcd1115f2ff8fbcdc576"
+  },
+  "third-party/qdldl/configure/cmake/cmake_uninstall.cmake.in": {
+   "source": "native/third-party/qdldl/configure/cmake/cmake_uninstall.cmake.in",
+   "sha256": "44fbd45b49710f11ff2073b878119a60b5d7bb01a879dad2726b29ec3e6fc584"
+  },
+  "third-party/qdldl/configure/qdldl_types.h.in": {
+   "source": "native/third-party/qdldl/configure/qdldl_types.h.in",
+   "sha256": "e312331514ded83f701f32014f832f799e56f306d125958abbf2ce826b02fe7a"
+  },
+  "third-party/qdldl/configure/qdldl_version.h.in": {
+   "source": "native/third-party/qdldl/configure/qdldl_version.h.in",
+   "sha256": "14f6758bb679c7db81954af3c041f37932fef05e3616c7b7fe340ed0ae3e5cff"
+  },
+  "third-party/qdldl/examples/example.c": {
+   "source": "native/third-party/qdldl/examples/example.c",
+   "sha256": "e44219d4cce7a24bcac45d9cfbff01e554060982ffae865f9d5be5a7ee000445"
+  },
+  "third-party/qdldl/include/.gitignore": {
+   "source": "native/third-party/qdldl/include/.gitignore",
+   "sha256": "a793d2713527a1e123f7842ec8a6b3e06071693f3a4b060179ba4dbd5ef9ce4a"
+  },
+  "third-party/qdldl/include/qdldl.h": {
+   "source": "native/third-party/qdldl/include/qdldl.h",
+   "sha256": "fe0d03d6517e8a26339ae9dcbf978e3f05b8824672ab341c27798e0ff412cf65"
+  },
+  "third-party/qdldl/src/qdldl.c": {
+   "source": "native/third-party/qdldl/src/qdldl.c",
+   "sha256": "ecbc2e131ac5b76b8afe5e5ea244bb966b1bedc10ae12b087d39ce3a982844a7"
+  },
+  "third-party/qdldl/tests/CMakeLists.txt": {
+   "source": "native/third-party/qdldl/tests/CMakeLists.txt",
+   "sha256": "4691a7fc6d4d12c55dfa86b68dc7b1844a23f9206b784b6c35f9689efd0ee2df"
+  },
+  "third-party/qdldl/tests/minunit.h": {
+   "source": "native/third-party/qdldl/tests/minunit.h",
+   "sha256": "7f0622673f5e8de3a7aa21f51f55cd92b664d0b268cf2e65fd46c4b14baf47b9"
+  },
+  "third-party/qdldl/tests/qdldl_tester.c": {
+   "source": "native/third-party/qdldl/tests/qdldl_tester.c",
+   "sha256": "6902e7a82e4e7a1b0a6b4604242d1f18249f6aea8ddfb74d7af994fcdae572d3"
+  },
+  "third-party/qdldl/tests/test_basic.h": {
+   "source": "native/third-party/qdldl/tests/test_basic.h",
+   "sha256": "e6476c49434f58307591159d021f7ba3fc201acb250bb6b377d544731af0cb1c"
+  },
+  "third-party/qdldl/tests/test_identity.h": {
+   "source": "native/third-party/qdldl/tests/test_identity.h",
+   "sha256": "578c5e9a3c939eeb7dd6cabce5ff6416bbdc345e1a55a1887559d906212b1986"
+  },
+  "third-party/qdldl/tests/test_osqp_kkt.h": {
+   "source": "native/third-party/qdldl/tests/test_osqp_kkt.h",
+   "sha256": "01870b1de1f969b69c675c668396961fd3a7843288c3ff0247686106afceea44"
+  },
+  "third-party/qdldl/tests/test_rank_deficient.h": {
+   "source": "native/third-party/qdldl/tests/test_rank_deficient.h",
+   "sha256": "446c481b1a6159a41e2d16f8124c812c98f1a6cfe49d22404719614ef55a78af"
+  },
+  "third-party/qdldl/tests/test_singleton.h": {
+   "source": "native/third-party/qdldl/tests/test_singleton.h",
+   "sha256": "0e35b312b31ee911801589e24c07ef1ec2ae8bfa537d6da1560e74ec2891a9c5"
+  },
+  "third-party/qdldl/tests/test_sym_structure.h": {
+   "source": "native/third-party/qdldl/tests/test_sym_structure.h",
+   "sha256": "8d576d6da8b5c48b1b8a4d818f1a1c4d1561df3549f8b539bb8db81ab0330828"
+  },
+  "third-party/qdldl/tests/test_tril_structure.h": {
+   "source": "native/third-party/qdldl/tests/test_tril_structure.h",
+   "sha256": "e97ab9c546edc0da396dac52dd23ba057b04cfbf24053e3956df0001efb4fd1d"
+  },
+  "third-party/qdldl/tests/test_two_by_two.h": {
+   "source": "native/third-party/qdldl/tests/test_two_by_two.h",
+   "sha256": "172b8ff75d7d4c4299b3398c1fe42d421b33c52c10abfaa661e2e1f6fd542f4b"
+  },
+  "third-party/qdldl/tests/test_zero_on_diag.h": {
+   "source": "native/third-party/qdldl/tests/test_zero_on_diag.h",
+   "sha256": "fcb555b9ab132bd462f77cd3bcc078b9e289175fde2c0057b7edf3299f7430bb"
+  },
+  "tools/mini_platform/README.md": {
+   "source": "open-source/osn-public/tools/mini_platform/README.md",
+   "sha256": "de17124160d93bf25c56655c115f90605515d1241cfa87cabbfdb28e97800cff"
+  },
+  "tools/mini_platform/mini_platform.py": {
+   "source": "open-source/osn-public/tools/mini_platform/mini_platform.py",
+   "sha256": "de906d06ee26f5c835a08b4d38e4a0729cadaed9c041ca45cf28801629d66ce7"
+  },
+  "tools/run_tests.py": {
+   "source": "open-source/osn-public/tools/run_tests.py",
+   "sha256": "ef25b3f523f8751b88687de62df626c0e17a3c0f5917255e497da51214013f43"
+  }
+ }
+}
