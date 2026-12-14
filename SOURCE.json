@@ -3,7 +3,7 @@
  "note": "本仓库由海智演域（OceanSim Nexus）主仓库导出；下列提交与摘要用于核对每个文件的来源。",
  "sources": [
   {
-   "commit": "1814e00cf8f8b16f976adfc1c0721dca4ecf626c",
+   "commit": "d83f83871f695ba7a4cf2dbf51111e82616aed47",
    "uncommittedChanges": false
   }
  ],
@@ -14,7 +14,7 @@
   },
   ".github/workflows/ci.yml": {
    "source": "open-source/osn-public/.github/workflows/ci.yml",
-   "sha256": "b42f6f6b517aa59cec7f2409ca15ab16a279b1562e82077397b89792209d37bd"
+   "sha256": "57c9ee82d2eadedb62e15c2e3156ec6ce464f179c149d28bcfea12905a4254ba"
   },
   ".gitignore": {
    "source": "open-source/osn-public/.gitignore",
@@ -2994,7 +2994,7 @@
   },
   "tools/run_tests.py": {
    "source": "open-source/osn-public/tools/run_tests.py",
-   "sha256": "ef25b3f523f8751b88687de62df626c0e17a3c0f5917255e497da51214013f43"
+   "sha256": "0d98e801d8f895a5aa4dde8018d36fa180717560e69b77457e4ec675d99acad0"
   }
  }
 }

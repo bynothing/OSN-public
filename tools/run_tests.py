@@ -84,6 +84,9 @@ def csharp(env):
 
 
 def main():
+    # Windows 上输出到管道（持续集成、重定向）时缺省是本地代码页，中文会报编码错误；统一用 UTF-8
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--controllab", action="store_true", help="另外构建并测试 ControlLab（Windows）")
     parser.add_argument("--only", choices=PARTS, action="append", help="只跑这一部分（可重复）")
