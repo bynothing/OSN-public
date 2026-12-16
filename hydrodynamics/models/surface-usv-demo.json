@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "format": "oceansim-hydrodynamic-model",
+  "name": "通用小型无人水面艇 · 平面三自由度（流程演示）",
+  "vehicleName": "通用双体无人水面艇 / 80 kg",
+  "equationFamily": "fossen-surface-3dof-v1",
+  "source": "T. I. Fossen，Python Vehicle Simulator 的示例水面艇（经验式，见 adaptation）",
+  "sourceUrl": "https://github.com/cybergalactic/PythonVehicleSimulator",
+  "license": "MIT",
+  "adaptation": "参数按公开示例艇的经验式推出：船体 55 kg 加载荷 25 kg、艇长 2.0 m、转首回转半径 0.25 倍艇长；附加质量 X_udot = -0.1 倍船体质量、Y_vdot = -1.5 倍、N_rdot = -1.7 倍绕原点的转首惯量；前进线性阻尼按最大航速 6 节时推力 24.4 g 定，横移、转首按 1 s 时间常数定；转首二次阻尼取 10 倍线性。惯量绕合成重心（平行轴定理重算）。不写品牌和型号。只能做流程演示。",
+  "coefficientConvention": "positive-added-mass-resisting-damping",
+  "inertiaReference": "center-of-gravity",
+  "parameters": {
+    "schemaVersion": 1,
+    "algorithmId": "oceansim-surface-3dof",
+    "algorithmVersion": "1.0.0",
+    "units": "SI",
+    "worldFrame": "NED",
+    "bodyFrame": "FRD",
+    "stepSeconds": 0.005,
+    "massKg": 80.0,
+    "inertiaZKgM2": 14.1367,
+    "centerGravityXM": 0.1531,
+    "densityKgM3": 1025,
+    "addedMass": [
+      [
+        5.5,
+        0,
+        0
+      ],
+      [
+        0,
+        82.5,
+        0
+      ],
+      [
+        0,
+        0,
+        27.2212
+      ]
+    ],
+    "linearDamping": [
+      [
+        77.5544,
+        0,
+        0
+      ],
+      [
+        0,
+        162.5,
+        0
+      ],
+      [
+        0,
+        0,
+        43.2338
+      ]
+    ],
+    "quadraticDamping": [
+      0,
+      0,
+      432.3375
+    ],
+    "currentDepthM": 0.5,
+    "linearSpeedLimitMS": 5,
+    "angularSpeedLimitRadS": 3,
+    "commandLimits": [
+      450,
+      250,
+      100,
+      100,
+      150,
+      300
+    ],
+    "initialPositionNeM": [
+      0,
+      0
+    ],
+    "initialHeadingRad": 0,
+    "initialVelocity": [
+      0,
+      0,
+      0
+    ]
+  },
+  "card": {
+    "schema": "oceansim-resource-card/1",
+    "validation": [
+      {
+        "level": "public-source",
+        "evidence": [
+          "https://github.com/cybergalactic/PythonVehicleSimulator",
+          "T. I. Fossen (2021), Handbook of Marine Craft Hydrodynamics and Motion Control, 2nd ed., Wiley"
+        ],
+        "date": "2026-12-14",
+        "note": "按公开示例艇（Python Vehicle Simulator，MIT 许可）的经验式推出的平面三自由度参数；惯量按平行轴定理对合成重心重算，和原文件不逐位相同。"
+      },
+      {
+        "level": "reference-formula",
+        "evidence": [
+          "pytest:reference/tests/test_surface.py",
+          "ctest:surface_analytic",
+          "script:scripts/test-surface-reference.py"
+        ],
+        "date": "2026-12-14",
+        "note": "方程与参考库、解析算例逐值对上（不是这条艇的确认）。"
+      }
+    ],
+    "applicability": {
+      "range": "2 m 级双体小艇，平静水面，航速 0～3 m/s",
+      "limits": [
+        "只能做流程演示：不是实艇标定，也不是原示例的逐值复刻",
+        "没有横摇、纵摇、波浪、风、浅水效应、高速时船体抬升",
+        "横移只有线性阻尼（原示例的横流阻力没有搬过来）"
+      ]
+    },
+    "placeholders": [
+      {
+        "path": "/parameters/commandLimits",
+        "note": "示范值：要盖住装备 surface-usv-survey 的执行机构组在最大相对航速下的力包络（约 [410, 171, 0, 51, 99, 265]），宿主装入时查这一条"
+      },
+      {
+        "path": "/parameters/linearSpeedLimitMS",
+        "note": "演示用的上限"
+      },
+      {
+        "path": "/parameters/angularSpeedLimitRadS",
+        "note": "演示用的上限"
+      },
+      {
+        "path": "/parameters/currentDepthM",
+        "note": "取水流的深度：示范值"
+      }
+    ]
+  },
+  "derivedFrom": null
+}

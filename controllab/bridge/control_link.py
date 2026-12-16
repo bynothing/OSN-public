@@ -32,6 +32,16 @@ def package_version(installation=None):
         return ''
 
 
+# How long to wait for the private runtime's reply. Per-period calls (compute, commit, ...) keep 5 s: the platform's own
+# period budget is at most 2 s, so a reply after 5 s is a hung runtime. The first "configure" of a run is the runtime's
+# one-time setup: it loads and verifies the algorithm plugin, and on a freshly built or freshly installed runtime it also
+# pays the first start of the new binaries (antivirus scan of ControlRuntime.exe and oceansim_control.dll). Measured on
+# the shared build machine right after a native build: 6.9 s and 20 s for the first two configures, then 70-80 ms. The
+# platform does not time this setup (a run stays held until the program is ready), so 60 s only guards against a hang.
+REPLY_TIMEOUT_S = 5
+CONFIGURE_TIMEOUT_S = 60
+
+
 class RuntimeClient:
     def __init__(self, exe, package):
         self.process = subprocess.Popen([str(exe), '--package', str(package)], stdin=subprocess.PIPE,
@@ -46,13 +56,15 @@ class RuntimeClient:
         self.run = self.entity = None
         self.sequence = 0
 
-    def call(self, op, request_id=None, **body):
+    def call(self, op, request_id=None, *, reply_timeout=REPLY_TIMEOUT_S, **body):
         self.sequence += 1
         request = dict(schemaVersion=0, requestId=request_id or 'app-'+str(self.sequence),
                        op=op, runId=self.run, entityId=self.entity, **body)
         self.process.stdin.write(json.dumps(request, allow_nan=False, separators=(',', ':')).encode()+b'\n')
         self.process.stdin.flush()
-        line = self.replies.get(timeout=5)
+        try: line = self.replies.get(timeout=reply_timeout)
+        except queue.Empty:
+            raise TimeoutError('Independent control runtime did not answer %s within %g s' % (op, reply_timeout)) from None
         if line is None: raise RuntimeError('Independent control runtime disconnected')
         response = json.loads(line)
         if response.get('requestId') != request['requestId']: raise RuntimeError('Runtime reply identity mismatch')
@@ -107,6 +119,32 @@ class ControlBridge:
         self.pending_frame = self.pending_result = self.pending_configuration = None
         self.before_compute = None
         self.stop_requested = lambda: False
+        # R43（ADR-0145 2.7）：调灯。平台公告 world-requests.v1 时 lamps 是 world.result 里各盏灯现在的样子；
+        # lamp_requests 是界面要的亮度（灯 → 0～1），随下一条 control.output 一起交（light.set）
+        self.world_requests = False
+        self.lamps = []
+        self.lamp_requests = OrderedDict()
+
+    def set_lamp(self, device, level, command_id):
+        if not self.world_requests:
+            raise ValueError('这次运行没有开调灯：运行配置的 externalControl.requests 要列 light.set')
+        if not isinstance(device, str) or not any(lamp.get('id') == device for lamp in self.lamps):
+            raise ValueError('没有这盏灯：%s' % device)
+        if type(level) not in (int, float) or not 0.0 <= level <= 1.0:
+            raise ValueError('亮度要在 0～1 之间')
+        self.lamp_requests[device] = float(level)
+        self.emit('lamp-requested', dict(commandId=command_id, device=device, level=float(level)))
+
+    def take_lamp_requests(self):
+        taken, self.lamp_requests = list(self.lamp_requests.items()), OrderedDict()
+        return taken
+
+    def world_result(self, body):
+        """world.result（R44；R43 起带 lamps）：记下各盏灯，结果原样记进日志。"""
+        result = json.loads(body.get('payloadJson') or '{}')
+        if isinstance(result.get('lamps'), list):
+            self.lamps = result['lamps']
+        self.emit('world-result', dict(step=result.get('step'), results=result.get('results', []), lamps=self.lamps))
 
     def set_channels(self, value, command_id):
         if self.setup is None or self.pending:
@@ -134,12 +172,13 @@ class ControlBridge:
         self.runtime.run, self.runtime.entity = packet['runId'], packet['entityId']
         self.identity(packet)
         capabilities = packet.get('capabilities', [])
+        self.world_requests = 'world-requests.v1' in capabilities      # R43：这次运行开了世界改变请求（调灯）
         context = json.loads(packet.get('physicalContextJson') or '{}')
         if 'adopted-reference.v1' not in capabilities or context.get('externalReferencePolicy') != 'channel-manual':
             raise ValueError('This platform run does not use a channel list; only the channel connection is supported')
         algorithm = self.own_config
         options = self.channels.prepare(packet, context, algorithm)
-        result = self.runtime.call('configure', control=algorithm, stepSeconds=packet['stepSeconds'],
+        result = self.runtime.call('configure', reply_timeout=CONFIGURE_TIMEOUT_S, control=algorithm, stepSeconds=packet['stepSeconds'],
             commandLimits=packet['commandLimits'], originDepthM=packet.get('originDepthM', 0), **options)
         try:
             self.channels.configured(result)
@@ -326,7 +365,21 @@ def answer(link, bridge, body, period):
     if bridge.wait_for_target and bridge.first_target is None: return
     output = bridge.compute(body, period)
     if output is not None:
+        for device, level in bridge.take_lamp_requests():   # R43：调灯请求在这一周期的输出之前交，平台随这条输出收下
+            link.set_lamp(device, level, period)
         link.publish('control.output', output, period)
+
+
+def connect(linkfw, **options):
+    """先连带请求通道的（world-requests，R43 调灯）；这次运行没开（接入点不在）时照旧只连 control-runtime-v1。"""
+    if not hasattr(linkfw, 'REQUESTS_POINT'):                 # 1.4 以前的 SDK：没有请求通道
+        return linkfw.connect(**options)
+    try:
+        return linkfw.connect(world_requests=True, **options)
+    except linkfw.Rejected as error:
+        if error.reason != 'point-unavailable' or not error.detail.startswith(linkfw.REQUESTS_POINT):
+            raise
+    return linkfw.connect(**options)
 
 
 def main():
@@ -381,8 +434,9 @@ def main():
             # ADR-0133：声明 actuation-receipt.v1，物理回执带限幅后、“已限幅”和逐台明细（窗口按四栏显示）
             # #1803b：声明 observation-source.v1（认得正式运行的测量格式：没有真值、measured 带 measuredValid、回执没有艇体状态），
             # 并报本包的版本；平台见到没声明的程序就在运行页提示“可能是旧版本”
-            with linkfw.connect(name='oceansim-control-lab',point='control-runtime-v1',transport=args.transport,host=args.host,port=args.port,version=package_version(),
-                                capabilities=['sensor-samples.v2','actuation-receipt.v1','observation-source.v1']) as link:
+            # R43：运行开了世界改变请求时另绑 world-requests（声明 world-requests.v1），界面能调灯
+            with connect(linkfw,name='oceansim-control-lab',point='control-runtime-v1',transport=args.transport,host=args.host,port=args.port,version=package_version(),
+                         capabilities=['sensor-samples.v2','actuation-receipt.v1','observation-source.v1']) as link:
                 emit('connected',dict(transport=args.transport,host=args.host,port=args.port,welcome=link.welcome))
                 if args.display_sensors and args.stdio:
                     sensors=SensorDisplay(linkfw,display,args.transport,args.host,args.port);sensors.start()
@@ -405,6 +459,7 @@ def main():
                             waiting.append((period,body))
                         else: answer(link,bridge,body,period)
                     elif channel=='control.commit' and bridge.setup is not None: bridge.commit(body)
+                    elif channel=='world.result': bridge.world_result(body)
                 emit('disconnected',dict(reason=link.bye))
         except Exception as e:
             emit('fault',dict(type=type(e).__name__,message=str(e)))
@@ -480,6 +535,7 @@ def run_stdio(link, bridge, emit):
                     waiting.append((period,body))
                 else: answer(link,bridge,body,period)
             elif channel=='control.commit' and bridge.setup is not None: bridge.commit(body)
+            elif channel=='world.result': bridge.world_result(body)
         emit('disconnected',dict(reason=link.bye or 'application-or-transport-ended',unconfirmedOutput=bridge.pending))
     except ApplicationDisconnected:
         emit('disconnected',dict(reason='application-request',unconfirmedOutput=bridge.pending))

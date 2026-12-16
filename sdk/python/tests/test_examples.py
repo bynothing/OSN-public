@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from conftest import SDK
+from conftest import ROOT, SDK
 
 PY = [sys.executable, "-X", "utf8"]
 
@@ -35,6 +35,23 @@ def test_depth_heading_with_device_measurements(mini_platform, tmp_path):
     assert max(abs(heading_error_deg(r["eulerRpyRad"], 60)) for r in tail) < 2.0
     events = [json.loads(line)["event"] for line in log.read_text(encoding="utf-8").splitlines()]
     assert events[0] == "setup" and events.count("output") == 3000 and events.count("commit") >= 2999
+
+
+def test_depth_heading_holds_a_light_vehicle(mini_platform, tmp_path):
+    """LAUV（18 kg、横滚惯量 0.05 kg·m²，步长 5 ms）：增益按 vehicle.config 的质量缩放后定深定向，不翻；
+    关掉缩放（100 kg 艇的增益原样用）时横滚发散，插件报超出模型范围，运行失败——这就是要缩放的原因。"""
+    lauv = str(ROOT / "hydrodynamics" / "models" / "lauv-uuvsim.json")
+    command = PY + [str(SDK / "depth_heading.py"), "--port", "{port}", "--depth-m", "5", "--heading-deg", "60"]
+    run = mini_platform(["--vehicle", lauv, "--steps", "6000", "--observation", "devices"], command + ["--log", str(tmp_path / "a.jsonl")])
+    assert run.code == 0, run.output
+    assert len(run.trace) == 6000 and "增益倍数 0.18" in run.output
+    assert max(max(abs(a) for a in r["eulerRpyRad"][:2]) for r in run.trace) < math.radians(5)   # 横滚、俯仰都在 5° 以内
+    tail = run.trace[-600:]                                         # 最后 3 秒
+    assert max(abs(r["depthM"] - 5.0) for r in tail) < 0.3
+    assert max(abs(heading_error_deg(r["eulerRpyRad"], 60)) for r in tail) < 2.5
+    unscaled = mini_platform(["--vehicle", lauv, "--steps", "2000", "--observation", "devices"],
+                             command + ["--reference-mass-kg", "0", "--log", str(tmp_path / "b.jsonl")])
+    assert unscaled.code != 0 and len(unscaled.trace) < 2000, unscaled.output
 
 
 def test_depth_heading_follows_waypoints_with_los(mini_platform, tmp_path):
@@ -79,3 +96,29 @@ def test_platform_rejects_wrong_point_and_missing_token(mini_platform, tmp_path)
     no_token = mini_platform(["--steps", "10", "--token", "abc", "--connect-timeout", "20"],
                              PY + [str(script), "{port}", "control-runtime-v1"])
     assert "REJECTED" in no_token.output, no_token.output
+
+
+def test_world_requests_is_refused_like_the_platform_and_the_fallback_connects(mini_platform, tmp_path):
+    """先试 world-requests（ControlLab 自 R43 起这样连）：迷你平台没有这个接入点，按正式平台的写法拒绝（detail 以接入点名开头），
+    并接着等；程序改连 control-runtime-v1 后照常跑完。"""
+    script = tmp_path / "fallback.py"
+    script.write_text(
+        "import sys\n"
+        f"sys.path.insert(0, {str(SDK)!r})\n"
+        "import linkfw\n"
+        "port = int(sys.argv[1])\n"
+        "try:\n"
+        "    linkfw.connect(name='probe', point='control-runtime-v1', port=port, world_requests=True)\n"
+        "    sys.exit('world-requests 不该接上')\n"
+        "except linkfw.Rejected as error:\n"
+        "    assert error.reason == 'point-unavailable' and error.detail.startswith(linkfw.REQUESTS_POINT), error\n"
+        "    print('REJECTED', error.detail.split('：')[0], flush=True)\n"
+        "with linkfw.connect(name='probe', point='control-runtime-v1', port=port) as link:\n"
+        "    for channel, period, body in iter(link.receive, None):\n"
+        "        if channel == 'control.input':\n"
+        "            link.publish('control.output', {k: body[k] for k in ('runId', 'entityId', 'sourceStep', 'inputId')}\n"
+        "                         | {'schemaVersion': 1, 'force': [0.0] * 6}, period)\n", encoding="utf-8")
+    run = mini_platform(["--steps", "20", "--connect-timeout", "20"], PY + [str(script), "{port}"])
+    assert run.code == 0, run.output
+    assert "REJECTED world-requests" in run.output and "拒绝接入" in run.output, run.output
+    assert len(run.trace) == 20

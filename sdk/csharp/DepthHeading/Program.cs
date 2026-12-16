@@ -4,6 +4,8 @@
 //
 // 每个物理步平台发一条 control.input，这里交回一条 control.output（体坐标 FRD 六轴力，N、N·m），平台限幅、推进后发 control.commit。
 // measured = [深度 m, 航向, 俯仰, 横滚 rad]（正式运行来自深度计和姿态设备，measuredValid 标每项是否有效）。
+// 缺省增益按 100 kg 的演示 AUV 调；平台在 vehicle.config 里给了质量时，增益按 质量 / 100 kg 缩放、各轴上限按每公斤可用的力封顶
+// （同 python/depth_heading.py；轻的艇如 18 kg 的 LAUV 用原增益会横滚翻倒）。--reference-mass-kg 0 关掉缩放。
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -43,6 +45,8 @@ namespace OceanSim.Examples
 
     static class Program
     {
+        static readonly double[] AuthorityPerKg = { 2.8, 1.4, 1.4, 0.06, 0.45, 0.45 };   // 每公斤质量给各轴多少力，同 python/depth_heading.py
+
         public static double Wrap(double a) => Math.Atan2(Math.Sin(a), Math.Cos(a));
 
         static string Sha256(string text)
@@ -65,11 +69,12 @@ namespace OceanSim.Examples
             double Num(string key, double fallback) => double.Parse(Arg(key, fallback.ToString(CultureInfo.InvariantCulture)), CultureInfo.InvariantCulture);
             if (!args.ContainsKey("port") || !args.ContainsKey("depth-m"))
             {
-                Console.Error.WriteLine("用法：DepthHeading --port <端口> --depth-m <目标深度> [--heading-deg 0] [--host 127.0.0.1] [--name depth-heading-csharp] [--expect-run <运行号>]");
+                Console.Error.WriteLine("用法：DepthHeading --port <端口> --depth-m <目标深度> [--heading-deg 0] [--host 127.0.0.1] [--name depth-heading-csharp] [--expect-run <运行号>] [--reference-mass-kg 100]");
                 return 2;
             }
             double depthTarget = Num("depth-m", 0), headingTarget = Num("heading-deg", 0) * Math.PI / 180;
             var expectRun = Arg("expect-run", null);
+            var referenceMass = Num("reference-mass-kg", 100);                         // 缺省增益对应的艇的质量
             var table = new Dictionary<string, object> {
                 ["schema"] = "oceansim.control-channels/1", ["id"] = "example-depth-heading-csharp", ["name"] = "定深定向示例（C#）",
                 ["quantities"] = "oceansim-control-quantities-v1",
@@ -82,7 +87,7 @@ namespace OceanSim.Examples
             {
                 using (var link = new LinkClient(options))
                 {
-                    Dictionary<string, object> setup = null, quantities = null, pendingInput = null, pendingOutput = null;
+                    Dictionary<string, object> setup = null, quantities = null, pendingInput = null, pendingOutput = null, vehicle = null;
                     Pid depth = null, roll = null, pitch = null, heading = null;
                     double dt = 0.01;
                     var lastForce = new double[6];
@@ -92,7 +97,8 @@ namespace OceanSim.Examples
                     {
                         if ((DateTime.UtcNow - lastPing).TotalSeconds >= 2) { link.Ping(); lastPing = DateTime.UtcNow; }
                         var body = m.Body;
-                        if (m.Channel == "control.setup" && setup == null)
+                        if (m.Channel == "vehicle.config") vehicle = body;                   // 质量、指令上限（握手后发一次）
+                        else if (m.Channel == "control.setup" && setup == null)
                         {
                             if (Json.Num(body, "schemaVersion") != 1 || (expectRun != null && Json.Str(body, "runId") != expectRun))
                                 throw new InvalidOperationException("运行号或配置版本不匹配，请读取本次运行的连接信息。");
@@ -101,9 +107,6 @@ namespace OceanSim.Examples
                             if (!(axes[2] && axes[3] && axes[4] && axes[5])) throw new InvalidOperationException("这艘艇的 Fz、Mx、My、Mz 不能都出力，本示例用不了。");
                             setup = body; quantities = Json.Obj(context, "controlQuantities");
                             dt = Json.Num(body, "stepSeconds");
-                            var limits = Json.Numbers(body, "commandLimits");
-                            depth = new Pid(80, 4, 120, limits[2]); roll = new Pid(20, 0, 8, limits[3]);
-                            pitch = new Pid(150, 5, 80, limits[4]); heading = new Pid(40, 0.5, 30, limits[5]);
                             if (link.Channels.Contains("control.lifecycle"))
                                 link.Publish("control.lifecycle", new Dictionary<string, object> { ["runId"] = Json.Str(body, "runId"),
                                     ["session"] = Json.Str(link.Welcome, "session"), ["commandId"] = Guid.NewGuid().ToString("N"), ["action"] = "ready" });
@@ -115,6 +118,18 @@ namespace OceanSim.Examples
                         }
                         else if (m.Channel == "control.input" && setup != null)
                         {
+                            if (depth == null)                                                   // 第一条输入时建：vehicle.config 和 control.setup 都已到
+                            {
+                                var limits = Json.Numbers(setup, "commandLimits");
+                                var mass = vehicle == null ? 0 : Json.Num(vehicle, "massKg", 0);
+                                var k = mass > 0 && referenceMass > 0 ? mass / referenceMass : 1.0;
+                                if (mass > 0 && referenceMass > 0)
+                                    for (int i = 0; i < 6; i++) limits[i] = Math.Min(limits[i], mass * AuthorityPerKg[i]);
+                                depth = new Pid(80 * k, 4 * k, 120 * k, limits[2]); roll = new Pid(20 * k, 0, 8 * k, limits[3]);
+                                pitch = new Pid(150 * k, 5 * k, 80 * k, limits[4]); heading = new Pid(40 * k, 0.5 * k, 30 * k, limits[5]);
+                                Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "增益倍数 {0:G3}（质量 {1} kg），各轴上限 {2}", k, mass,
+                                                                string.Join(", ", limits.Select(v => v.ToString("G4", CultureInfo.InvariantCulture)))));
+                            }
                             if (pendingInput != null && Json.Str(pendingInput, "inputId") == Json.Str(body, "inputId"))
                             {
                                 link.Publish("control.output", pendingOutput, m.Period);     // 平台重发同一条输入：原样再交，不重复积分

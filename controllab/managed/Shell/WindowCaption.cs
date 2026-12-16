@@ -24,18 +24,67 @@ namespace OceanSim.DesktopShell
             if (menuLabels != labels)
             {
                 menuLabels = labels;
+                openMenu = null;
                 menuStrip.Children.Clear();
                 foreach (string label in labels.Split(new[]{'\n'}, StringSplitOptions.RemoveEmptyEntries))
                 {
-                    var button = new Button { Content = label, Foreground = foreground, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(7,2,7,2), MinHeight = 26, FontSize = 12 };
-                    AutomationProperties.SetAutomationId(button, "oceansim.menu." + label);
-                    WindowChrome.SetIsHitTestVisibleInChrome(button, true);
-                    button.Click += (s,e) => picked(label, button.TranslatePoint(new Point(0,0),root).X);
+                    var button = MenuButton(label);
+                    button.Click += (s,e) => { SetOpenMenu(openMenu == button ? null : button); picked(label, button.TranslatePoint(new Point(0,0),root).X); };
+                    // Esc 在标题栏按钮上：用同一条 caption-open 让界面收起下拉（界面按同名再点即关闭）
+                    button.PreviewKeyDown += (s,e) => { if (e.Key == System.Windows.Input.Key.Escape && openMenu == button) { SetOpenMenu(null); picked(label, button.TranslatePoint(new Point(0,0),root).X); e.Handled = true; } };
                     menuStrip.Children.Add(button);
                 }
             }
             subtitle.Visibility = labels.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             MenuVisibility?.Invoke(!fullScreen && labels.Length > 0);
+        }
+        // 标题栏菜单项（BUG #1867）：自绘模板，不用系统默认按钮外观（悬停/按下时是浅蓝底，配浅色字看不清）。
+        // 悬停与"下拉已打开"都用主题的标题栏悬停色 + 标题栏文字色；键盘聚焦才显示强调色描边，不画系统虚线焦点框。
+        // 下拉由界面画：点开时先高亮，之后以界面回报的"当前打开项"（caption-menus 的 arg）为准，下拉收起即取消；窗口失活也取消。
+        // 不按键盘焦点判断——点开后焦点要交给界面（键盘操作下拉），按焦点会一点开就把高亮清掉。
+        private Button openMenu;
+        /// <summary>界面回报的当前打开项（空为都已收起），按标签找到对应按钮高亮。</summary>
+        public void ShowOpenMenu(string label)
+        {
+            Button match = null;
+            if (!string.IsNullOrEmpty(label)) foreach (Button b in menuStrip.Children) if ((string)b.Content == label) match = b;
+            SetOpenMenu(match);
+        }
+        // 正文字号（#1869 字阶：正文 = 界面字号设置，默认 12），标题栏标题、菜单和"有新版本"提示共用
+        private double fontSize = 12;
+        private Button MenuButton(string label)
+        {
+            var button = new Button { Content = label, Foreground = foreground, Background = Brushes.Transparent, BorderBrush = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(7,2,7,2), MinHeight = 26, FontSize = fontSize, FocusVisualStyle = null };
+            AutomationProperties.SetAutomationId(button, "oceansim.menu." + label);
+            AutomationProperties.SetName(button, label);
+            WindowChrome.SetIsHitTestVisibleInChrome(button, true);
+            var border = new FrameworkElementFactory(typeof(Border));
+            border.SetBinding(Border.BackgroundProperty,new System.Windows.Data.Binding("Background") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+            border.SetBinding(Border.BorderBrushProperty,new System.Windows.Data.Binding("BorderBrush") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+            border.SetValue(Border.BorderThicknessProperty,new Thickness(1));
+            border.SetValue(Border.CornerRadiusProperty,new CornerRadius(4));
+            border.SetBinding(Border.PaddingProperty,new System.Windows.Data.Binding("Padding") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+            var presenter = new FrameworkElementFactory(typeof(ContentPresenter));
+            presenter.SetValue(FrameworkElement.HorizontalAlignmentProperty,HorizontalAlignment.Center);
+            presenter.SetValue(FrameworkElement.VerticalAlignmentProperty,VerticalAlignment.Center);
+            border.AppendChild(presenter); button.Template = new ControlTemplate(typeof(Button)) { VisualTree = border };
+            button.MouseEnter += (s,e) => PaintMenu(button);
+            button.MouseLeave += (s,e) => PaintMenu(button);
+            button.IsKeyboardFocusedChanged += (s,e) => PaintMenu(button);
+            return button;
+        }
+        private void PaintMenu(Button button)
+        {
+            button.Foreground = foreground;
+            button.Background = button.IsMouseOver || openMenu == button ? hover : Brushes.Transparent;
+            bool keyboard = button.IsKeyboardFocused && System.Windows.Input.InputManager.Current.MostRecentInputDevice is System.Windows.Input.KeyboardDevice;
+            button.BorderBrush = keyboard ? ColorBrush("#548AF7") : Brushes.Transparent;
+        }
+        private void SetOpenMenu(Button button)
+        {
+            var previous = openMenu; openMenu = button;
+            if (previous != null) PaintMenu(previous);
+            if (button != null) PaintMenu(button);
         }
         private readonly Button minimize, maximize, close;
         // 有新版本时出现在窗口按钮左边的提示（ADR-0113），点开即升级对话框
@@ -59,7 +108,7 @@ namespace OceanSim.DesktopShell
         }
         public void SetTitle(string value){title.Text=string.IsNullOrWhiteSpace(value)?"海洋智能装备仿真平台":value;subtitle.Text="";}
         /// <summary>当前标题栏配色（背景、文字、悬停），新开的独立窗口沿用。</summary>
-        public string[] Theme { get; private set; } = { "#2B2D30", "#DFE1E5", "#393B40" };
+        public string[] Theme { get; private set; } = { "#2B2D30", "#DFE1E5", "#393B40", "12" };
 
         public WindowCaption(Window target, FrameworkElement content)
         {
@@ -78,8 +127,8 @@ namespace OceanSim.DesktopShell
             var emblem = new Border { Width = 20, Height = 20, CornerRadius = new CornerRadius(5), Background = ColorBrush("#3574F0"), Margin = new Thickness(0,0,9,0) };
             emblem.Child = new Path { Data = Geometry.Parse("M2,5 C4,1 7,9 10,5 M2,9 C4,5 7,13 10,9"), Stroke = Brushes.White, StrokeThickness = 1.3, Width = 12, Height = 14, Stretch = Stretch.None, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             brand.Children.Add(emblem);
-            title = new TextBlock { Text = "海洋智能装备仿真平台", FontSize = 12, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
-            subtitle = new TextBlock { Text = "  /  海洋应用", FontSize = 12, VerticalAlignment = VerticalAlignment.Center };
+            title = new TextBlock { Text = "海洋智能装备仿真平台", FontSize = fontSize, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
+            subtitle = new TextBlock { Text = "  /  海洋应用", FontSize = fontSize, VerticalAlignment = VerticalAlignment.Center };
             brand.Children.Add(title); brand.Children.Add(subtitle); brand.Children.Add(menuStrip); header.Children.Add(brand);
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,0,5,0) };
             Grid.SetColumn(buttons,1); header.Children.Add(buttons);
@@ -90,7 +139,7 @@ namespace OceanSim.DesktopShell
             minimize.Click += (s,e) => SystemCommands.MinimizeWindow(window);
             maximize.Click += (s,e) => { if (window.WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(window); else SystemCommands.MaximizeWindow(window); };
             close.Click += (s,e) => window.Close(); // Existing active-run confirmation stays in ShellWindow.OnClosing.
-            update = new Button { Height = 24, Padding = new Thickness(10,0,10,0), Margin = new Thickness(0,6,8,6), BorderThickness = new Thickness(0), FontSize = 12,
+            update = new Button { Height = 24, Padding = new Thickness(10,0,10,0), Margin = new Thickness(0,6,8,6), BorderThickness = new Thickness(0), FontSize = fontSize,
                 Foreground = Brushes.White, Background = ColorBrush("#3574F0"), Visibility = Visibility.Collapsed, Cursor = System.Windows.Input.Cursors.Hand };
             WindowChrome.SetIsHitTestVisibleInChrome(update,true);
             var pill = new FrameworkElementFactory(typeof(Border));
@@ -109,7 +158,7 @@ namespace OceanSim.DesktopShell
             window.Content = frame;
             window.StateChanged += (s,e) => UpdateWindowState();
             window.Activated += (s,e) => { title.Opacity = 1; subtitle.Opacity = .72; };
-            window.Deactivated += (s,e) => { title.Opacity = .65; subtitle.Opacity = .5; };
+            window.Deactivated += (s,e) => { title.Opacity = .65; subtitle.Opacity = .5; SetOpenMenu(null); };
             ApplyTheme("#2B2D30", "#DFE1E5", "#393B40");
             UpdateWindowState();
         }
@@ -187,13 +236,19 @@ namespace OceanSim.DesktopShell
             frame.Margin = new Thickness(0);
             if (expanded) window.Dispatcher.BeginInvoke(new Action(() => { if (window.WindowState == WindowState.Maximized) frame.Margin = WindowPlacement.MaximizedInset(window); }), System.Windows.Threading.DispatcherPriority.Loaded);
         }
-        public void ApplyTheme(string background, string ink, string hoverColor)
+        public void ApplyTheme(string background, string ink, string hoverColor, double bodyFontSize = 0)
         {
             if (!ValidColor(background) || !ValidColor(ink) || !ValidColor(hoverColor)) return;
-            Theme = new[] { background, ink, hoverColor };
+            if (bodyFontSize >= 10 && bodyFontSize <= 18)
+            {
+                fontSize = bodyFontSize;
+                title.FontSize = subtitle.FontSize = update.FontSize = fontSize;
+                foreach (Button b in menuStrip.Children) b.FontSize = fontSize;
+            }
+            Theme = new[] { background, ink, hoverColor, fontSize.ToString(System.Globalization.CultureInfo.InvariantCulture) };
             header.Background = ColorBrush(background); frame.Background = header.Background;
             foreground = ColorBrush(ink); hover = ColorBrush(hoverColor);
-            foreach (Button b in menuStrip.Children) b.Foreground = foreground;
+            foreach (Button b in menuStrip.Children) PaintMenu(b);
             title.Foreground = foreground; subtitle.Foreground = foreground;
             foreach (var button in new[] { minimize, maximize, close }) { button.Foreground = foreground; ((Path)button.Content).Stroke = foreground; }
         }

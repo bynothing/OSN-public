@@ -6,6 +6,9 @@ function depth_heading(options)
 %   depth_heading(Port=6100, DepthM=5, HeadingDeg=90)                         % 定深 5 m、航向 90°
 %   depth_heading(Port=6100, DepthM=5, Waypoints=[0 0; 30 0; 30 30; 0 30])    % 航路模式（要位置：理想测量调试或装了位置估计）
 %
+% 缺省增益按 100 kg 的演示 AUV 调；平台在 vehicle.config 里给了质量时，增益和前进推力按 质量 / ReferenceMassKg 缩放，
+% 各轴上限再按每公斤可用的力封顶（同 python/depth_heading.py；轻的艇如 18 kg 的 LAUV 用原增益会横滚翻倒）。ReferenceMassKg=0 关掉缩放。
+%
 % 端口、令牌等连接信息在桌面端这次运行的「连接信息」里；从别的机器接入时 Host 填平台所在机器的地址、Token 填令牌。
 % 本仓库的持续集成没有 MATLAB：这份示例由人在 MATLAB 里验证，自动测试跑的是同一算法的 Python、C# 版本。
 arguments
@@ -31,6 +34,7 @@ arguments
     options.KpPitch (1,1) double = 150
     options.KiPitch (1,1) double = 5
     options.KdPitch (1,1) double = 80
+    options.ReferenceMassKg (1,1) double = 100   % 上面这些增益对应的艇的质量；0 = 不按质量缩放
 end
 waypoints = options.Waypoints;
 [table, tableSha] = channelTable(~isempty(waypoints));
@@ -39,11 +43,13 @@ link = LinkClient(options.Name, LinkClient.ControlPoint, Host=options.Host, Port
 cleanup = onCleanup(@() link.close());
 fprintf("已接入，等待运行配置……\n");
 
-setup = []; ctl = []; pending = []; lastForce = zeros(1, 6); lastCommit = NaN; steps = 0;
+setup = []; ctl = []; vehicle = []; pending = []; lastForce = zeros(1, 6); lastCommit = NaN; steps = 0;
 while true
     [channel, period, body, ok] = link.receive();
     if ~ok, break; end
     switch channel
+        case "vehicle.config"
+            vehicle = body;                                % 质量、指令上限（握手后发一次）：控制器按质量缩放增益
         case "control.setup"
             if ~isempty(setup), continue; end              % 平台重发同一份配置
             if body.schemaVersion ~= 1 || (strlength(options.ExpectRun) > 0 && string(body.runId) ~= options.ExpectRun)
@@ -55,7 +61,6 @@ while true
                 error("depth_heading:axes", "这艘艇的 Fz、Mx、My、Mz（航路模式还有 Fx）不能都出力，本示例用不了。");
             end
             setup = body; setup.quantities = context.controlQuantities;
-            ctl = newController(options, body);
             if link.has("control.lifecycle")
                 link.publish("control.lifecycle", struct("runId", body.runId, "session", link.Welcome.session, ...
                     "commandId", char(java.util.UUID.randomUUID().toString()), "action", "ready"), 0);
@@ -67,6 +72,10 @@ while true
             end
         case "control.input"
             if isempty(setup), continue; end
+            if isempty(ctl)                                % 第一条输入时建：vehicle.config 和 control.setup 都已到
+                ctl = newController(options, setup, vehicle);
+                fprintf("增益倍数 %.3g（质量 %g kg），各轴上限 %s\n", ctl.scale, ctl.massKg, mat2str(ctl.limits, 4));
+            end
             if ~isempty(pending)
                 if string(pending.input.inputId) == string(body.inputId)
                     link.publish("control.output", pending.output, period);   % 平台重发同一条输入：原样再交一次，不重复积分
@@ -125,14 +134,24 @@ end
 
 % ---------------------------------------------------------------- 控制器（状态机：运行 → 完成）
 
-function ctl = newController(options, setup)
-limits = setup.commandLimits;
-ctl = struct("options", options, "dt", setup.stepSeconds, "limits", limits(:)', "state", "running", "announced", false, ...
-    "targetHeading", deg2rad(options.HeadingDeg), "waypoint", 2, ...
-    "depth", newPid(options.KpDepth, options.KiDepth, options.KdDepth, limits(3)), ...
-    "heading", newPid(options.KpHeading, options.KiHeading, options.KdHeading, limits(6)), ...
-    "roll", newPid(options.KpRoll, 0, options.KdRoll, limits(4)), ...
-    "pitch", newPid(options.KpPitch, options.KiPitch, options.KdPitch, limits(5)));
+function ctl = newController(options, setup, vehicle)
+% 增益倍数 k = 质量 / ReferenceMassKg，上限 = min(commandLimits, 质量 × 每公斤可用的力)；不知道质量时 k = 1、上限取 commandLimits。
+authorityPerKg = [2.8, 1.4, 1.4, 0.06, 0.45, 0.45];       % 同 python/depth_heading.py 的 AUTHORITY_PER_KG
+limits = reshape(setup.commandLimits, 1, []);
+mass = 0;
+if isstruct(vehicle) && isfield(vehicle, "massKg"), mass = vehicle.massKg; end
+k = 1;
+if mass > 0 && options.ReferenceMassKg > 0
+    k = mass / options.ReferenceMassKg;
+    limits = min(limits, mass * authorityPerKg);
+end
+ctl = struct("options", options, "dt", setup.stepSeconds, "limits", limits, "state", "running", "announced", false, ...
+    "targetHeading", deg2rad(options.HeadingDeg), "waypoint", 2, "scale", k, "massKg", mass, ...
+    "surge", min(k * options.SurgeN, limits(1)), ...
+    "depth", newPid(k * options.KpDepth, k * options.KiDepth, k * options.KdDepth, limits(3)), ...
+    "heading", newPid(k * options.KpHeading, k * options.KiHeading, k * options.KdHeading, limits(6)), ...
+    "roll", newPid(k * options.KpRoll, 0, k * options.KdRoll, limits(4)), ...
+    "pitch", newPid(k * options.KpPitch, k * options.KiPitch, k * options.KdPitch, limits(5)));
 end
 
 function [ctl, force] = controllerStep(ctl, frame)
@@ -152,7 +171,7 @@ if ~isempty(o.Waypoints)
     if isnan(wanted)
         ctl.state = "done";
     else
-        ctl.targetHeading = wanted; surge = min(o.SurgeN, ctl.limits(1));
+        ctl.targetHeading = wanted; surge = ctl.surge;
     end
 end
 [ctl.depth, fz] = pidUpdate(ctl.depth, o.DepthM - depth, depth, ctl.dt, false);

@@ -12,6 +12,10 @@
    （艇前进时附加质量不对称产生的蒙克力矩会让俯仰发散，不压住俯仰，Fz 就不再朝下，定深会失效）。输出按 commandLimits 限幅，
    积分在限幅时不再累加（抗饱和）。推力分配不在这里做：六轴力交给平台，有推进器的艇由平台的推力分配换成各台推力，
    回执（control.commit 的 actuatorActual，声明 actuation-receipt.v1 时另有限幅明细）里能看到实际执行的量。
+4. 按艇缩放：缺省增益是按 100 kg 的演示 AUV（hydrodynamics/models/demo-auv.json）调的。平台在 vehicle.config 里给了
+   质量时，增益和前进推力按 质量 / 100 kg 缩放，各轴输出再按每公斤可用的力封顶（AUTHORITY_PER_KG，与平台的任务验收程序
+   相同）。轻的艇（如 18 kg、横滚惯量 0.05 kg·m² 的 LAUV）用 100 kg 艇的增益会横滚发散、翻倒，平台报“超出模型范围”
+   让运行失败。--reference-mass-kg 0 关掉缩放（按命令行给的增益和平台的 commandLimits 原样用）。
 """
 import argparse
 import hashlib
@@ -25,7 +29,9 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import linkfw  # noqa: E402
 
-VERSION = "1.3"
+VERSION = "1.5"                     # 1.5（Z91）：按 vehicle.config 的质量缩放增益和推力上限；1.4（N40-d）：航路模式换航向目标时参考的 revision 加 1
+REFERENCE_MASS_KG = 100.0           # 缺省增益对应的艇（演示 AUV）的质量
+AUTHORITY_PER_KG = (2.8, 1.4, 1.4, 0.06, 0.45, 0.45)   # 每公斤质量给各轴多少力（N/kg、N·m/kg），同任务验收程序 task_fleet.py
 CAPABILITY_RECEIPT = "actuation-receipt.v1"
 
 
@@ -106,18 +112,30 @@ class Los:
         return wrap(path + math.atan2(-cross, self.lookahead))
 
 
+def scaling(command_limits, mass_kg, reference_mass_kg=REFERENCE_MASS_KG):
+    """(增益倍数, 各轴上限)。知道质量时：倍数 = 质量 / 参考质量，上限 = min(平台的 commandLimits, 质量 × AUTHORITY_PER_KG)；
+    不知道质量（平台没发 vehicle.config）或 reference_mass_kg ≤ 0 时原样：倍数 1，上限取 commandLimits。"""
+    limits = [float(v) for v in command_limits]
+    if not mass_kg or mass_kg <= 0 or reference_mass_kg <= 0:
+        return 1.0, limits
+    return mass_kg / reference_mass_kg, [min(limit, mass_kg * k) for limit, k in zip(limits, AUTHORITY_PER_KG)]
+
+
 class Controller:
     """状态机：等配置 → 运行（航路模式逐段）→ 完成。平台每步给一条输入，这里给一条输出。"""
 
-    def __init__(self, args, setup):
+    def __init__(self, args, setup, vehicle=None):
         self.args, self.setup = args, setup
         self.dt = setup["stepSeconds"]
-        limits = setup["commandLimits"]
+        self.mass = (vehicle or {}).get("massKg")
+        self.scale, limits = scaling(setup["commandLimits"], self.mass, args.reference_mass_kg)
         self.limits = limits
-        self.depth_pid = Pid(args.kp_depth, args.ki_depth, args.kd_depth, limits[2])
-        self.heading_pid = Pid(args.kp_heading, args.ki_heading, args.kd_heading, limits[5])
-        self.roll_pid = Pid(args.kp_roll, 0.0, args.kd_roll, limits[3])
-        self.pitch_pid = Pid(args.kp_pitch, args.ki_pitch, args.kd_pitch, limits[4])
+        k = self.scale
+        self.depth_pid = Pid(k * args.kp_depth, k * args.ki_depth, k * args.kd_depth, limits[2])
+        self.heading_pid = Pid(k * args.kp_heading, k * args.ki_heading, k * args.kd_heading, limits[5])
+        self.roll_pid = Pid(k * args.kp_roll, 0.0, k * args.kd_roll, limits[3])
+        self.pitch_pid = Pid(k * args.kp_pitch, k * args.ki_pitch, k * args.kd_pitch, limits[4])
+        self.surge = min(k * args.surge_n, limits[0])
         self.los = Los(args.waypoints, args.lookahead_m, args.accept_m) if args.waypoints else None
         self.state = "running"
         self.target_heading = math.radians(args.heading_deg)
@@ -136,7 +154,7 @@ class Controller:
             if wanted is None:
                 self.state = "done"
             else:
-                self.target_heading, surge = wanted, min(self.args.surge_n, self.limits[0])
+                self.target_heading, surge = wanted, self.surge
         fz = self.depth_pid.update(self.args.depth_m - depth, depth, self.dt)
         mz = self.heading_pid.update(wrap(self.target_heading - heading), heading, self.dt, angular=True)
         mx = self.roll_pid.update(-roll, roll, self.dt, angular=True)
@@ -146,7 +164,8 @@ class Controller:
 
 def run(link, args, log):
     table, table_text, table_sha = channel_table(args.waypoints)
-    setup = controller = pending = last_commit = None
+    setup = controller = pending = last_commit = vehicle = None
+    revision, command, adopted = 0, None, None             # 交给平台的参考：目标变了就是新的一版
     last_force, last_ping = [0.0] * 6, time.monotonic()
 
     def record(event, value):
@@ -166,7 +185,9 @@ def run(link, args, log):
                 record("unconfirmed", pending[1])
             return
         channel, period, body = message
-        if channel == "control.setup":
+        if channel == "vehicle.config":
+            vehicle = body                                   # 质量、指令上限（握手后发一次）：控制器按质量缩放增益（日志的 gains 一行）
+        elif channel == "control.setup":
             if setup is not None:
                 if setup != body:
                     raise ValueError("运行中收到不同的配置：请为新运行重新启动本程序。")
@@ -177,7 +198,7 @@ def run(link, args, log):
             axes = context["activeAxes"]
             if not all(axes[2:]) or (args.waypoints and not axes[0]):
                 raise ValueError("这艘艇的 Fz、Mx、My、Mz%s 不能都出力，本示例用不了。" % ("、Fx" if args.waypoints else ""))
-            setup, controller = body, Controller(args, body)
+            setup = body
             setup["_quantities"] = context["controlQuantities"]
             record("setup", {"packet": body, "table": table_text})
             if "control.lifecycle" in link.channels:
@@ -189,6 +210,11 @@ def run(link, args, log):
                 record("commit", body)
                 last_commit, pending = body, None
         elif channel == "control.input" and setup is not None:
+            if controller is None:                             # 第一条输入时建：vehicle.config 和 control.setup 都已到
+                controller = Controller(args, setup, vehicle)
+                record("gains", {"massKg": controller.mass, "scale": controller.scale, "limits": controller.limits})
+                print("增益倍数 %.3g（质量 %s kg），各轴上限 %s" % (controller.scale, controller.mass,
+                                                         [round(v, 3) for v in controller.limits]), flush=True)
             if pending is not None:
                 if pending[0]["inputId"] == body["inputId"]:
                     link.publish("control.output", pending[1], period)   # 平台重发同一条输入：原样再交一次，不重复积分
@@ -200,9 +226,12 @@ def run(link, args, log):
                 record("hold", {"sourceStep": body["sourceStep"]})
             last_force = force
             quantities = setup["_quantities"]
+            if adopted is not None and controller.target_heading != adopted:
+                revision, command = revision + 1, uuid.uuid4().hex
+            adopted = controller.target_heading
             reference = dict(schemaVersion=2, policy="channel-manual", runId=body["runId"], entityId=body["entityId"],
                              sourceStep=body["sourceStep"], inputId=body["inputId"], tableId=table["id"], tableSha256=table_sha,
-                             dictionaryId=quantities["id"], dictionarySha256=quantities["sha256"], revision=0, commandId=None,
+                             dictionaryId=quantities["id"], dictionarySha256=quantities["sha256"], revision=revision, commandId=command,
                              channels=[dict(id="depth", mode="closed", axis="Fz", quantity="depth", target=args.depth_m),
                                        dict(id="roll", mode="closed", axis="Mx", quantity="roll", target=0.0),
                                        dict(id="pitch", mode="closed", axis="My", quantity="pitch", target=0.0),
@@ -240,7 +269,9 @@ def main():
     parser.add_argument("--depth-m", type=float, required=True, help="目标深度（米，从水面算起）")
     parser.add_argument("--heading-deg", type=float, default=0.0, help="目标航向（度，北为 0，顺时针）")
     parser.add_argument("--waypoints", type=parse_waypoints, help="航点 \"北,东 北,东 …\"（米，相对场景原点）；给了就用 LOS")
-    parser.add_argument("--surge-n", type=float, default=40.0, help="航路模式的前进推力（N）")
+    parser.add_argument("--surge-n", type=float, default=40.0, help="航路模式的前进推力（N，对应参考质量的艇，随增益一起缩放）")
+    parser.add_argument("--reference-mass-kg", type=float, default=REFERENCE_MASS_KG,
+                        help="命令行增益对应的艇的质量（kg）：增益 × 质量 / 它；0 = 不按质量缩放")
     parser.add_argument("--lookahead-m", type=float, default=8.0)
     parser.add_argument("--accept-m", type=float, default=3.0, help="到达圆半径")
     for name, value in (("kp-depth", 80.0), ("ki-depth", 4.0), ("kd-depth", 120.0),

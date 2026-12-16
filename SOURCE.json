@@ -3,7 +3,7 @@
  "note": "本仓库由海智演域（OceanSim Nexus）主仓库导出；下列提交与摘要用于核对每个文件的来源。",
  "sources": [
   {
-   "commit": "d83f83871f695ba7a4cf2dbf51111e82616aed47",
+   "commit": "2bdf786b3b69616ac5fd639f799a0830af0f2b7d",
    "uncommittedChanges": false
   }
  ],
@@ -50,7 +50,7 @@
   },
   "controllab/bridge/command_session.py": {
    "source": "apps/control-lab/bridge/command_session.py",
-   "sha256": "162092d81bd1ad6c4ca7b8c14e0696dc0a233c0e1c19242dbeec03aef8d34cc0"
+   "sha256": "3142e9476beb0431330627369ece74b80ff07fcf1d6be1b3c7c1516d2ee9daf3"
   },
   "controllab/bridge/control_channels.py": {
    "source": "apps/control-lab/bridge/control_channels.py",
@@ -58,7 +58,7 @@
   },
   "controllab/bridge/control_link.py": {
    "source": "apps/control-lab/bridge/control_link.py",
-   "sha256": "df91d834f19720676bca2c94ccf080ec6035b4346bd696fcf3e4f006aa192c0f"
+   "sha256": "37d47223ae701f3501ea0f7f627a8bfc9bd84179a0d9055edd0e954a83450a23"
   },
   "controllab/build.ps1": {
    "source": "open-source/osn-public/controllab/build.ps1",
@@ -67,6 +67,10 @@
   "controllab/channels/marine-6dof.json": {
    "source": "apps/control-lab/channels/marine-6dof.json",
    "sha256": "cc27c62b950599cbd31e6f02e5cbb77073698e5f1baf4d6075080d79c4f2c236"
+  },
+  "controllab/channels/surface-3dof.json": {
+   "source": "apps/control-lab/channels/surface-3dof.json",
+   "sha256": "baf7b4c5c5a057da25439d4ef4513b659f91b024b8ec4569b541cfa4d2a90b56"
   },
   "controllab/managed/Cli/Program.cs": {
    "source": "apps/control-lab/managed/Cli/Program.cs",
@@ -90,7 +94,7 @@
   },
   "controllab/managed/Core/Monitor.cs": {
    "source": "apps/control-lab/managed/Core/Monitor.cs",
-   "sha256": "60e0dbba048bcc34aa2344a316f215f02157c6c6e24a13e074fd09fd6255f4cf"
+   "sha256": "bb1a55501631175c94af712ad56e96cdc3b83de08c43b78972b2c0b4efa5279d"
   },
   "controllab/managed/Core/Project.cs": {
    "source": "apps/control-lab/managed/Core/Project.cs",
@@ -110,7 +114,7 @@
   },
   "controllab/managed/Shell/WindowCaption.cs": {
    "source": "desktop-shell/WindowCaption.cs",
-   "sha256": "9c7b4464de1139cac30ece918dfc2500beb18d884007da58097fbe5ef15bf825"
+   "sha256": "2bb2cba8e6972a661bf785de5f2bf8796612820128af69fff26f2e36d8f89836"
   },
   "controllab/managed/Shell/app.manifest": {
    "source": "desktop-shell/app.manifest",
@@ -126,7 +130,7 @@
   },
   "controllab/managed/Ui/MainWindow.cs": {
    "source": "apps/control-lab/managed/Ui/MainWindow.cs",
-   "sha256": "173872c76533c2d786c617fc274a42a8d5064bfd21fdab9f96965fd6932d98ee"
+   "sha256": "9e083a01b7617045220c80e66c332e26352aefed2bd8700130dfe75a2773d2b2"
   },
   "controllab/managed/Ui/NativePlacement.cs": {
    "source": "apps/control-lab/managed/Ui/NativePlacement.cs",
@@ -258,7 +262,7 @@
   },
   "docs/使用指导/常见问题.md": {
    "source": "open-source/osn-public/docs/使用指导/常见问题.md",
-   "sha256": "d7c59a3e6429e67306e15e6c58aaddbc417f39628fe13c58d6f6082c4836b86f"
+   "sha256": "650c64daac159c70f376f6ecfffc486ce9a0ca7c0c886413cf9af1a7764e96bb"
   },
   "docs/协议/schemas/oceansim-control-quantities-v1.json": {
    "source": "contracts/schemas/oceansim-control-quantities-v1.json",
@@ -274,11 +278,11 @@
   },
   "docs/协议/外部算法接入契约-v1.md": {
    "source": "contracts/外部算法接入契约-v1.md",
-   "sha256": "66ae7206829e5721b1908a4929ec45b7ea9d2ad3dc7ead4391c3093a96302b21"
+   "sha256": "771dc8f22a7705d854578504d9b779c1f4dd6dbc5568618f82e85af1b6d5cc03"
   },
   "docs/协议/完整控制周期接入契约-v1.md": {
    "source": "contracts/完整控制周期接入契约-v1.md",
-   "sha256": "449fa33538b277cb9e4d6128746977cd0b7fb64b7acf7f2c5eaac072936cac54"
+   "sha256": "c15d311ec3b8938a83b838c90cff69adea4d1d3368f5a519910bae8ceddfa4ce"
   },
   "docs/协议/控制通道与控制量契约-v1.md": {
    "source": "contracts/控制通道与控制量契约-v1.md",
@@ -286,7 +290,7 @@
   },
   "docs/协议/数值与接口规格-v1.md": {
    "source": "contracts/数值与接口规格-v1.md",
-   "sha256": "9d097e4eaae5df16148b0bb2a011810c57363688146a3ac4ba585ae3e227d692"
+   "sha256": "faed027348fbb4a8a8b5fe705abaac3f18c00bff7780b0f437efc21942b64713"
   },
   "docs/原理说明/六自由度水动力模型.md": {
    "source": "open-source/osn-public/docs/原理说明/六自由度水动力模型.md",
@@ -294,7 +298,7 @@
   },
   "docs/原理说明/外部控制示例原理.md": {
    "source": "open-source/osn-public/docs/原理说明/外部控制示例原理.md",
-   "sha256": "62512d85082335a58af9b3680e738ae8fe4f064ef64700233d324833411cc239"
+   "sha256": "7ef3d17cdf110bfa7b8e0d310ef67e4b1439fe7427d5bad24e3cd16e59db07dc"
   },
   "docs/设计文档/总体设计.md": {
    "source": "open-source/osn-public/docs/设计文档/总体设计.md",
@@ -342,7 +346,7 @@
   },
   "hydrodynamics/models/README.md": {
    "source": "models/hydrodynamics/README.md",
-   "sha256": "f8613c5fada3aba3dad75438af16d7142c03ae42546d986dd3ff2962888652d4"
+   "sha256": "6dc32acc49f365ffafe988dd98bf480ba82fcaa6ff6eaca2897ee1d7b76cb9ad"
   },
   "hydrodynamics/models/bluerov2-benzon2022.json": {
    "source": "models/hydrodynamics/bluerov2-benzon2022.json",
@@ -355,6 +359,10 @@
   "hydrodynamics/models/lauv-uuvsim.json": {
    "source": "models/hydrodynamics/lauv-uuvsim.json",
    "sha256": "669059bc823c00a7510bfa44e7fd817a311c7af67e54ce7f1aa72514da5fcd59"
+  },
+  "hydrodynamics/models/surface-usv-demo.json": {
+   "source": "models/hydrodynamics/surface-usv-demo.json",
+   "sha256": "7135af7ec69aa8bb831eaf671ad91dac2871cdf84508605ea5591203a3b532a6"
   },
   "hydrodynamics/python/osn_hydro.py": {
    "source": "open-source/osn-public/hydrodynamics/python/osn_hydro.py",
@@ -410,11 +418,11 @@
   },
   "sdk/cpp/fleet_control.cpp": {
    "source": "sdk/link/cpp/fleet_control.cpp",
-   "sha256": "c1e7ee94fcb04ec2f218539bffa06b3b1d8442fa68b838d2d799bd0bdc605d53"
+   "sha256": "0576d6cf83156bce76676a5fecb12a257d1cf8d5c81678de7a24064848ed380d"
   },
   "sdk/cpp/linkfw_client.hpp": {
    "source": "sdk/link/cpp/linkfw_client.hpp",
-   "sha256": "b7f12ff1458bcd928e7a4055c647ba31f319bce0ff036090960d932fe77f2810"
+   "sha256": "baba6a4dd3bf3c7c2c09252bed5436354415e814b0e2de7570b0233ab580e3d7"
   },
   "sdk/cpp/sensor_samples.hpp": {
    "source": "sdk/link/cpp/sensor_samples.hpp",
@@ -430,7 +438,7 @@
   },
   "sdk/csharp/DepthHeading/Program.cs": {
    "source": "sdk/link/csharp/DepthHeading/Program.cs",
-   "sha256": "84a1cf426b20954496377174e1f5a1003eec3cc5bd8d314af246d41cd73ef91a"
+   "sha256": "ea46d551280851c3b75b963bc1288458b63ee37208740d633b06d9a48e0ad043"
   },
   "sdk/csharp/LinkClient.cs": {
    "source": "sdk/link/csharp/LinkClient.cs",
@@ -446,7 +454,7 @@
   },
   "sdk/matlab/depth_heading.m": {
    "source": "sdk/link/matlab/depth_heading.m",
-   "sha256": "6da359b79cf5f4ad4d5919f510e28d070ef683e873a7d44bb31247173c0830ef"
+   "sha256": "a1dcd9b18b4e18775235111a5e3e8c7532f186d5c99b679c8edd04c26f9fb550"
   },
   "sdk/proto/linkfw.proto": {
    "source": "native/link/proto/linkfw.proto",
@@ -466,7 +474,7 @@
   },
   "sdk/python/depth_heading.py": {
    "source": "sdk/link/python/depth_heading.py",
-   "sha256": "cded5a40d1831bb3473f54de1bbe4f9f1b482adc61bc97693c9edfdd58bd354d"
+   "sha256": "798547382c6a200f568c0fc5158039425984cc27c22e1e7f7530ca1314c22c98"
   },
   "sdk/python/first_controller.py": {
    "source": "sdk/link/python/first_controller.py",
@@ -474,7 +482,7 @@
   },
   "sdk/python/linkfw.py": {
    "source": "sdk/link/python/linkfw.py",
-   "sha256": "3c1245d9802da059415f08747a5b0bb009cc89bb0f313dbc37c801a4bdfd1ade"
+   "sha256": "79db87c577e920ca0c5bb226ae5e02c1a0d1f7024719ed58c2a0415524082b04"
   },
   "sdk/python/observation_receipt.py": {
    "source": "sdk/link/python/observation_receipt.py",
@@ -494,11 +502,11 @@
   },
   "sdk/python/tests/test_depth_heading_units.py": {
    "source": "open-source/osn-public/sdk/python/tests/test_depth_heading_units.py",
-   "sha256": "ce6f2cc16a4e7dd705f3f8f886665675d43fbb3fa9966434017a22c15f6d3a0a"
+   "sha256": "b465bd7cb58d46d1d12228cd08ed1c0e22bedf0e984aed42598601377dcf5a79"
   },
   "sdk/python/tests/test_examples.py": {
    "source": "open-source/osn-public/sdk/python/tests/test_examples.py",
-   "sha256": "d8f18f917a743b344d1094843910989c143f1cc228eeae11dd9c2478981adb8d"
+   "sha256": "3bd7098af0bb1af95c52e25618fe1985e5a466cdf7003c44e86f234747b11e18"
   },
   "third-party/osqp/.editorconfig": {
    "source": "native/third-party/osqp/.editorconfig",
@@ -2986,11 +2994,11 @@
   },
   "tools/mini_platform/README.md": {
    "source": "open-source/osn-public/tools/mini_platform/README.md",
-   "sha256": "de17124160d93bf25c56655c115f90605515d1241cfa87cabbfdb28e97800cff"
+   "sha256": "378df829ff36573de5c7388132da7e8dd32ba582517822789c8b37538a1e6ac8"
   },
   "tools/mini_platform/mini_platform.py": {
    "source": "open-source/osn-public/tools/mini_platform/mini_platform.py",
-   "sha256": "de906d06ee26f5c835a08b4d38e4a0729cadaed9c041ca45cf28801629d66ce7"
+   "sha256": "aff7e6e404ee111c32ee6a412948b8d4ad9aab97a712da415fb239228d38ffa2"
   },
   "tools/run_tests.py": {
    "source": "open-source/osn-public/tools/run_tests.py",

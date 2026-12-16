@@ -22,6 +22,15 @@
 // - 导调：identity = "director"，token 填导调令牌；指令发在世界一层（kWorldInstance）的 director.command 上（消息类型 oceansim_world.proto）。
 // - 用了新字段时自动发心跳（heartbeat_seconds，缺省 2 s 没收到报文发一次 ping），导调暂停很久、等别的程序时连接不会因 10 s 没报文被断开。
 //
+// 世界改变请求与艇间消息（ADR-0145，1.4 起）：Options::world_requests = true 加绑接入点 world-requests、声明 world-requests.v1
+// （运行配置里这个参与者的 externalControl.requests 要列出用到的作用类型，如 ["message.send"]）。
+//   link.send_message("modem-1", "hello", {"auv-2"}, m.period, m.instance);   // 先交请求（随这一周期的 control.output 一起收下）
+//   link.publish("control.output", m.period, out, m.instance);               // 再交输出
+//   if (m.channel == "message.receive") for (const auto& r : linkfw::client::received_messages(m)) { r.from; r.payload; }
+//   if (m.channel == "world.result") linkfw::client::payload_json(m);         // {"schemaVersion":1,"participant",…,"results":[{"seq","type","result","reason"?}]}
+// world.request、world.result、message.receive 的消息（oceansim_actions.proto）只有 schema_version（1）和 payload_json（2）两项，本头文件直接按号编解，
+// 不用另生成文件。
+//
 // 帧：24 字节帧头（小端）+ 载荷，见契约第 1 节。
 #pragma once
 #include "linkfw.pb.h"
@@ -30,6 +39,7 @@
 
 #include <chrono>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <map>
@@ -57,7 +67,10 @@
 
 namespace linkfw::client {
 
-inline constexpr const char* kSdkVersion = "1.3";                       // 本客户端的版本（1.2：#1803b 起自动声明 observation-source.v1、报版本；1.3：多参与者运行，ADR-0143）
+inline constexpr const char* kSdkVersion = "1.4";                       // 本客户端的版本（1.2：#1803b 起自动声明 observation-source.v1、报版本；1.3：多参与者运行，ADR-0143；
+                                                                         // 1.4：世界改变请求与艇间消息，ADR-0145）
+inline constexpr const char* kRequestsPoint = "world-requests";         // 世界改变请求的接入点（ADR-0145 2.6）
+inline constexpr const char* kWorldRequests = "world-requests.v1";      // 认得请求、结果和消息的格式；绑 world-requests 时自动声明
 inline constexpr const char* kObservationSource = "observation-source.v1"; // 认得正式运行的测量格式（ADR-0131）
 inline constexpr const char* kControlPoint = "control-runtime-v1";
 inline constexpr const char* kParticipantsEnv = "OCEANSIM_LINK_PARTICIPANTS"; // 程序自己不写 identity、participants 时从这里取要绑的参与者
@@ -91,6 +104,20 @@ struct Options {
     std::string identity;                       // control | observer | director；空 = 老规则（有接入点是控制，没有是观察）
     std::vector<std::string> participants;      // 要绑的参与者标识；identity、participants 都空时取环境变量 OCEANSIM_LINK_PARTICIPANTS
     double heartbeat_seconds = -1;              // 等报文时这么久没收到就发一次 ping：< 0 = 用了新字段时 2 s，否则不发（和以前一样）；0 = 不发
+    bool world_requests = false;                // ADR-0145：加绑 world-requests（交 world.request，收 world.result、message.receive），声明 world-requests.v1
+};
+
+// 一条世界改变请求：作用类型、参数（JSON 对象的原文）、序号（< 0 = 自动编，同一条连接递增）
+struct Request {
+    std::string type, request_json;
+    long long seq = -1;
+};
+
+// message.receive 里的一条消息
+struct ReceivedMessage {
+    std::string from, device;
+    std::uint64_t seq = 0, sent_step = 0, step = 0;
+    std::string payload;                        // 解开的字节
 };
 
 struct Message {
@@ -125,13 +152,18 @@ public:
         // 没给版本时报本客户端的版本；接外部控制接入点时加上 observation-source.v1（#1803b：平台据此判断外部程序是不是旧版本）
         h->set_protocol(1); h->set_name(options.name); h->set_version(options.version.empty() ? std::string("linkfw-cpp ") + kSdkVersion : options.version);
         h->set_language(options.language); h->set_instance(options.instance); h->set_token(options.token);
-        for (const auto& p : options.points) h->add_points(p);
+        std::vector<std::string> points = options.points;
+        bool requests_point = false;
+        for (const auto& p : points) requests_point = requests_point || p == kRequestsPoint;
+        if (options.world_requests && !requests_point) { points.push_back(kRequestsPoint); requests_point = true; }
+        for (const auto& p : points) h->add_points(p);
         for (const auto& s : options.subscribes) h->add_subscribes(s);
         for (const auto& c : options.capabilities) h->add_capabilities(c);
-        bool control_point = false, declared = false;
-        for (const auto& p : options.points) control_point = control_point || p == kControlPoint;
-        for (const auto& c : options.capabilities) declared = declared || c == kObservationSource;
+        bool control_point = false, declared = false, requests_declared = false;
+        for (const auto& p : points) control_point = control_point || p == kControlPoint;
+        for (const auto& c : options.capabilities) { declared = declared || c == kObservationSource; requests_declared = requests_declared || c == kWorldRequests; }
         if (control_point && !declared) h->add_capabilities(kObservationSource);
+        if (requests_point && !requests_declared) h->add_capabilities(kWorldRequests);   // ADR-0145
         // ADR-0143：identity（11）、participants（12）按 linkfw_participants.proto 的号写在已知字段之后；不写时握手和以前逐字节相同
         auto* extra = h->GetReflection()->MutableUnknownFields(h);
         if (!identity.empty()) extra->AddLengthDelimited(11, identity);
@@ -146,7 +178,10 @@ public:
             if (answer.has_reject()) {
                 close_socket();
                 const bool hint = from_env && answer.reject().reason().rfind("participant-", 0) == 0;
-                throw Rejected(answer.reject().reason(), answer.reject().detail(), hint ? std::string("（要绑的参与者取自环境变量 ") + kParticipantsEnv + "）" : std::string());
+                const bool requests_hint = answer.reject().reason() == "point-unavailable" && answer.reject().detail().rfind(kRequestsPoint, 0) == 0;
+                throw Rejected(answer.reject().reason(), answer.reject().detail(), hint ? std::string("（要绑的参与者取自环境变量 ") + kParticipantsEnv + "）"
+                    : requests_hint ? std::string("（world-requests 只给运行配置里 externalControl.requests 列了作用类型的参与者开放，例如 \"externalControl\":{\"requests\":[\"message.send\"]}）")
+                    : std::string());
             }
             if (answer.has_welcome()) { welcome_ = answer.welcome(); break; }
         }
@@ -208,6 +243,39 @@ public:
         auto id = ids_.find(channel);
         if (id == ids_.end()) throw Error("没有被授予这个通道：" + channel);
         send_frame(id->second, period, body.SerializeAsString(), instance);
+    }
+    // ADR-0145：交一批世界改变请求（world.request）。返回各条的序号；结果在 world.result 里按序号对得上。要在这一周期的 control.output 之前发。
+    std::vector<std::uint64_t> world_request(const std::vector<Request>& items, std::uint32_t period, std::uint16_t instance) {
+        auto id = ids_.find("world.request");
+        if (id == ids_.end()) throw Error("没有被授予 world.request：连接时写 Options::world_requests = true，运行配置里写 externalControl.requests");
+        std::string text = "{\"schemaVersion\":1,\"requests\":[";
+        std::vector<std::uint64_t> seqs;
+        for (std::size_t k = 0; k < items.size(); ++k) {
+            const std::uint64_t seq = items[k].seq >= 0 ? static_cast<std::uint64_t>(items[k].seq) : ++request_seq_;
+            text += std::string(k ? "," : "") + "{\"seq\":" + std::to_string(seq) + ",\"type\":" + quote(items[k].type) + ",\"request\":" + items[k].request_json + "}";
+            seqs.push_back(seq);
+        }
+        send_frame(id->second, period, wrapped(text + "]}"), instance);
+        return seqs;
+    }
+    std::vector<std::uint64_t> world_request(const std::vector<Request>& items, std::uint32_t period) {
+        if (several_) throw Error("这条连接绑了几个参与者：world_request 要写实例号");
+        return world_request(items, period, instance_);
+    }
+    // 经声通信机 device 发一条消息（作用类型 message.send）：to 空 = 广播。返回序号
+    std::uint64_t send_message(const std::string& device, const std::string& data, const std::vector<std::string>& to, std::uint32_t period, std::uint16_t instance) {
+        std::string request = "{\"device\":" + quote(device);
+        if (!to.empty()) {
+            request += ",\"to\":[";
+            for (std::size_t k = 0; k < to.size(); ++k) request += std::string(k ? "," : "") + quote(to[k]);
+            request += ']';
+        }
+        request += ",\"payloadBase64\":\"" + base64(data) + "\"}";
+        return world_request({Request{"message.send", request}}, period, instance).front();
+    }
+    std::uint64_t send_message(const std::string& device, const std::string& data, const std::vector<std::string>& to, std::uint32_t period) {
+        if (several_) throw Error("这条连接绑了几个参与者：send_message 要写实例号");
+        return send_message(device, data, to, period, instance_);
     }
     void ping(std::uint32_t nonce = 1) {
         v1::Control ping; ping.mutable_ping()->set_nonce(nonce);
@@ -302,6 +370,34 @@ private:
             }
         }
     }
+    // {schema_version = 1, payload_json = text}（oceansim_actions.proto 的号 1、2）
+    static std::string wrapped(const std::string& text) {
+        std::string out = "\x08\x01\x12";
+        for (std::size_t n = text.size();; n >>= 7) { if (n < 0x80) { out += static_cast<char>(n); break; } out += static_cast<char>((n & 0x7f) | 0x80); }
+        return out + text;
+    }
+    static std::string base64(const std::string& data) {
+        static const char* symbols = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        std::string out;
+        for (std::size_t i = 0; i < data.size(); i += 3) {
+            std::uint32_t v = static_cast<unsigned char>(data[i]) << 16;
+            if (i + 1 < data.size()) v |= static_cast<unsigned char>(data[i + 1]) << 8;
+            if (i + 2 < data.size()) v |= static_cast<unsigned char>(data[i + 2]);
+            out += symbols[(v >> 18) & 63]; out += symbols[(v >> 12) & 63];
+            out += i + 1 < data.size() ? symbols[(v >> 6) & 63] : '=';
+            out += i + 2 < data.size() ? symbols[v & 63] : '=';
+        }
+        return out;
+    }
+    static std::string quote(const std::string& text) {
+        std::string out = "\"";
+        for (const char c : text) {
+            if (c == '"' || c == '\\') { out += '\\'; out += c; }
+            else if (static_cast<unsigned char>(c) < 0x20) { char buffer[8]; std::snprintf(buffer, sizeof buffer, "\\u%04x", c); out += buffer; }
+            else out += c;
+        }
+        return out + "\"";
+    }
     static void put16(char* p, std::uint16_t v) { p[0] = static_cast<char>(v & 0xff); p[1] = static_cast<char>(v >> 8); }
     static void put32(char* p, std::uint32_t v) { for (int i = 0; i < 4; ++i) p[i] = static_cast<char>((v >> (8 * i)) & 0xff); }
     static std::uint32_t get(const char* p, int bytes) { std::uint32_t v = 0; for (int i = 0; i < bytes; ++i) v |= static_cast<std::uint32_t>(static_cast<unsigned char>(p[i])) << (8 * i); return v; }
@@ -350,6 +446,74 @@ private:
     std::string bye_;
     std::map<std::string, std::uint16_t> ids_;
     std::map<std::uint16_t, std::string> names_;
+    std::uint64_t request_seq_ = 0;
 };
+
+// world.result、message.receive 的内容（payload_json 的原文）：按号 1、2 解开；解不开时为空
+inline std::string payload_json(const Message& m) {
+    const std::string& p = m.payload;
+    std::size_t at = 0;
+    while (at < p.size()) {
+        const unsigned char tag = static_cast<unsigned char>(p[at++]);
+        if (tag == 0x08) { while (at < p.size() && (static_cast<unsigned char>(p[at++]) & 0x80)) {} continue; }
+        if ((tag & 7) != 2) return {};
+        std::size_t length = 0;
+        for (int shift = 0; at < p.size(); shift += 7) {
+            const unsigned char b = static_cast<unsigned char>(p[at++]);
+            length |= static_cast<std::size_t>(b & 0x7f) << shift;
+            if (!(b & 0x80)) break;
+        }
+        if (at + length > p.size()) return {};
+        if (tag == 0x12) return p.substr(at, length);
+        at += length;
+    }
+    return {};
+}
+
+namespace detail {
+// 平台写的 message.receive 里一条消息（一个不含嵌套的对象）中 key 的值：字符串去掉引号，数照原样
+inline std::string member(const std::string& object, const std::string& key) {
+    const auto at = object.find("\"" + key + "\":");
+    if (at == std::string::npos) return {};
+    std::size_t from = at + key.size() + 3;
+    if (from < object.size() && object[from] == '"') { const auto to = object.find('"', from + 1); return object.substr(from + 1, to - from - 1); }
+    std::size_t to = from;
+    while (to < object.size() && object[to] != ',' && object[to] != '}') ++to;
+    return object.substr(from, to - from);
+}
+inline std::string unbase64(const std::string& text) {
+    std::string out;
+    std::uint32_t v = 0; int bits = 0;
+    for (const char c : text) {
+        int d = c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 'a' + 26 : c >= '0' && c <= '9' ? c - '0' + 52 : c == '+' ? 62 : c == '/' ? 63 : -1;
+        if (d < 0) continue;
+        v = (v << 6) | static_cast<std::uint32_t>(d); bits += 6;
+        if (bits >= 8) { bits -= 8; out += static_cast<char>((v >> bits) & 0xff); }
+    }
+    return out;
+}
+}  // namespace detail
+
+// message.receive 里送到的消息（按平台给的先后）
+inline std::vector<ReceivedMessage> received_messages(const Message& m) {
+    const std::string text = payload_json(m);
+    std::vector<ReceivedMessage> out;
+    const std::string step = detail::member(text.substr(0, text.find("\"messages\"")), "step");
+    std::size_t at = text.find("\"messages\":[");
+    while (at != std::string::npos) {
+        const auto open = text.find('{', at + 1), close = open == std::string::npos ? open : text.find('}', open);
+        if (open == std::string::npos || close == std::string::npos) break;
+        const std::string object = text.substr(open, close - open + 1);
+        ReceivedMessage r;
+        r.from = detail::member(object, "from"); r.device = detail::member(object, "device");
+        r.seq = std::strtoull(detail::member(object, "seq").c_str(), nullptr, 10);
+        r.sent_step = std::strtoull(detail::member(object, "sentStep").c_str(), nullptr, 10);
+        r.step = std::strtoull(step.c_str(), nullptr, 10);
+        r.payload = detail::unbase64(detail::member(object, "payloadBase64"));
+        out.push_back(std::move(r));
+        at = close;
+    }
+    return out;
+}
 
 }  // namespace linkfw::client

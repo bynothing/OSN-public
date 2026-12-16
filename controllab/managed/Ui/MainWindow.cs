@@ -36,7 +36,11 @@ namespace OceanSim.ControlLab.Ui
         public SensorPanel Sensors;
         private readonly DispatcherTimer timer=new DispatcherTimer {Interval=TimeSpan.FromMilliseconds(100)};
         private readonly Grid root=new Grid();
-        private readonly StackPanel setup=new StackPanel(),manualControls=new StackPanel(),channelRows=new StackPanel();
+        private readonly StackPanel setup=new StackPanel(),manualControls=new StackPanel(),channelRows=new StackPanel(),lampRows=new StackPanel();
+        private readonly TextBlock lampNote=Theme.Text("运行配置开了调灯（externalControl.requests 列了 light.set）时，这里列出潜航器上的灯。",true);
+        private readonly Dictionary<string,Slider> lampSliders=new Dictionary<string,Slider>();
+        private readonly Dictionary<string,TextBlock> lampReadouts=new Dictionary<string,TextBlock>();
+        private long lampsShown=-1;
         private readonly TextBlock tableName=Theme.Text("",true);
         private readonly List<Chart> charts=new List<Chart>();
         private string chartTable="?";
@@ -113,6 +117,44 @@ namespace OceanSim.ControlLab.Ui
             changes.Children.Add(fill);
             demoTarget.Click+=(s,e)=>FillDemoTarget(); changes.Children.Add(demoTarget);
             setup.Children.Add(changes);
+            Label("灯");lampNote.TextWrapping=TextWrapping.Wrap;setup.Children.Add(lampNote);setup.Children.Add(lampRows);   // R43：运行中调灯的亮度（light.set）
+        }
+        // R43：每盏灯一行：名称、亮度滑块（0～100 %，松手时提交）、平台回报的当前功率
+        private void RefreshLamps(OceanSim.ControlLab.Monitor m)
+        {
+            if(m.LampsVersion==lampsShown)return;lampsShown=m.LampsVersion;
+            if(!m.LampControl||m.Lamps.Length==0){lampRows.Children.Clear();lampSliders.Clear();lampReadouts.Clear();lampNote.Visibility=Visibility.Visible;return;}
+            lampNote.Visibility=Visibility.Collapsed;
+            if(lampSliders.Count!=m.Lamps.Length||m.Lamps.Any(l=>!lampSliders.ContainsKey(l.Id)))
+            {
+                lampRows.Children.Clear();lampSliders.Clear();lampReadouts.Clear();
+                foreach(var lamp in m.Lamps)
+                {
+                    var row=new Grid {Margin=new Thickness(0,4,0,0)};row.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(70)});row.ColumnDefinitions.Add(new ColumnDefinition());row.ColumnDefinitions.Add(new ColumnDefinition {Width=new GridLength(96)});
+                    var name=Theme.Text(lamp.Id,true);name.VerticalAlignment=VerticalAlignment.Center;row.Children.Add(name);
+                    var slider=new Slider {Minimum=0,Maximum=100,TickFrequency=5,IsSnapToTickEnabled=true,VerticalAlignment=VerticalAlignment.Center,ToolTip="亮度（松手时交给平台，下一步生效）"};Grid.SetColumn(slider,1);row.Children.Add(slider);
+                    var readout=Theme.Text("",true);readout.VerticalAlignment=VerticalAlignment.Center;readout.Margin=new Thickness(8,0,0,0);Grid.SetColumn(readout,2);row.Children.Add(readout);
+                    string id=lamp.Id;
+                    // 松手（拖动或点击轨道）、方向键以后取最终值交一次
+                    slider.PreviewMouseLeftButtonUp+=(s,e)=>Dispatcher.BeginInvoke(new Action(()=>SetLamp(id,slider.Value/100.0)),DispatcherPriority.Background);
+                    slider.KeyUp+=(s,e)=>SetLamp(id,slider.Value/100.0);
+                    lampSliders[id]=slider;lampReadouts[id]=readout;lampRows.Children.Add(row);
+                }
+            }
+            foreach(var lamp in m.Lamps)
+            {
+                var slider=lampSliders[lamp.Id];if(!slider.IsMouseCaptureWithin&&!slider.IsKeyboardFocusWithin)slider.Value=Math.Round(lamp.Level*100);
+                lampReadouts[lamp.Id].Text=(lamp.Level*100).ToString("0",CultureInfo.InvariantCulture)+" % · "+lamp.PowerW.ToString("0.#",CultureInfo.InvariantCulture)+" W";
+            }
+        }
+        private async void SetLamp(string device,double level)
+        {
+            try
+            {
+                var reply=await Bridge.Command("lamps.set",new Dictionary<string,object>{{"device",device},{"level",level}});
+                Message.Text=Json.Flag(reply,"ok")?"已交调灯请求："+device+" → "+(level*100).ToString("0",CultureInfo.InvariantCulture)+" %（下一步生效）":Json.Text(reply,"error");
+            }
+            catch(Exception e){Message.Text=e.Message;}
         }
         private void BuildTabs()
         {
@@ -359,7 +401,7 @@ namespace OceanSim.ControlLab.Ui
             {
                 Connection.Text=(m.PlatformState==null?"":"平台 "+m.PlatformState+"   /   ")+m.State;Theme.Resource(Connection,TextBlock.ForegroundProperty,m.Error!=null?"Red":m.LostFeedback!=null?"Amber":m.Configured?"Green":"Muted");Identity.Text="运行 "+(m.RunId??"—")+"   /   潜器 "+(m.EntityId??"—")+"   /   会话 "+(m.SessionId??"—")+(m.TruthWithheld?"   /   正式运行：只给已装设备的测量，真值：正式运行不提供":m.ObservationSource=="ideal-debug"?"   /   理想测量（调试）":"");Counters.Text=m.Configured||m.CommitCount>0?"提交步 "+m.Step+" · "+(m.Step*m.StepSeconds).ToString("0.000",CultureInfo.InvariantCulture)+" s":"提交步 — · 时间 —";
                 
-                connect.IsEnabled=!Bridge.IsRunning;disconnect.IsEnabled=Bridge.IsRunning;Host.IsEnabled=Port.IsEnabled=Transport.IsEnabled=Templates.IsEnabled=!Bridge.IsRunning;reference.IsEnabled=m.Configured&&Bridge.IsRunning;RefreshRows(m);
+                connect.IsEnabled=!Bridge.IsRunning;disconnect.IsEnabled=Bridge.IsRunning;Host.IsEnabled=Port.IsEnabled=Transport.IsEnabled=Templates.IsEnabled=!Bridge.IsRunning;reference.IsEnabled=m.Configured&&Bridge.IsRunning;RefreshRows(m);RefreshLamps(m);
                 var depthRow=Rows.FirstOrDefault(r=>r.Channel.Closed?.Id=="depth");
                 demoTarget.IsEnabled = demoDepth.HasValue && demoRun==m.RunId && m.Configured && m.CommitCount==0 &&
                     depthRow?.Target.IsEnabled==true && m.Abilities!=null && m.Abilities.TryGetValue(depthRow.Channel.Id,out var ability) && ability.Closed;

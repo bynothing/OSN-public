@@ -12,6 +12,9 @@
 
 与正式平台的差别（写给要核对的人）：
 - 只开 control-runtime-v1 一个接入点、一个参与者（缺省标识 auv-1，也接受不写参与者的老握手）、锁步节拍、控制周期 1 步；
+  握手里要别的接入点（如世界改变请求 world-requests）时，按正式平台“本次运行没有开放这个接入点”的写法拒绝
+  （point-unavailable，detail 以那个接入点的名字开头），并接着等下一次握手——先试 world-requests、被拒后只连
+  control-runtime-v1 的程序（如 ControlLab）照常能接上；
 - 传感器样本只给 oceansim-sensor-samples/1（深度计 depth-1、姿态 ahrs-1，每步一次）；
 - 执行器只有“六轴合力”一种：每轴截到 ±commandLimits，声明 actuation-receipt.v1 时回执带限幅字段（granularity six-axis）；
 - 只接 TCP。
@@ -150,9 +153,13 @@ class MiniPlatform:
                 raise Rejected("protocol-mismatch", "本平台只认协议 1")
             if self.args.token and hello.get("token") != self.args.token:
                 raise Rejected("unauthorized", "令牌不对")
-            points = hello.get("points") or []
+            points = list(hello.get("points") or [])
+            for point in points:                     # 与正式平台相同：第一个没开放的接入点写在 detail 开头
+                if point != POINT:
+                    raise Rejected("point-unavailable", point + "：本次运行没有开放这个接入点。本次运行开放的接入点："
+                                   + POINT + "。请改连其中一个。")
             if points != [POINT]:
-                raise Rejected("point-unavailable", "本次开放的接入点：" + POINT)
+                raise Rejected("point-unavailable", "迷你平台不支持只读订阅或重复的接入点。本次运行开放的接入点：" + POINT + "。")
             identity = hello.get("identity")
             if identity not in (None, "control"):
                 raise Rejected("identity-unsupported", "迷你平台只有控制身份")
@@ -293,14 +300,37 @@ class MiniPlatform:
         return body
 
     # ---- 主循环 ----
-    def serve(self, server, on_listening=None):
+    def accept(self, server, waiting):
+        """等一个控制程序握手成功。握手被拒的连接关掉、接着等（正式平台被拒后也照常开着接入点）；
+        connect-timeout 内没有成功的握手，或 waiting() 说不用再等（--run 的程序已经退出）时，抛出最后一次的拒绝或超时。"""
+        deadline = time.monotonic() + self.args.connect_timeout
+        last = None
+        while True:
+            left = deadline - time.monotonic()
+            if left <= 0 or not waiting():
+                raise last or TimeoutError("等控制程序接入超时（%.0f s）" % self.args.connect_timeout)
+            server.settimeout(min(left, 0.5))
+            try:
+                sock, _ = server.accept()
+            except socket.timeout:
+                continue
+            conn = Connection(sock)
+            try:
+                self.handshake(conn)
+                return sock, conn
+            except Rejected as error:
+                print("拒绝接入：", error, flush=True)
+                sock.close()
+                last = error
+            except BaseException:
+                sock.close()
+                raise
+
+    def serve(self, server, on_listening=None, waiting=lambda: True):
         if on_listening:
             on_listening()
-        server.settimeout(self.args.connect_timeout)
-        sock, _ = server.accept()
-        conn = Connection(sock)
+        sock, conn = self.accept(server, waiting)
         try:
-            self.handshake(conn)
             conn.send(IDS["vehicle.config"], 0, self.config_body())
             conn.send(IDS["control.setup"], 0, self.setup_body())
             previous_commit = None
@@ -419,7 +449,7 @@ def main(argv=None):
 
     code = 0
     try:
-        platform.serve(server, listening)
+        platform.serve(server, listening, waiting=lambda: child is None or child.poll() is None)
     except (TimeoutError, ConnectionError, Rejected, osn_hydro.HydroError) as error:
         print("迷你平台停止：", error, file=sys.stderr, flush=True)
         code = 2

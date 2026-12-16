@@ -1,4 +1,4 @@
-"""depth_heading.py 里各个部件的单元测试：PID 的抗饱和与微分、LOS 的几何、通道表摘要。不需要平台。"""
+"""depth_heading.py 里各个部件的单元测试：PID 的抗饱和与微分、LOS 的几何、通道表摘要、按质量缩放。不需要平台。"""
 import hashlib
 import json
 import math
@@ -45,3 +45,13 @@ def test_channel_table_digest_is_over_the_compact_json():
     assert sha == hashlib.sha256(text.encode("utf-8")).hexdigest()
     assert json.loads(text) == table and [c["id"] for c in table["channels"]] == ["depth", "roll", "pitch", "heading"]
     assert [c["id"] for c in dh.channel_table([(0, 0), (1, 1)])[0]["channels"]][0] == "surge"
+
+
+def test_gains_and_limits_scale_with_the_vehicle_mass():
+    """缺省增益按 100 kg 的演示 AUV 调：18 kg 的 LAUV 增益乘 0.18，各轴上限按每公斤可用的力封顶（同平台的任务验收程序）。"""
+    scale, limits = dh.scaling([1000] * 6, 18)
+    assert scale == pytest.approx(0.18)
+    assert limits == pytest.approx([50.4, 25.2, 25.2, 1.08, 8.1, 8.1])
+    assert dh.scaling([200, 100, 100, 20, 40, 40], 100) == (1.0, [200, 100, 100, 6.0, 40, 40])   # 演示 AUV：只有横滚上限收紧
+    assert dh.scaling([200, 100, 100, 20, 40, 40], None) == (1.0, [200, 100, 100, 20, 40, 40])   # 平台没给质量：原样
+    assert dh.scaling([1000] * 6, 18, reference_mass_kg=0) == (1.0, [1000] * 6)                   # 关掉缩放

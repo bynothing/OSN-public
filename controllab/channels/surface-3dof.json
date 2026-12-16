@@ -1,0 +1,14 @@
+{
+  "schema": "oceansim.control-channels/1",
+  "id": "surface-3dof",
+  "name": "水面船三通道",
+  "quantities": "oceansim-control-quantities-v1",
+  "channels": [
+    { "id": "surge", "name": "前进", "output": { "kind": "wrench", "axis": "Fx" }, "open": true,
+      "closed": { "quantity": "surgeSpeed", "maxHoldS": 1 }, "default": { "mode": "closed", "target": 0 } },
+    { "id": "sway", "name": "横移", "output": { "kind": "wrench", "axis": "Fy" }, "open": true,
+      "closed": { "quantity": "swaySpeed", "maxHoldS": 1 }, "default": { "mode": "open", "target": 0 } },
+    { "id": "heading", "name": "航向", "output": { "kind": "wrench", "axis": "Mz" }, "open": true,
+      "closed": { "quantity": "heading" }, "default": { "mode": "closed", "target": 0 } }
+  ]
+}

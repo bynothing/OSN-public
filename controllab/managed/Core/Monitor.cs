@@ -25,6 +25,11 @@ namespace OceanSim.ControlLab
         public string ObservationSource;
         public bool TruthWithheld=>ObservationSource=="devices";
         public readonly Dictionary<string,double> Held=new Dictionary<string,double>();   // channels running on their last real reading, seconds
+        // R43（ADR-0145 2.7）：平台公告 world-requests.v1 时能调灯；Lamps 是 world.result 里各盏灯现在的样子，LampsVersion 每次变化加一
+        public bool LampControl;
+        public Lamp[] Lamps=new Lamp[0];
+        public long LampsVersion;
+        public sealed class Lamp { public string Id; public double Level,PowerW,RatedPowerW; }
         private string inputId;
         public void Note(string value){Events.Add(value);if(Events.Count>256)Events.RemoveAt(0);}
         public void Receive(string line)
@@ -47,6 +52,7 @@ namespace OceanSim.ControlLab
                     Configuration=Json.Get(Json.Get(b,"result"),"configuration");
                     if(Table==null||Json.Get(b,"channels")==null)throw new InvalidOperationException("连接程序没有按通道表配置。");
                     Abilities=ChannelAbility.Read(Json.Get(Json.Get(b,"channels"),"capability"));
+                    LampControl=Json.Get(setup,"capabilities")!=null&&Json.Array(Json.Get(setup,"capabilities")).Any(c=>c as string=="world-requests.v1");
                     Configured=true;State="已配置 · 等待物理步";Note("算法已配置 / "+RunId);
                 }
                 else if(kind=="platform-state" && Json.Text(b,"runId")==RunId)
@@ -103,6 +109,13 @@ namespace OceanSim.ControlLab
                 {
                     Abilities=ChannelAbility.Read(Json.Get(b,"capability"));Error="不能连接："+Refusal(b);Note(Error);
                 }
+                else if(kind=="world-result")
+                {
+                    var lamps=Json.Array(Json.Get(b,"lamps")).Select(l=>new Lamp {Id=Json.Text(l,"id"),Level=Json.Number(l,"level"),PowerW=Json.Number(l,"powerW"),RatedPowerW=Json.Number(l,"ratedPowerW")}).ToArray();
+                    Lamps=lamps;LampsVersion++;
+                    foreach(var r in Json.Array(Json.Get(b,"results")))if(Json.Text(r,"result")=="rejected")Note("平台拒绝 "+Json.Text(r,"type")+"："+Json.Text(Json.Get(r,"reason"),"text"));
+                }
+                else if(kind=="lamp-requested"){Note("调灯 "+Json.Text(b,"device")+" → "+Json.Number(b,"level").ToString("0.##",CultureInfo.InvariantCulture)+"（随下一条输出交给平台）");}
                 else if(kind=="command-waiting"){LastCommand="等待物理确认边界";Note(LastCommand+" / "+Json.Text(b,"commandId"));}
                 else if(kind=="fault"||kind=="command-input-fault"){Error=Error??Known(Json.Text(b,"message"))??Json.Text(b,"message")??Json.Text(b,"error");State="故障";Note(Error??"未知故障");}
                 else if(kind=="command-rejected"){LastCommand="拒绝："+Json.Text(b,"error");Note(LastCommand);}

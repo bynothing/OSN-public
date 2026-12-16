@@ -61,7 +61,7 @@ class CommandSession:
                 if op == 'disconnect':
                     self.stopping.set()
                     self.reply(command_id, ok=True, state='disconnecting', unconfirmedOutput=self.bridge.pending)
-                elif op in ('status', 'parameters.get', 'run.stop'):
+                elif op in ('status', 'parameters.get', 'run.stop', 'lamps.set'):
                     self.execute(request)
                 elif op in ('channels.set', 'guidance.reference.set', 'parameters.submit', 'parameters.cancel'):
                     if self.bridge.setup is None or self.bridge.pending:
@@ -99,6 +99,10 @@ class CommandSession:
                     raise ValueError('当前平台未提供外部停止接口。')
                 self.bridge.notify_lifecycle('stop', command_id)
                 self.reply(command_id, ok=True, state='stop-requested')
+            elif op == 'lamps.set':                            # R43：调灯，随下一条控制输出交 light.set
+                lamp = request.get('request') if isinstance(request.get('request'), dict) else {}
+                self.bridge.set_lamp(lamp.get('device'), lamp.get('level'), command_id)
+                self.reply(command_id, ok=True, state='queued', device=lamp['device'], level=float(lamp['level']))
             elif op == 'channels.set':
                 self.bridge.set_channels(request['channels'], command_id)
                 self.reply(command_id, ok=True, state='accepted', acceptedAtStep=self.bridge.last_committed, channels=self.bridge.channels.view())

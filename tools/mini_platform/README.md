@@ -19,6 +19,7 @@ python tools/mini_platform/mini_platform.py --port 0 --trace run.jsonl --run pyt
 | 环境 | 均匀水流（`--current-north/east`） | 场景水流、局部流场、地形、结构物 |
 | 传感器样本 | 原格式和 `sensor-samples.v2` 的索引 | 另有 `sensor-samples.v3`（秒时间、注入失效） |
 | 参与者 | 一个 | 多个，可编队 |
+| 接入点 | 只有 `control-runtime-v1`；要别的（如 `world-requests`）按正式平台的写法回 `point-unavailable`（detail 以那个接入点开头），接着等下一次握手 | 按运行配置开放 `control-runtime-v1`、`world-requests` 等 |
 | 节拍 | 锁步 | 锁步或实时 |
 
 所以在迷你平台上调通的程序，到正式平台上通常能直接接上；但增益要在有推进器、有真实传感器的艇上再看一遍。
