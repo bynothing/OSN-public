@@ -19,6 +19,10 @@ sample_time_s 采样时刻（秒）= 采样步 × 积分步长，delivered_time_
 这段时间不出样本。/1、/2 的样本这三项都是 None。
 /1（没声明或旧平台）：只有读数和画面，没有索引。这里照样给出样本：状态为 None（未记录），交付步取这条输入的 sourceStep，
 成像设备的序号取帧号，其余设备的序号为 None。
+大画面（ADR-0151 2.3，S01）：快照里有 L2 出画面的设备时，大于 16 KiB 的画面在样本里只有 blob 引用（bytes、sha256、index），
+字节在 sensor.frames 上。parse(..., frames=link.blobs) 把 linkfw 收好的字节配上，pixels() 照旧给整幅（核对字节数）；
+array() 在装了 numpy 时给 (高, 宽, 通道) 的数组（rgb16 是小端 uint16，其余 uint8；成像声呐是 (波束, 距离门, 1)），没装 numpy 时抛 ImportError。
+rgb16（C10 的 L2 相机）每个值两字节：字节数 = 宽 × 高 × 3 × 2（frame_size）。按设备、几何解释画面，见 imaging_frames.py。
 ADR-0141（N20 起）：有的设备一个样本既有读数又有画面（开了强度线的侧扫：读数照旧在 observations，画面在 frames，编码 u8-sidescan-line），
 这时同一个样本的 observation 和 frame 都有。成像相机、成像声呐照旧只有 frame。
 """
@@ -26,13 +30,43 @@ import base64
 import hashlib
 import json
 
-__all__ = ["CAPABILITY", "CAPABILITY_V3", "Sample", "Batch", "parse", "SequenceGaps"]
+__all__ = ["CAPABILITY", "CAPABILITY_V3", "Sample", "Batch", "parse", "SequenceGaps", "frame_pixels", "frame_size"]
 
 CAPABILITY = "sensor-samples.v2"
 CAPABILITY_V3 = "sensor-samples.v3"
 FAILURES = ("off", "stuck", "drop")
 CONTENT_STATUS = ("ok", "empty", "no-hit", "out-of-range", "invalid", "dropped")
 DEVICE_STATUS = ("sampled", "not-due", "disabled", "unavailable")
+
+
+WIDE_ENCODINGS = ("rgb16", "u16le-beam-major", "u16le-sidescan-line")     # 每个值两字节（小端）的编码
+
+
+def frame_size(frame):
+    """画面元数据一项应有的字节数：宽 × 高 × 通道 × 每个值的字节数（rgb16 和声呐 L2 输出链 16 位的 u16le-beam-major、u16le-sidescan-line
+    每个值两字节，其余一字节）。"""
+    return int(frame["width"]) * int(frame["height"]) * int(frame["channels"]) * (2 if frame.get("encoding") in WIDE_ENCODINGS else 1)
+
+
+def frame_pixels(frame, frames=None, where=None):
+    """画面元数据一项（/1 或 /2 的 frames[] 一项）的整幅字节，核对字节数（/2 的 blob 另核 SHA-256）。
+    frames：大画面的字节（linkfw 的 link.blobs，或 {sha256: bytes}）；where：报错时说是哪一幅（缺省取设备和采样步）。
+    imaging_frames.py 和 Sample.pixels() 都用它。"""
+    where = where or f"设备 {frame.get('id')} 第 {frame.get('step')} 步"
+    if "dataBase64" in frame:
+        data = base64.b64decode(frame["dataBase64"], validate=True)
+    elif "blob" in frame:                                  # S01：/2 的大画面，按 sha256 从 sensor.frames 收到的字节里取
+        blob = frame["blob"]
+        data = frames.get(blob["sha256"]) if frames is not None and hasattr(frames, "get") else None
+        if data is None:
+            raise LookupError(f"{where}的画面字节还没从 sensor.frames 收到（parse 时给 frames=link.blobs）")
+        if len(data) != int(blob["bytes"]) or hashlib.sha256(data).hexdigest() != blob["sha256"]:
+            raise ValueError(f"{where}的画面字节与 blob 的字节数或摘要不符")
+    else:
+        raise ValueError(f"{where}的画面既没有 dataBase64 也没有 blob")
+    if len(data) != frame_size(frame):
+        raise ValueError(f"{where}的画面字节数与尺寸不符")
+    return data
 
 
 def _step(value, name):
@@ -49,7 +83,7 @@ class Sample:
     读数之外另有画面的设备（侧扫强度线）两者都有。"""
 
     __slots__ = ("device", "kind", "sample_step", "sequence", "delivered_step", "delivery", "delayed_steps", "status", "detail",
-                 "observation", "frame", "sample_time_s", "delivered_time_s", "failure")
+                 "observation", "frame", "sample_time_s", "delivered_time_s", "failure", "frames")
 
     def __init__(self, device, sample_step, sequence, delivered_step, delivery, delayed_steps, status, detail, observation, frame,
                  sample_time_s=None, delivered_time_s=None, failure=None):
@@ -57,6 +91,7 @@ class Sample:
         self.delivered_step, self.delivery, self.delayed_steps = delivered_step, delivery, delayed_steps
         self.status, self.detail, self.observation, self.frame = status, detail, observation, frame
         self.sample_time_s, self.delivered_time_s, self.failure = sample_time_s, delivered_time_s, failure
+        self.frames = None                                 # S01：大画面的字节从这里取（linkfw.FrameStore 或 {sha256: bytes}）
         reading = observation or frame
         self.kind = reading.get("kind") if reading else None
 
@@ -70,15 +105,23 @@ class Sample:
         return self.frame is not None
 
     def pixels(self):
-        """画面的原始字节（相机 rgb8 / gray8 按行，成像声呐 u8-beam-major，侧扫强度线 u8-sidescan-line）；没有画面时为 None。"""
+        """画面的原始字节（相机 rgb8 / gray8 / rgb16 按行，成像声呐 u8-beam-major，侧扫强度线 u8-sidescan-line）；没有画面时为 None。"""
         if not self.frame:
             return None
-        data = base64.b64decode(self.frame["dataBase64"], validate=True)
-        if len(data) != self.frame["width"] * self.frame["height"] * self.frame["channels"]:
-            raise ValueError(f"设备 {self.device} 第 {self.sample_step} 步的画面字节数与尺寸不符")
-        return data
+        return frame_pixels(self.frame, self.frames, f"设备 {self.device} 第 {self.sample_step} 步")
+
+    def array(self):
+        """画面的 numpy 数组（(高, 宽, 通道)；rgb16 是小端 uint16，其余 uint8）；没有画面时为 None。要装 numpy。"""
+        data = self.pixels()
+        if data is None:
+            return None
+        import numpy                                       # 可选依赖：只有用这个方法才要
+        dtype = numpy.dtype("<u2") if self.frame.get("encoding") in WIDE_ENCODINGS else numpy.uint8
+        return numpy.frombuffer(data, dtype=dtype).reshape(self.frame["height"], self.frame["width"], self.frame["channels"])
 
     def sha256(self):
+        if self.frame and "blob" in self.frame and "dataBase64" not in self.frame:
+            return self.frame["blob"]["sha256"]            # S01：引用里就有摘要，不用先收到字节
         data = self.pixels()
         return None if data is None else hashlib.sha256(data).hexdigest()
 
@@ -110,8 +153,17 @@ class Batch:
         return None
 
 
-def parse(text, source_step=None):
-    """解析 sensorSamplesJson（字符串或已解析的字典）。空串 / None（本次没有传感器）返回 None。"""
+def parse(text, source_step=None, frames=None):
+    """解析 sensorSamplesJson（字符串或已解析的字典）。空串 / None（本次没有传感器）返回 None。
+    frames：大画面的字节（linkfw 的 link.blobs，或 {sha256: bytes}），样本的 pixels() 从这里取（S01）。"""
+    batch = _parse(text, source_step)
+    if batch is not None:
+        for s in batch.samples:
+            s.frames = frames
+    return batch
+
+
+def _parse(text, source_step=None):
     if text is None or text == "":
         return None
     doc = json.loads(text) if isinstance(text, str) else text

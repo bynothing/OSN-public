@@ -7,7 +7,7 @@
 | 目录 | 是什么 | 能单独做什么 |
 | --- | --- | --- |
 | [`hydrodynamics/`](hydrodynamics/README.md) | 六自由度水动力插件（C++17 动态库，C 接口）、Python 调用层、独立的 Python 参考实现、三个模型包 | 不要平台，自己算一艘潜航器在力和水流作用下怎么动 |
-| [`sdk/`](sdk/README.md) | 外部控制 SDK 1.3：Python、C++、C#、MATLAB 客户端，以及示例（第一个控制程序、定深定向与 LOS 航路跟踪、编队） | 写自己的控制程序接到平台 |
+| [`sdk/`](sdk/README.md) | 外部控制 SDK：Python、C++、C#、MATLAB 客户端，以及示例（第一个控制程序、定深定向与 LOS 航路跟踪、编队、读相机和声呐画面、目标跟踪、水面船、海上风电巡检） | 写自己的控制程序接到平台；读平台的相机、声呐画面 |
 | [`controllab/`](controllab/README.md) | ControlLab 控制台：不写代码，在界面上配六个通道的 PID、导引，接到平台跑、看曲线、存记录（Windows） | 调参、对比、教学 |
 | [`tools/mini_platform/`](tools/mini_platform/README.md) | 迷你平台：一个 Python 文件，用本仓库的水动力插件模拟平台的控制接入点 | 没装平台也能把控制程序跑通、做自动测试 |
 | [`docs/`](docs/README.md) | 设计文档、原理说明、使用指导、接口契约 | |
@@ -40,6 +40,7 @@
 | 一个完整的控制程序 | `sdk/python/first_controller.py`（最短），然后 `sdk/python/depth_heading.py`（PID + LOS + 状态机） |
 | 协议的客户端实现 | `sdk/python/linkfw.py`；C++ `sdk/cpp/linkfw_client.hpp`；C# `sdk/csharp/LinkClient.cs`；MATLAB `sdk/matlab/LinkClient.m` |
 | 平台每步发什么、等什么 | `tools/mini_platform/mini_platform.py` 的 `setup_body`、`input_body`、`commit_body` |
+| 相机、声呐画面怎么读 | [docs/协议/成像帧协议.md](docs/协议/成像帧协议.md)，代码 `sdk/python/imaging_frames.py`、`sdk/cpp/imaging_frames.hpp`，示例 `sdk/python/read_camera_frames.py`、`read_sonar_frames.py` |
 | ControlLab 的控制律 | `controllab/plugin/`（C++）；接入桥 `controllab/bridge/control_link.py`；界面 `controllab/managed/` |
 
 ### 改代码前要知道的约定
@@ -91,11 +92,13 @@ python sdk/python/depth_heading.py --port 6100 --depth-m 5 --heading-deg 60 --lo
 - [六自由度水动力模型](docs/原理说明/六自由度水动力模型.md)：方程、参数、数值方法、和 UUV Simulator 的差别、怎么自己验算。
 - [外部控制示例原理](docs/原理说明/外部控制示例原理.md)：控制周期、测量顺序、PID 与 LOS、状态机、推力怎么落到推进器。
 - [接口契约](docs/协议/)：外部算法接入、完整控制周期、控制通道与控制量、数值与接口规格。
+- [成像帧协议](docs/协议/成像帧协议.md)：相机、成像声呐画面的格式和几何，大画面的帧通道 `sensor.frames`，运行记录里的画面怎么读；附 Python、C++ 读法和小样本。
 - [路线图](ROADMAP.md)：已经计划、还没公开的部分。
 
 ## 验证到什么程度
 
 - 水动力插件、Python SDK、C++ SDK、C# 示例和 ControlLab 在 Windows 10/11 x64 上从零构建并通过全部测试。
+- 成像帧的 Python、C++ 读法在平台的真实运行（640×480 L2 相机、L2 成像声呐、rgb16 相机）上逐幅核对过：读出的每一幅和平台记录逐字节相同（SHA-256）；本仓库的测试用自带的小样本。
 - Linux 上的构建由持续集成（`.github/workflows/ci.yml`）覆盖插件、Python 和 C++ 部分。
 - MATLAB 客户端和示例（`sdk/matlab/`）按协议写成，**还没有在 MATLAB 里实际跑过**，欢迎反馈。
 - 模型包里的参数来自公开文献，只代表文献里的那艘艇，不代表任何实艇已经标定。

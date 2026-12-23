@@ -69,10 +69,12 @@ namespace OceanSim.ControlLab
                 try{if(!child.HasExited)child.Kill();}catch(InvalidOperationException){}
             }
         }
+        // S01（ADR-0151 2.3）：L2 的大画面补回字节后一步最多 16 MiB（Base64 约 21 MiB），控制记录和传感器显示的事件随之变大；以前是 1 MiB
+        private const int MaxEventChars=32<<20;
         private static string Line(TextReader stream)
         {
             var b=new StringBuilder();int c;
-            while((c=stream.Read())>=0){if(c=='\n')break;if(b.Length>=1048576)throw new InvalidDataException("监控事件超过1MiB预算。");if(c!='\r')b.Append((char)c);}
+            while((c=stream.Read())>=0){if(c=='\n')break;if(b.Length>=MaxEventChars)throw new InvalidDataException("监控事件超过32MiB预算。");if(c!='\r')b.Append((char)c);}
             return c<0&&b.Length==0?null:b.ToString();
         }
         public Task<object> Command(string op,object request=null,object reference=null,object channels=null)

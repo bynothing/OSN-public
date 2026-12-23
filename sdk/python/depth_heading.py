@@ -260,6 +260,8 @@ def parse_waypoints(text):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):                 # 输出到管道或非 UTF-8 控制台时也能打印中文
+        stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", type=int, required=True, help="本次平台 TCP 端口（运行页“复制连接信息”）")
     parser.add_argument("--host", default="127.0.0.1")

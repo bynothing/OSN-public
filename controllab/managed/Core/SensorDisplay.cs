@@ -13,10 +13,32 @@ namespace OceanSim.ControlLab
         // ADR-0130（/2）：交付步、交付状态与内容状态（/1 时 Status 为空，交付步取所在输入的步）
         public string Status,Delivery;public long DeliveredStep;
         public readonly Dictionary<string,double> Geometry=new Dictionary<string,double>();public byte[] Data;
-        public bool IsSonar=>Kind=="imaging-sonar";
+        // G10（契约 4A.10）：避碰声呐 L2 的扇区强度图（sectorMap，u8/u16le-beam-major，波束 × 单元）和成像声呐一样画成扇面
+        public bool IsSectorMap=>Kind=="avoidance-sonar"&&Encoding!=null&&Encoding.EndsWith("beam-major",StringComparison.Ordinal);
+        public bool IsSonar=>Kind=="imaging-sonar"||IsSectorMap;
         // N23（ADR-0141 2.6）：侧扫强度线、多波束、避碰声呐一幅只有一行（或一张波束表），显示时由 SensorDisplay 拼成按时间排的灰度图（新的在上），
         // 编码记为 gray8-history；窗口按灰度画面画出来（侧扫就是瀑布图：左半左舷、右半右舷；多波束、避碰是每个波束的距离，近亮远暗）
-        public bool IsHistory=>Kind=="sidescan-sonar"||Kind=="multibeam-sonar"||Kind=="avoidance-sonar";
+        public bool IsHistory=>(Kind=="sidescan-sonar"||Kind=="multibeam-sonar"||Kind=="avoidance-sonar")&&!IsSectorMap;
+        // G10：16 位编码（L2：相机 rgb16 线性 65535·v，声呐 u16le-beam-major、u16le-sidescan-line 输出链满量程 65535），每个样本两字节小端
+        public static int SampleBytes(string encoding)=>encoding=="rgb16"||encoding=="u16le-beam-major"||encoding=="u16le-sidescan-line"?2:1;
+        public bool Is16=>SampleBytes(Encoding)==2;
+        // 显示用的 8 位样本（原始字节仍在 Data）。声呐 16 位按满量程（DN × 255 / 65535，和 8 位输出同一刻度）；相机 rgb16 是线性值，
+        // 按第 99.5 百分位拉到满量程（自动拉伸，Stretch 记下用的系数）再做 sRGB 伽马，和 rgb8 的观感接近
+        public double Stretch=1;
+        public string DisplayNote{get{if(!Is16)return "";View();return Encoding=="rgb16"?string.Format(CultureInfo.InvariantCulture,"rgb16 线性，自动拉伸 ×{0:0.##} + sRGB 显示",Stretch):"16 位，按满量程显示";}}
+        private byte[] view;
+        public byte[] View()
+        {
+            if(!Is16)return Data;
+            if(view!=null)return view;
+            int n=Data.Length/2;var v=new byte[n];
+            if(Encoding!="rgb16"){for(int i=0;i<n;i++)v[i]=(byte)((Data[2*i]|Data[2*i+1]<<8)*255/65535);return view=v;}
+            var sorted=new ushort[n];for(int i=0;i<n;i++)sorted[i]=(ushort)(Data[2*i]|Data[2*i+1]<<8);
+            Array.Sort(sorted);double top=Math.Max(1,(double)sorted[Math.Min(n-1,(int)(n*0.995))]);Stretch=65535/top;
+            var table=new byte[65536];for(int x=0;x<65536;x++){double l=Math.Min(1,x/top);double g=l<=0.0031308?12.92*l:1.055*Math.Pow(l,1/2.4)-0.055;table[x]=(byte)Math.Round(255*g);}
+            for(int i=0;i<n;i++)v[i]=table[Data[2*i]|Data[2*i+1]<<8];
+            return view=v;
+        }
         public double Geo(string key,double fallback)=>Geometry.TryGetValue(key,out var v)?v:fallback;
     }
 
@@ -30,7 +52,7 @@ namespace OceanSim.ControlLab
 
     public sealed class SensorDisplay
     {
-        public const int MaxFrameBytes=1<<20;
+        public const int MaxFrameBytes=4<<20;                           // S01（ADR-0151 2.3）：一幅最多 4 MiB（L2 相机到 1280×960 rgb8）
         public bool Connected,ImagingChannel,FromControlInput;public string Error,Reason;public long Version,LastStep=-1;public DateTime LastUtc;
         public readonly Dictionary<string,SensorFrame> Frames=new Dictionary<string,SensorFrame>(StringComparer.Ordinal);
         public readonly Dictionary<string,SensorReading> Readings=new Dictionary<string,SensorReading>(StringComparer.Ordinal);
@@ -120,7 +142,7 @@ namespace OceanSim.ControlLab
         // 按最大量程换成 255（近）～ 1（远），无效波束为 0
         private static byte[] Row(SensorFrame f)
         {
-            if(f.Encoding!="f32le-beam-table")return f.Data;
+            if(f.Encoding!="f32le-beam-table")return f.View();          // G10：16 位强度线按满量程换成 8 位
             int columns=f.Width/4,beams=f.Height;double range=Math.Max(1e-6,f.Geo("maxRangeM",1));
             var row=new byte[beams];
             for(int b=0;b<beams;b++)
@@ -145,8 +167,9 @@ namespace OceanSim.ControlLab
             Readings[reading.Sensor] = reading;
             LastStep = Math.Max(LastStep,reading.Step);
         }
-        private static readonly HashSet<string> Kinds=new HashSet<string>(StringComparer.Ordinal){"imaging-camera","imaging-sonar","sidescan-sonar","multibeam-sonar","avoidance-sonar"};
-        // 帧按 oceansim-imaging-frames/1 校验：尺寸、通道、编码与字节数一致才收；不一致的丢掉（只影响显示）
+        private static readonly HashSet<string> Kinds=new HashSet<string>(StringComparer.Ordinal){"imaging-camera","deck-camera","imaging-sonar","sidescan-sonar","multibeam-sonar","avoidance-sonar"};
+        // 帧按 oceansim-imaging-frames/1 校验：尺寸、通道、编码与字节数一致才收；不一致的丢掉（只影响显示）。
+        // S01：/2 的大画面由桥接按 sensor.frames 补回 dataBase64（另有 blob 引用）；字节没到的（只有 blob）不收
         public static SensorFrame Frame(object item)
         {
             try
@@ -156,10 +179,11 @@ namespace OceanSim.ControlLab
                 // N23：认侧扫强度线、多波束、避碰声呐的画面（ADR-0141 2.5），不再丢掉
                 if(string.IsNullOrEmpty(f.Id)||!Kinds.Contains(f.Kind)||f.Width<1||f.Height<1||f.Channels<1||f.Channels>3)return null;
                 if(f.Encoding=="f32le-beam-table"&&(f.Width%4!=0||f.Channels!=1))return null;
+                if(f.Encoding=="rgb16"&&f.Channels!=3)return null;
                 if(Json.Get(item,"geometry") is Dictionary<string,object> g)foreach(var p in g)f.Geometry[p.Key]=Json.Number(p.Value);
                 string data=Json.Text(item,"dataBase64");if(data==null||data.Length>MaxFrameBytes*4/3+4)return null;
                 f.Data=Convert.FromBase64String(data);
-                return f.Data.Length==f.Width*f.Height*f.Channels?f:null;
+                return f.Data.Length==(long)f.Width*f.Height*f.Channels*SensorFrame.SampleBytes(f.Encoding)?f:null;   // G10：16 位编码每个样本两字节
             }
             catch(FormatException){return null;}
             catch(ArgumentException){return null;}

@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "format": "oceansim-hydrodynamic-model",
+  "name": "通用小型无人水面艇 · 风浪中（流程演示）",
+  "vehicleName": "通用双体无人水面艇 / 80 kg",
+  "equationFamily": "fossen-surface-3dof-seaway-v1",
+  "source": "T. I. Fossen，Python Vehicle Simulator 的示例水面艇（经验式，见 adaptation）",
+  "sourceUrl": "https://github.com/cybergalactic/PythonVehicleSimulator",
+  "license": "MIT",
+  "adaptation": "参数按公开示例艇的经验式推出：船体 55 kg 加载荷 25 kg、艇长 2.0 m、转首回转半径 0.25 倍艇长；附加质量 X_udot = -0.1 倍船体质量、Y_vdot = -1.5 倍、N_rdot = -1.7 倍绕原点的转首惯量；前进线性阻尼按最大航速 6 节时推力 24.4 g 定，横移、转首按 1 s 时间常数定；转首二次阻尼取 10 倍线性。惯量绕合成重心（平行轴定理重算）。升沉、横摇、纵摇的周期按同一示例的水线面、稳心高和惯量公式算出；受风面积和风力系数是示范值。不写品牌和型号。只能做流程演示。",
+  "coefficientConvention": "positive-added-mass-resisting-damping",
+  "inertiaReference": "center-of-gravity",
+  "parameters": {
+    "schemaVersion": 1,
+    "algorithmId": "oceansim-surface-sea",
+    "algorithmVersion": "1.0.0",
+    "units": "SI",
+    "worldFrame": "NED",
+    "bodyFrame": "FRD",
+    "stepSeconds": 0.005,
+    "massKg": 80.0,
+    "inertiaZKgM2": 14.1367,
+    "centerGravityXM": 0.1531,
+    "densityKgM3": 1025,
+    "addedMass": [
+      [
+        5.5,
+        0,
+        0
+      ],
+      [
+        0,
+        82.5,
+        0
+      ],
+      [
+        0,
+        0,
+        27.2212
+      ]
+    ],
+    "linearDamping": [
+      [
+        77.5544,
+        0,
+        0
+      ],
+      [
+        0,
+        162.5,
+        0
+      ],
+      [
+        0,
+        0,
+        43.2338
+      ]
+    ],
+    "quadraticDamping": [
+      0,
+      0,
+      432.3375
+    ],
+    "currentDepthM": 0.5,
+    "linearSpeedLimitMS": 5,
+    "angularSpeedLimitRadS": 3,
+    "commandLimits": [
+      450,
+      250,
+      100,
+      100,
+      150,
+      300
+    ],
+    "initialPositionNeM": [
+      0,
+      0
+    ],
+    "initialHeadingRad": 0,
+    "initialVelocity": [
+      0,
+      0,
+      0
+    ],
+    "seakeeping": {
+      "lengthM": 2.0,
+      "beamM": 1.08,
+      "draftM": 0.195,
+      "heave": {
+        "periodS": 0.84,
+        "dampingRatio": 0.3
+      },
+      "roll": {
+        "periodS": 1.01,
+        "dampingRatio": 0.2
+      },
+      "pitch": {
+        "periodS": 0.86,
+        "dampingRatio": 0.4
+      }
+    },
+    "windage": {
+      "frontalAreaM2": 0.4,
+      "lateralAreaM2": 0.8,
+      "lengthM": 2.0,
+      "cx": 0.6,
+      "cy": 0.8,
+      "cn": 0.1
+    }
+  },
+  "card": {
+    "schema": "oceansim-resource-card/1",
+    "validation": [
+      {
+        "level": "public-source",
+        "evidence": [
+          "https://github.com/cybergalactic/PythonVehicleSimulator",
+          "T. I. Fossen (2021), Handbook of Marine Craft Hydrodynamics and Motion Control, 2nd ed., Wiley"
+        ],
+        "date": "2026-12-22",
+        "note": "平面三自由度同 surface-usv-demo；升沉、横摇、纵摇的固有周期按同一条公开示例艇的静水恢复力和惯量公式算出，阻尼比取它的 0.3、0.2、0.4。"
+      },
+      {
+        "level": "reference-formula",
+        "evidence": [
+          "pytest:reference/tests/test_surface_sea.py",
+          "script:scripts/test-surface-sea-reference.py",
+          "script:scripts/test-surface-course.py"
+        ],
+        "date": "2026-12-22",
+        "note": "方程与参考库、解析算例逐值对上（不是这条艇的确认）。"
+      }
+    ],
+    "applicability": {
+      "range": "2 m 级双体小艇，有义波高 0～0.5 m、谱峰周期不短于 2.5 s，平均风速 0～10 m/s，航速 0～3 m/s",
+      "limits": [
+        "只能做流程演示：不是实艇标定，没有和水池或海试数据比过",
+        "升沉、横摇、纵摇是三个互不影响的振子，不含砰击、上浪、甩水和高速时船体抬升",
+        "波浪不产生二阶漂移力；船也不扰动波面",
+        "横移只有线性阻尼（原示例的横流阻力没有搬过来）"
+      ]
+    },
+    "placeholders": [
+      {
+        "path": "/parameters/commandLimits",
+        "note": "示范值：要盖住装备 surface-usv-survey 的执行机构组在最大相对航速下的力包络（约 [410, 171, 0, 51, 99, 265]），宿主装入时查这一条"
+      },
+      {
+        "path": "/parameters/linearSpeedLimitMS",
+        "note": "演示用的上限"
+      },
+      {
+        "path": "/parameters/angularSpeedLimitRadS",
+        "note": "演示用的上限"
+      },
+      {
+        "path": "/parameters/currentDepthM",
+        "note": "取水流的深度：示范值"
+      },
+      {
+        "path": "/parameters/windage",
+        "note": "受风面积按 2 m 长、水上约 0.4 m 高估算，三个系数是小艇的常见量级，示范值"
+      },
+      {
+        "path": "/parameters/seakeeping/beamM",
+        "note": "双体按整宽的长方形取波面平均，两个片体之间的空隙没有扣"
+      }
+    ]
+  },
+  "derivedFrom": null
+}

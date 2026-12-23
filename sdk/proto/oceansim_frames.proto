@@ -1,0 +1,33 @@
+// 成像画面的字节通道 sensor.frames（ADR-0151 第 2.3 节，任务 S01）。只在 profile-*frames.json 里引用：
+// 快照里有 L2 出画面的设备（oceansim-imaging-frames/2 生效）时宿主才加载那几份配置；没有时加载原配置，配置摘要和以前一样。
+// oceansim_link.proto、oceansim_world.proto、oceansim_actions.proto、oceansim_brief.proto 一个字节不改。
+//
+// 画面的元数据仍在 JSON 里（控制输入的样本、角色端口、只读通道 sensor.imaging、运行记录）：大于 16 KiB 的一幅不再写 dataBase64，
+// 改写引用 {"blob":{"bytes":字节数,"sha256":小写十六进制,"index":这一采样步大画面的序号}}；字节在这里，按 sha256 配对。
+//   step     画面的采样步（同一条消息里的画面采样步相同）
+//   blobs    一幅一项，按 index 从小到大；同一采样步的画面先全部发完，再发引用它们的报文（control.input、sensor.imaging、role.request）
+//     device   设备标识（元数据的 id）
+//     frame    帧号（元数据的 frame）
+//     sha256   整幅字节的 SHA-256（小写十六进制，64 个字符），和元数据 blob.sha256 相同
+//     data     这一段的字节
+//     offset   这一段在整幅里的起点；整幅放得下一条消息时为 0、data 就是整幅
+//     bytes    整幅的字节数（元数据 blob.bytes）；offset + data 的长度 = bytes 的那一段是最后一段
+//     index    元数据 blob.index
+// 一条消息（按 JSON 编码的大小算，字节按 Base64）不超过约 3.9 MiB，放不下时按画面拆成几条，一幅放不下时按段拆（同一幅的各段按 offset 依次发）。
+syntax = "proto3";
+package oceansim.frames.v1;
+
+message FrameBlob {
+  string device = 1;
+  uint64 frame = 2;
+  string sha256 = 3;
+  bytes data = 4;
+  uint64 offset = 5;
+  uint64 bytes = 6;
+  uint32 index = 7;
+}
+
+message FrameBlobs {
+  uint64 step = 1;
+  repeated FrameBlob blobs = 2;
+}

@@ -163,6 +163,8 @@ def run(link, args, log):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):                 # 输出到管道或非 UTF-8 控制台时也能打印中文
+        stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, required=True, help="本次平台 TCP 端口")
     parser.add_argument("--depth-m", type=float, required=True, help="目标深度（米，从水面算起，向下为正）")

@@ -3,14 +3,14 @@
  "note": "本仓库由海智演域（OceanSim Nexus）主仓库导出；下列提交与摘要用于核对每个文件的来源。",
  "sources": [
   {
-   "commit": "2bdf786b3b69616ac5fd639f799a0830af0f2b7d",
+   "commit": "7ba54bf22e99bea61754a3d66643b4ce40463e9a",
    "uncommittedChanges": false
   }
  ],
  "files": {
   ".gitattributes": {
    "source": "open-source/osn-public/.gitattributes",
-   "sha256": "14374a28118a4e011e099589c45990708080245ad77435e0883845a3f1a3a77f"
+   "sha256": "03f9ebfded7aaa0c27e3f4fa5121536713814a3a169d8985f29d2e60bdc5908b"
   },
   ".github/workflows/ci.yml": {
    "source": "open-source/osn-public/.github/workflows/ci.yml",
@@ -34,11 +34,11 @@
   },
   "README.md": {
    "source": "open-source/osn-public/README.md",
-   "sha256": "f0bd043a71b6fdc2a3a5a6409f93288d5e07dbc3b7f7e5aac16f8673377a89bc"
+   "sha256": "7bdc8fb75206f2689362d01cad64ac18758453974b5a2673030ffbf05a2b8030"
   },
   "ROADMAP.md": {
    "source": "open-source/osn-public/ROADMAP.md",
-   "sha256": "3d8acdcb33488c65bb7ba134326ede66bb2e3704cdc18031c71e8121e70a9af2"
+   "sha256": "eb71c8ba57e10754e8bcd9ddbf207701d6f8a8a526194924db333fecfb817a95"
   },
   "controllab/CMakeLists.txt": {
    "source": "open-source/osn-public/controllab/CMakeLists.txt",
@@ -58,7 +58,7 @@
   },
   "controllab/bridge/control_link.py": {
    "source": "apps/control-lab/bridge/control_link.py",
-   "sha256": "37d47223ae701f3501ea0f7f627a8bfc9bd84179a0d9055edd0e954a83450a23"
+   "sha256": "7516c500cb694f9aae02e82c2afe597c060d6e228d2ae9cb6d295da67f6c190f"
   },
   "controllab/build.ps1": {
    "source": "open-source/osn-public/controllab/build.ps1",
@@ -78,7 +78,7 @@
   },
   "controllab/managed/Core/BridgeProcess.cs": {
    "source": "apps/control-lab/managed/Core/BridgeProcess.cs",
-   "sha256": "5a2dc1efb155d576736db323ab9e62b9665089d67f4eef8c2185e98b820ef437"
+   "sha256": "f2af6f9cd7d6763c1589168cf3e5637548b834c7e041671c309515810d2723e3"
   },
   "controllab/managed/Core/ChannelGuidance.cs": {
    "source": "apps/control-lab/managed/Core/ChannelGuidance.cs",
@@ -90,7 +90,7 @@
   },
   "controllab/managed/Core/Json.cs": {
    "source": "apps/control-lab/managed/Core/Json.cs",
-   "sha256": "26f040453a778dcb2859c8f9a553a1fb59713a9b73f148f732aaefd3da5dae6e"
+   "sha256": "6d23937b6373d98ded8e97d3fd6de32abb2423935392919089252b18e759bdbf"
   },
   "controllab/managed/Core/Monitor.cs": {
    "source": "apps/control-lab/managed/Core/Monitor.cs",
@@ -102,7 +102,7 @@
   },
   "controllab/managed/Core/SensorDisplay.cs": {
    "source": "apps/control-lab/managed/Core/SensorDisplay.cs",
-   "sha256": "6022aa1fa2276f9cae9bfc46be3e4998934472913c726917700ffe7193b7178b"
+   "sha256": "b18e6f7382b9def6961071c314da11f52dad2721e17c794de42e788417b9f0e9"
   },
   "controllab/managed/Core/module.json": {
    "source": "apps/control-lab/managed/Core/module.json",
@@ -150,11 +150,11 @@
   },
   "controllab/managed/Ui/QaDriver.cs": {
    "source": "apps/control-lab/managed/Ui/QaDriver.cs",
-   "sha256": "b4ff9f90de204976d15ecb49dc5c36ac8fe76e97977f5ba8a25f91a059b17387"
+   "sha256": "d8442049fca65ad1a377901c039a1fdf7ea332cd10edea9932a27e4a965a0701"
   },
   "controllab/managed/Ui/SensorWindow.cs": {
    "source": "apps/control-lab/managed/Ui/SensorWindow.cs",
-   "sha256": "4295ad0d4594e11f80ec4adf0c80e9adbe1ec27e42ea886e9525470c352b6cdc"
+   "sha256": "82fdf34505c312906ec9d90022c145fb2a84c791273bea26681bc7a6c73ad017"
   },
   "controllab/managed/Ui/Theme.cs": {
    "source": "apps/control-lab/managed/Ui/Theme.cs",
@@ -246,7 +246,7 @@
   },
   "controllab/tools/make_templates.py": {
    "source": "scripts/control-lab-templates.py",
-   "sha256": "25b10a7359a30a0ee8292dd5b52a2221c4e846b7e6e4fd8f9068f2441829a44e"
+   "sha256": "30d418857f85298dcd1b81cae3d573690f009f774a19706566307960b7bf8028"
   },
   "controllab/使用说明.md": {
    "source": "apps/control-lab/使用说明.md",
@@ -254,7 +254,7 @@
   },
   "docs/README.md": {
    "source": "open-source/osn-public/docs/README.md",
-   "sha256": "2e2952114565adb786c44dcad5ce951ca61bc85afb0ba3b32a322e849a16efbd"
+   "sha256": "2bc3a2b62819ebd37404f69e56b6c821f78cd6c14b48224c2d389bf59c4ca0b7"
   },
   "docs/使用指导/从零构建与运行.md": {
    "source": "open-source/osn-public/docs/使用指导/从零构建与运行.md",
@@ -278,11 +278,15 @@
   },
   "docs/协议/外部算法接入契约-v1.md": {
    "source": "contracts/外部算法接入契约-v1.md",
-   "sha256": "771dc8f22a7705d854578504d9b779c1f4dd6dbc5568618f82e85af1b6d5cc03"
+   "sha256": "124fbf3a84b812d71d9652aa0f3a7bc80311fcbd28d7f0559e992f2e1ea07836"
   },
   "docs/协议/完整控制周期接入契约-v1.md": {
    "source": "contracts/完整控制周期接入契约-v1.md",
-   "sha256": "c15d311ec3b8938a83b838c90cff69adea4d1d3368f5a519910bae8ceddfa4ce"
+   "sha256": "d969b532a7f58ed8af95f3e125cced3dd30166996766a623b358a06808aaed55"
+  },
+  "docs/协议/成像帧协议.md": {
+   "source": "open-source/osn-public/docs/协议/成像帧协议.md",
+   "sha256": "7858431b2986508156b103115a4bd351ca5dc1310188214c9cf956c4747161be"
   },
   "docs/协议/控制通道与控制量契约-v1.md": {
    "source": "contracts/控制通道与控制量契约-v1.md",
@@ -290,7 +294,7 @@
   },
   "docs/协议/数值与接口规格-v1.md": {
    "source": "contracts/数值与接口规格-v1.md",
-   "sha256": "faed027348fbb4a8a8b5fe705abaac3f18c00bff7780b0f437efc21942b64713"
+   "sha256": "a4841c048b1b95f476535e1b9aeb54b589627f690a897fc929cb8def9176fabb"
   },
   "docs/原理说明/六自由度水动力模型.md": {
    "source": "open-source/osn-public/docs/原理说明/六自由度水动力模型.md",
@@ -346,7 +350,7 @@
   },
   "hydrodynamics/models/README.md": {
    "source": "models/hydrodynamics/README.md",
-   "sha256": "6dc32acc49f365ffafe988dd98bf480ba82fcaa6ff6eaca2897ee1d7b76cb9ad"
+   "sha256": "c50524a194551a6828c4b1c7726145b341ede7040e27a6ba82b4f49e58306eb8"
   },
   "hydrodynamics/models/bluerov2-benzon2022.json": {
    "source": "models/hydrodynamics/bluerov2-benzon2022.json",
@@ -360,9 +364,21 @@
    "source": "models/hydrodynamics/lauv-uuvsim.json",
    "sha256": "669059bc823c00a7510bfa44e7fd817a311c7af67e54ce7f1aa72514da5fcd59"
   },
+  "hydrodynamics/models/rexrov2-uuvsim.json": {
+   "source": "models/hydrodynamics/rexrov2-uuvsim.json",
+   "sha256": "eee30f699954e3b22eefffb37cfaad6afd90d40697b6b44017aab7cad6e17c76"
+  },
+  "hydrodynamics/models/saga-uuvsim.json": {
+   "source": "models/hydrodynamics/saga-uuvsim.json",
+   "sha256": "6c803f356ce4745ac3331d7cbf82ff5eb79c08f2f0c6a03305cc7ef81b63924e"
+  },
   "hydrodynamics/models/surface-usv-demo.json": {
    "source": "models/hydrodynamics/surface-usv-demo.json",
    "sha256": "7135af7ec69aa8bb831eaf671ad91dac2871cdf84508605ea5591203a3b532a6"
+  },
+  "hydrodynamics/models/surface-usv-sea-demo.json": {
+   "source": "models/hydrodynamics/surface-usv-sea-demo.json",
+   "sha256": "c48024e81bbe726f2b140d34d3073fc74416fee138508794437dc6d3d1b5a330"
   },
   "hydrodynamics/python/osn_hydro.py": {
    "source": "open-source/osn-public/hydrodynamics/python/osn_hydro.py",
@@ -382,7 +398,7 @@
   },
   "hydrodynamics/reference/oceansim_ref/mathx.py": {
    "source": "reference/oceansim_ref/mathx.py",
-   "sha256": "62c7fb60ea52111ca3d8b230a9d4d725538e29926d6947b790bbf3b1d0e8a672"
+   "sha256": "3f0cc5f775b1366931e42a316b98d07b18398f1a75a4833048086cd66e297bdd"
   },
   "hydrodynamics/reference/oceansim_ref/parity.py": {
    "source": "reference/oceansim_ref/parity.py",
@@ -406,11 +422,11 @@
   },
   "sdk/README.md": {
    "source": "open-source/osn-public/sdk/README.md",
-   "sha256": "ff6934c2c40d75bcdc60a704907b13881bdaa10965e08470e1574ea38bc6a800"
+   "sha256": "44cfce10c922be138a3350bc5410359531d47dad634544d7b4d851ae9cbf576e"
   },
   "sdk/cpp/CMakeLists.txt": {
    "source": "open-source/osn-public/sdk/cpp/CMakeLists.txt",
-   "sha256": "8d28493f3bea0d6bdcee2e73b9a3f4c860bfcf1e0835dfb0aa0a6912b011aeed"
+   "sha256": "03e98a01274bed1861302a0bff177504a154e8999c52c309696c3c748046248d"
   },
   "sdk/cpp/actuation_receipt.hpp": {
    "source": "sdk/link/cpp/actuation_receipt.hpp",
@@ -420,13 +436,25 @@
    "source": "sdk/link/cpp/fleet_control.cpp",
    "sha256": "0576d6cf83156bce76676a5fecb12a257d1cf8d5c81678de7a24064848ed380d"
   },
+  "sdk/cpp/imaging_frames.hpp": {
+   "source": "sdk/link/cpp/imaging_frames.hpp",
+   "sha256": "cd8821fddc4d09d0b0f0cea79e1520b37dc9ec5f885ab8e2fab20a609b0b1204"
+  },
   "sdk/cpp/linkfw_client.hpp": {
    "source": "sdk/link/cpp/linkfw_client.hpp",
-   "sha256": "baba6a4dd3bf3c7c2c09252bed5436354415e814b0e2de7570b0233ab580e3d7"
+   "sha256": "b8158a6a3812af8ba36a1af9db946eb2e05506e0c9934f382096d137292aa58e"
+  },
+  "sdk/cpp/read_sonar_frames.cpp": {
+   "source": "sdk/link/cpp/read_sonar_frames.cpp",
+   "sha256": "ad4875a6ec27b354194d9a06dab7ec6b9138444dbe93d1726c1589e0cc166250"
   },
   "sdk/cpp/sensor_samples.hpp": {
    "source": "sdk/link/cpp/sensor_samples.hpp",
    "sha256": "47e47a211bb5b6f6fe6a6ec293228155450cca99d0a76f529cc6267097c7c93d"
+  },
+  "sdk/cpp/tests/imaging_frames_test.cpp": {
+   "source": "open-source/osn-public/sdk/cpp/tests/imaging_frames_test.cpp",
+   "sha256": "063847b9f20788643c40778b28f9da2da98e032e4c3420cab1f06c816086635f"
   },
   "sdk/cpp/tests/loopback_test.cpp": {
    "source": "open-source/osn-public/sdk/cpp/tests/loopback_test.cpp",
@@ -442,7 +470,7 @@
   },
   "sdk/csharp/LinkClient.cs": {
    "source": "sdk/link/csharp/LinkClient.cs",
-   "sha256": "9023db7683049e27e48854420b01c2c53e90c56e6da91310197c1abae7bccd6e"
+   "sha256": "caae2d6966e49e404f9ebc064b92364f1aa7b1e0d97998f5db01053916627edf"
   },
   "sdk/csharp/build.ps1": {
    "source": "sdk/link/csharp/build.ps1",
@@ -454,7 +482,7 @@
   },
   "sdk/matlab/depth_heading.m": {
    "source": "sdk/link/matlab/depth_heading.m",
-   "sha256": "a1dcd9b18b4e18775235111a5e3e8c7532f186d5c99b679c8edd04c26f9fb550"
+   "sha256": "10821fa007a6af386e3d15a3d828ae09f71a87aaf70d23cd757871a1b23e6914"
   },
   "sdk/proto/linkfw.proto": {
    "source": "native/link/proto/linkfw.proto",
@@ -464,6 +492,10 @@
    "source": "native/link/proto/linkfw_participants.proto",
    "sha256": "004faf00bf53a4839b3bfdc0f45f1c2143b40cf344fbab9968c3b90e5f7cc69e"
   },
+  "sdk/proto/oceansim_frames.proto": {
+   "source": "profiles/oceansim/oceansim_frames.proto",
+   "sha256": "b98c827837a7bbcaf719daf0ac315cfc139cb56029cbfcac47c762a3a74ba7e4"
+  },
   "sdk/proto/oceansim_link.proto": {
    "source": "profiles/oceansim/oceansim_link.proto",
    "sha256": "7caa1cdeff7a12d8d07834fcdfd30a12f6b82c03e088feba4583d0f25529a9b3"
@@ -472,21 +504,49 @@
    "source": "sdk/link/python/actuation_receipt.py",
    "sha256": "3caf7f18bf3abd2144dd6ebc1733801411d5d6bc1dd3ac7657365b787c0b0fa2"
   },
+  "sdk/python/check_control_log.py": {
+   "source": "sdk/link/python/check_control_log.py",
+   "sha256": "9cce8358491fceee40be62bf16443283539b97d6a6b0ae03c8994062554e5ced"
+  },
   "sdk/python/depth_heading.py": {
    "source": "sdk/link/python/depth_heading.py",
-   "sha256": "798547382c6a200f568c0fc5158039425984cc27c22e1e7f7530ca1314c22c98"
+   "sha256": "39e4f592f828b2b24facdf8e099a9f6c5c92b70740063000839bcfe8526722a4"
   },
   "sdk/python/first_controller.py": {
    "source": "sdk/link/python/first_controller.py",
-   "sha256": "b46c45dec8bb7a7ce334fd08fecf6aba5f701ee52b697af7f3ac3593168654a6"
+   "sha256": "b15cee119349c5889c44abca3dc67025d7f8c39d9cba0d9607c125028a40a5f8"
+  },
+  "sdk/python/imaging_frames.py": {
+   "source": "sdk/link/python/imaging_frames.py",
+   "sha256": "be758717bd20748a542f02d4c053d35ade2480ba19c165bc2226df0020a76ce0"
+  },
+  "sdk/python/lamp_dimmer.py": {
+   "source": "sdk/link/python/lamp_dimmer.py",
+   "sha256": "0611df7b607d43c9030a221d697bf9dd7cd99e2fdc326c500327bcc982f95d63"
   },
   "sdk/python/linkfw.py": {
    "source": "sdk/link/python/linkfw.py",
-   "sha256": "79db87c577e920ca0c5bb226ae5e02c1a0d1f7024719ed58c2a0415524082b04"
+   "sha256": "baab79f67b2478474a426dd867c5073c61255e04c39421be6e4794bb94c799dc"
+  },
+  "sdk/python/mavlink.py": {
+   "source": "sdk/link/python/mavlink.py",
+   "sha256": "d8f11dcf49cae85dc42b6eed492857b230f54edfbdab3ca3135f8472d5cecbb0"
+  },
+  "sdk/python/mavlink_bridge.py": {
+   "source": "sdk/link/python/mavlink_bridge.py",
+   "sha256": "ab7d6a0e5e0578109eb54746d6b5eea2d7820060aef3ebdb0ed03d88590964ba"
   },
   "sdk/python/observation_receipt.py": {
    "source": "sdk/link/python/observation_receipt.py",
    "sha256": "56de57f7f69b1c718ac286cc293a485fd52a6bcfd6ce54c783185731219d7f4e"
+  },
+  "sdk/python/read_camera_frames.py": {
+   "source": "sdk/link/python/read_camera_frames.py",
+   "sha256": "812cfdbac3ba2bf894fdce18bababbc2f05696d4a05e0764f85b0fe0420d7e7e"
+  },
+  "sdk/python/read_sonar_frames.py": {
+   "source": "sdk/link/python/read_sonar_frames.py",
+   "sha256": "29842b961a1b03a818fbd35cfad3ab02f6024b786ff620a042202d830e8e90c9"
   },
   "sdk/python/record_states.py": {
    "source": "sdk/link/python/record_states.py",
@@ -494,7 +554,23 @@
   },
   "sdk/python/sensor_samples.py": {
    "source": "sdk/link/python/sensor_samples.py",
-   "sha256": "fced7fa74fc9f393fdfe576e72fa06879b329d344d6767966b7a738d80c74639"
+   "sha256": "57d37b7ba1094bc166c9c0d37910d702115a73bf80ce8bb2452f9487b851e31b"
+  },
+  "sdk/python/surface_boat.py": {
+   "source": "sdk/link/python/surface_boat.py",
+   "sha256": "166bc71a5732612a42dc74f64a2f4f6f2725005475c345d893779a4b573a3ef3"
+  },
+  "sdk/python/surface_course.py": {
+   "source": "sdk/link/python/surface_course.py",
+   "sha256": "645bf46c86587224d6164f87c5e469223b107610b89906abc1f705337a6f0e2d"
+  },
+  "sdk/python/surface_station.py": {
+   "source": "sdk/link/python/surface_station.py",
+   "sha256": "6ccfa42852a541187db01eb5dae6a7bb8ee0db161e1c74b7c7a5ef27dda54106"
+  },
+  "sdk/python/target_tracking.py": {
+   "source": "sdk/link/python/target_tracking.py",
+   "sha256": "a034d5c56e0bd43413813d8c9e069325a533cfcba29d19d25276dbcf92f41d11"
   },
   "sdk/python/tests/conftest.py": {
    "source": "open-source/osn-public/sdk/python/tests/conftest.py",
@@ -507,6 +583,38 @@
   "sdk/python/tests/test_examples.py": {
    "source": "open-source/osn-public/sdk/python/tests/test_examples.py",
    "sha256": "3bd7098af0bb1af95c52e25618fe1985e5a466cdf7003c44e86f234747b11e18"
+  },
+  "sdk/python/tests/test_imaging_frames.py": {
+   "source": "open-source/osn-public/sdk/python/tests/test_imaging_frames.py",
+   "sha256": "c69baab5330c38e95379065cb0faececad8e73bac6769e452c1b6d344ce07bba"
+  },
+  "sdk/python/tests/test_programs.py": {
+   "source": "open-source/osn-public/sdk/python/tests/test_programs.py",
+   "sha256": "31f6a8ae4f0e2209c1d93faed21a891f0984537c128b451c9493f69450ee5b44"
+  },
+  "sdk/python/tracking_demo.py": {
+   "source": "sdk/link/python/tracking_demo.py",
+   "sha256": "50fecfce675bb4d428ec0269a15335fb064f14bd5defc29ec2e6dc83435c5114"
+  },
+  "sdk/python/wind_findings.py": {
+   "source": "sdk/link/python/wind_findings.py",
+   "sha256": "85e31e73f9c96c025cb7821883802b5b247aa416124a319adf565d20b1c800e6"
+  },
+  "sdk/python/wind_inspection.py": {
+   "source": "sdk/link/python/wind_inspection.py",
+   "sha256": "e92c86ef61c3a2eb3072a19adbfb009168bc07216626927f25e44e5a2c81842b"
+  },
+  "sdk/samples/imaging-frames/capture.ndjson": {
+   "source": "open-source/osn-public/sdk/samples/imaging-frames/capture.ndjson",
+   "sha256": "8e39d3e50d89afa9f6b5100be9fb52ca96c9bd6fdb475d94a8c336fc367b7438"
+  },
+  "sdk/samples/imaging-frames/record/imaging-frames-0000.bin": {
+   "source": "open-source/osn-public/sdk/samples/imaging-frames/record/imaging-frames-0000.bin",
+   "sha256": "0f56119160876174987b36433033aaea1d850b509381c68fe21a692c68429392"
+  },
+  "sdk/samples/imaging-frames/record/imaging.ndjson": {
+   "source": "open-source/osn-public/sdk/samples/imaging-frames/record/imaging.ndjson",
+   "sha256": "379e9c69e6dd5590a953ffac1aa056a0233dc975fb104a9351fd3fb30afdf30b"
   },
   "third-party/osqp/.editorconfig": {
    "source": "native/third-party/osqp/.editorconfig",

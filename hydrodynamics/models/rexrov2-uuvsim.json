@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "format": "oceansim-hydrodynamic-model",
+  "name": "作业级 ROV / 1863 kg · 公开参数 · 水动力模型",
+  "vehicleName": "作业级 ROV / 1863 kg",
+  "equationFamily": "fossen-sixdof-matrix-polynomial-v1",
+  "source": "UUV Simulator Authors，rexrov2 @ 1546681610ce0d3a921447bb7d176a74967eea56；水动力数值取自 Berg (2012)",
+  "sourceUrl": "https://github.com/uuvsimulator/rexrov2/tree/1546681610ce0d3a921447bb7d176a74967eea56",
+  "license": "Apache-2.0",
+  "adaptation": "依据仓库的 xacro 与 yaml 参数改写：附加质量和阻尼在原插件里已按 NED/FRD 使用，不再变号，阻尼取正；浮心和推进器从 FLU 转 FRD。内核只收重心处的对角惯量，原文惯量积（ixy 1.44、ixz 33.41、iyz 2.6 kg·m²）没有带入；附加质量矩阵按 (M + Mᵀ)/2 对称化（原文 z-yaw 一项相差 0.001）。不含缆绳、近水面浮力变化和推进器间干扰；没有本项目的实测标定。",
+  "coefficientConvention": "positive-added-mass-resisting-damping",
+  "inertiaReference": "center-of-gravity",
+  "parameters": {
+    "schemaVersion": 1,
+    "algorithmId": "oceansim-sixdof",
+    "algorithmVersion": "0.1.1",
+    "units": "SI",
+    "worldFrame": "NED",
+    "bodyFrame": "FRD",
+    "stepSeconds": 0.005,
+    "massKg": 1862.87,
+    "volumeM3": 1.83826,
+    "inertiaCgKgM2": [
+      525.39,
+      794.2,
+      691.23
+    ],
+    "centerGravityM": [
+      0,
+      0,
+      0
+    ],
+    "centerBuoyancyM": [
+      0,
+      0.0,
+      -0.3
+    ],
+    "addedMass": [
+      779.79,
+      -6.8773,
+      -103.32,
+      8.5426,
+      -165.54,
+      -7.8033,
+      -6.8773,
+      1222.0,
+      51.29,
+      409.44,
+      -5.8488,
+      62.726,
+      -103.32,
+      51.29,
+      3659.9,
+      6.1112,
+      -386.42,
+      10.7745,
+      8.5426,
+      409.44,
+      6.1112,
+      534.9,
+      -10.027,
+      21.019,
+      -165.54,
+      -5.8488,
+      -386.42,
+      -10.027,
+      842.69,
+      -1.1162,
+      -7.8033,
+      62.726,
+      10.7745,
+      21.019,
+      -1.1162,
+      224.32
+    ],
+    "linearDamping": [
+      74.82,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      69.48,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      728.4,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      268.8,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      309.77,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      105
+    ],
+    "quadraticDamping": [
+      748.22,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      992.53,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1821.01,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      672,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      774.44,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      523.27
+    ],
+    "hydroTerms": [],
+    "densityKgM3": 1028,
+    "gravityMS2": 9.81,
+    "initialPositionNedM": [
+      0,
+      0,
+      0
+    ],
+    "initialOrientationWxyz": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "initialVelocityBody": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "commandLimits": [
+      3200,
+      4100,
+      4400,
+      2900,
+      4600,
+      4200
+    ],
+    "regionExtentsM": [
+      2000,
+      2000,
+      2000
+    ],
+    "linearSpeedLimitMS": 25,
+    "angularSpeedLimitRadS": 10
+  },
+  "derivedFrom": null,
+  "card": {
+    "schema": "oceansim-resource-card/1",
+    "validation": [
+      {
+        "level": "software-chain",
+        "evidence": [
+          "script:scripts/test-uuvsim-vehicles.py"
+        ],
+        "date": "2026-12-21",
+        "note": "真实平台、真实 UDP、随包装备：定深、定向闭环通过"
+      },
+      {
+        "level": "public-source",
+        "evidence": [
+          "https://github.com/uuvsimulator/rexrov2/tree/1546681610ce0d3a921447bb7d176a74967eea56",
+          "https://github.com/uuvsimulator/uuv_simulator/tree/bfb40cb153684a0703173117b6bbf4258e8e71c5"
+        ],
+        "date": "2026-12-21",
+        "note": "UUV Simulator 的公开艇体描述，Apache-2.0"
+      }
+    ],
+    "applicability": {
+      "range": "1863 kg 作业级 ROV 的低速定深、定向和悬停流程",
+      "limits": [
+        "内核只收重心处的对角惯量，原文惯量积（ixy 1.44、ixz 33.41、iyz 2.6 kg·m²）没有带入",
+        "附加质量矩阵按 (M + Mᵀ)/2 对称化（原文 z-yaw 一项相差 0.001）",
+        "没有本项目的实测标定，也没有和 UUV Simulator 逐时刻比对",
+        "积分步长和六轴输入上限（commandLimits）是本平台的求解设置，不是设备性能"
+      ]
+    },
+    "placeholders": []
+  }
+}

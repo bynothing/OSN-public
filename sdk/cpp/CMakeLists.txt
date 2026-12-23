@@ -1,4 +1,4 @@
-# C++ 客户端（linkfw_client.hpp，单个头文件）、示例 fleet_control 与离线自测。
+# C++ 客户端（linkfw_client.hpp，单个头文件）、示例 fleet_control 与离线自测；成像帧的读法（imaging_frames.hpp）、示例 read_sonar_frames 与离线测试。
 # 依赖 Protocol Buffers 3.21.12，源码在仓库的 third-party/protobuf（不联网）。
 #   cmake -S sdk/cpp -B build/sdk-cpp && cmake --build build/sdk-cpp --config Release && ctest --test-dir build/sdk-cpp -C Release
 cmake_minimum_required(VERSION 3.16)
@@ -54,3 +54,19 @@ enable_testing()
 foreach(case handshake control_cycle participants rejected legacy)
     add_test(NAME linkfw_client_${case} COMMAND linkfw_client_loopback_test ${case})
 endforeach()
+
+# 成像帧的读法（imaging_frames.hpp + sensor_samples.hpp，只用标准库，不要 protobuf）：示例和离线测试的输入是 sdk/samples/imaging-frames 的小样本
+set(IMAGING_SAMPLE ${CMAKE_CURRENT_SOURCE_DIR}/../samples/imaging-frames)
+add_executable(read_sonar_frames read_sonar_frames.cpp)
+add_executable(imaging_frames_test tests/imaging_frames_test.cpp)
+foreach(target read_sonar_frames imaging_frames_test)
+    target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /utf-8)
+    endif()
+endforeach()
+foreach(case record capture desktop tampered sha256)
+    add_test(NAME imaging_frames_${case} COMMAND imaging_frames_test ${IMAGING_SAMPLE} ${case})
+endforeach()
+add_test(NAME read_sonar_frames_record COMMAND read_sonar_frames --record ${IMAGING_SAMPLE}/record --out ${CMAKE_CURRENT_BINARY_DIR}/sonar-frames)
+add_test(NAME read_sonar_frames_capture COMMAND read_sonar_frames --capture ${IMAGING_SAMPLE}/capture.ndjson --out ${CMAKE_CURRENT_BINARY_DIR}/sonar-frames)

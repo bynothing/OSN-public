@@ -9,6 +9,9 @@ function depth_heading(options)
 % 缺省增益按 100 kg 的演示 AUV 调；平台在 vehicle.config 里给了质量时，增益和前进推力按 质量 / ReferenceMassKg 缩放，
 % 各轴上限再按每公斤可用的力封顶（同 python/depth_heading.py；轻的艇如 18 kg 的 LAUV 用原增益会横滚翻倒）。ReferenceMassKg=0 关掉缩放。
 %
+% 每次运行写一份 JSONL 日志（LogFile，缺省 depth_heading-<时间>.jsonl），格式同 python/depth_heading.py；用
+% python/check_control_log.py 核对定深、航向误差（步骤见 sdk/link/README.md 的“在 MATLAB 里验收”）。
+%
 % 端口、令牌等连接信息在桌面端这次运行的「连接信息」里；从别的机器接入时 Host 填平台所在机器的地址、Token 填令牌。
 % 本仓库的持续集成没有 MATLAB：这份示例由人在 MATLAB 里验证，自动测试跑的是同一算法的 Python、C# 版本。
 arguments
@@ -35,15 +38,23 @@ arguments
     options.KiPitch (1,1) double = 5
     options.KdPitch (1,1) double = 80
     options.ReferenceMassKg (1,1) double = 100   % 上面这些增益对应的艇的质量；0 = 不按质量缩放
+    options.LogFile (1,1) string = ""                  % 新文件；空 = 当前目录下 depth_heading-<时间>.jsonl
 end
 waypoints = options.Waypoints;
 [table, tableSha] = channelTable(~isempty(waypoints));
-link = LinkClient(options.Name, LinkClient.ControlPoint, Host=options.Host, Port=options.Port, Token=options.Token, ...
-                  Capabilities="actuation-receipt.v1");
+logFile = options.LogFile;
+if strlength(logFile) == 0, logFile = "depth_heading-" + string(datetime("now", "Format", "yyyyMMdd-HHmmss")) + ".jsonl"; end
+if isfile(logFile), error("depth_heading:log", "日志文件已经有了，换一个名字：%s", logFile); end
+[log, problem] = fopen(logFile, "w", "n", "UTF-8");
+if log < 0, error("depth_heading:log", "日志文件打不开：%s（%s）", logFile, problem); end
+closeLog = onCleanup(@() fclose(log));
+link = LinkClient(options.Name, LinkClient.ControlPoint, "Host", options.Host, "Port", options.Port, "Token", options.Token, ...
+                  "Capabilities", "actuation-receipt.v1");
 cleanup = onCleanup(@() link.close());
 fprintf("已接入，等待运行配置……\n");
 
 setup = []; ctl = []; vehicle = []; pending = []; lastForce = zeros(1, 6); lastCommit = NaN; steps = 0;
+revision = 0; command = NaN; adopted = NaN;               % 交给平台的参考：目标变了就是新的一版，平台拒收“版本没变、目标变了”的参考
 while true
     [channel, period, body, ok] = link.receive();
     if ~ok, break; end
@@ -61,6 +72,7 @@ while true
                 error("depth_heading:axes", "这艘艇的 Fz、Mx、My、Mz（航路模式还有 Fx）不能都出力，本示例用不了。");
             end
             setup = body; setup.quantities = context.controlQuantities;
+            writeLog(log, "setup", struct("packet", body, "client", "matlab " + version));
             if link.has("control.lifecycle")
                 link.publish("control.lifecycle", struct("runId", body.runId, "session", link.Welcome.session, ...
                     "commandId", char(java.util.UUID.randomUUID().toString()), "action", "ready"), 0);
@@ -69,11 +81,13 @@ while true
         case "control.commit"
             if ~isempty(pending) && string(body.inputId) == string(pending.input.inputId)
                 lastCommit = body.committedStep; pending = [];
+                writeLog(log, "commit", body);
             end
         case "control.input"
             if isempty(setup), continue; end
             if isempty(ctl)                                % 第一条输入时建：vehicle.config 和 control.setup 都已到
                 ctl = newController(options, setup, vehicle);
+                writeLog(log, "gains", struct("massKg", ctl.massKg, "scale", ctl.scale, "limits", ctl.limits));
                 fprintf("增益倍数 %.3g（质量 %g kg），各轴上限 %s\n", ctl.scale, ctl.massKg, mat2str(ctl.limits, 4));
             end
             if ~isempty(pending)
@@ -86,7 +100,13 @@ while true
             [ctl, force] = controllerStep(ctl, body);
             if isempty(force), force = lastForce; end       % 这一步没有有效读数：保持上一步出力
             lastForce = force;
-            output = makeOutput(body, force, ctl, options, table, tableSha, setup.quantities);
+            if ~isnan(adopted) && ctl.targetHeading ~= adopted
+                revision = revision + 1; command = erase(char(java.util.UUID.randomUUID().toString()), '-');
+            end
+            adopted = ctl.targetHeading;
+            output = makeOutput(body, force, ctl, options, table, tableSha, setup.quantities, revision, command);
+            writeLog(log, "output", struct("sourceStep", body.sourceStep, "measured", reshape(body.measured, 1, []), "force", force, ...
+                "state", ctl.state, "targetHeading", ctl.targetHeading));
             pending = struct("input", body, "output", output);
             link.publish("control.output", output, period);
             steps = steps + 1;
@@ -98,7 +118,11 @@ while true
             end
     end
 end
-fprintf("连接结束（%s），最后物理确认步：%g\n", link.Bye, lastCommit);
+fprintf("连接结束（%s），最后物理确认步：%g；日志：%s\n", link.Bye, lastCommit, logFile);
+end
+
+function writeLog(file, event, value)
+fprintf(file, "%s\n", jsonencode(struct("event", event, "data", value)));
 end
 
 % ---------------------------------------------------------------- 通道表与输出
@@ -120,11 +144,11 @@ bytes = typecast(digest.digest(unicode2native(char(jsonencode(table)), "UTF-8"))
 sha = lower(reshape(dec2hex(bytes, 2)', 1, []));
 end
 
-function output = makeOutput(input, force, ctl, options, table, tableSha, quantities)
+function output = makeOutput(input, force, ctl, options, table, tableSha, quantities, revision, command)
 closed = @(id, axis, target) struct("id", id, "mode", "closed", "axis", axis, "quantity", id, "target", target);
 reference = struct("schemaVersion", 2, "policy", "channel-manual", "runId", input.runId, "entityId", input.entityId, ...
     "sourceStep", input.sourceStep, "inputId", input.inputId, "tableId", table.id, "tableSha256", tableSha, ...
-    "dictionaryId", quantities.id, "dictionarySha256", quantities.sha256, "revision", 0, "commandId", NaN, ...  % NaN 编成 null
+    "dictionaryId", quantities.id, "dictionarySha256", quantities.sha256, "revision", revision, "commandId", command, ...  % NaN 编成 null
     "channels", {{closed("depth", "Fz", options.DepthM), closed("roll", "Mx", 0), closed("pitch", "My", 0), ...
                   closed("heading", "Mz", ctl.targetHeading)}});
 output = struct("schemaVersion", 1, "runId", input.runId, "entityId", input.entityId, "sourceStep", input.sourceStep, ...

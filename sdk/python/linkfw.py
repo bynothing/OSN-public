@@ -50,22 +50,34 @@ HTTP 步进（transport="http"，缺省端口 6102）：每次取数据时把这
         ...  linkfw.lamps(message.body)  # world.result 里各盏灯现在的亮度和功率 [{"id","level","powerW","ratedPowerW"}]
 - 单参与者运行也能用（R43）：快照的 externalControl.requests 列了 "light.set" 时平台加载带请求通道的配置，control.setup 的能力里有
   "world-requests.v1"；第一个边界上平台先发一条 world.result（results 为空），带上全部灯，程序据此知道有哪些灯。
+
+大画面（ADR-0151 2.3，S01，1.6 起）：快照里有 fidelity: L2 的出画面设备时，平台加载带 sensor.frames 的配置（配置摘要随之不同），
+画面元数据是 oceansim-imaging-frames/2：大于 16 KiB 的一幅不再带 dataBase64，改带 "blob":{"bytes","sha256","index"}，
+字节在 sensor.frames 上、先于引用它的报文（control.input、sensor.imaging、role.request）到达。本 SDK 收到 sensor.frames 时自动收进
+link.blobs（FrameStore：按 SHA-256 存、拼好分段、核对摘要），报文照旧交给你：
+    pixels = link.blobs.frame_bytes(frame)        # frame 是元数据的一项（小画面带 dataBase64 的也能用）；没收到时抛 LookupError
+    batch = sensor_samples.parse(body["sensorSamplesJson"], frames=link.blobs)   # 样本的 pixels() 拿到整幅
+- 只认 /1 的旧程序：写了 profileDigest 的在握手时被拒（profile-mismatch，带新摘要）；没写的能接上，但大画面只有引用没有 dataBase64。
+- UDP：一幅大画面要上千个数据报，本 SDK 把接收缓冲开到 64 MiB；收齐的每一幅都核对 SHA-256，对不上的丢掉并计数（link.blobs.mismatched）。
 """
+import base64
+import hashlib
 import http.client
 import json
 import os
 import select
-from collections import deque
+from collections import OrderedDict, deque
 import socket
 import struct
 import threading
 import time
 
 __all__ = ["connect", "Link", "HttpLink", "LinkError", "Rejected", "Message", "payload", "SDK_VERSION", "OBSERVATION_SOURCE",
-           "PARTICIPANTS_ENV", "WORLD_INSTANCE", "REQUESTS_POINT", "WORLD_REQUESTS", "messages", "lamps"]
+           "PARTICIPANTS_ENV", "WORLD_INSTANCE", "REQUESTS_POINT", "WORLD_REQUESTS", "messages", "lamps", "FrameStore", "FRAMES_CHANNEL"]
 
-SDK_VERSION = "1.5"                                   # 本 SDK 的版本（1.2：#1803b 起自动声明 observation-source.v1、报版本；1.3：多参与者运行，ADR-0143；
-                                                      # 1.4：世界改变请求与艇间消息，ADR-0145；1.5：调灯 set_lamp、单参与者运行的请求通道，R43）
+SDK_VERSION = "1.6"                                   # 本 SDK 的版本（1.2：#1803b 起自动声明 observation-source.v1、报版本；1.3：多参与者运行，ADR-0143；
+                                                      # 1.4：世界改变请求与艇间消息，ADR-0145；1.5：调灯 set_lamp、单参与者运行的请求通道，R43；
+                                                      # 1.6：大画面 sensor.frames 自动收进 link.blobs，ADR-0151 S01）
 OBSERVATION_SOURCE = "observation-source.v1"          # 认得正式运行的测量格式（ADR-0131）
 CONTROL_POINT = "control-runtime-v1"
 PARTICIPANTS_ENV = "OCEANSIM_LINK_PARTICIPANTS"       # 程序自己不写 participants、identity 时，从这里取要绑的参与者（逗号分隔）
@@ -78,6 +90,73 @@ HEADER = struct.Struct("<4sBBHHHIIHH")
 MAGIC, PROTOCOL, JSON_ENCODING = b"LKFW", 1, 1
 CONTROL, CLOCK = 1, "host.clock"
 DATAGRAM_PAYLOAD = 1200
+FRAMES_CHANNEL = "sensor.frames"                      # 大画面的字节（ADR-0151 2.3）
+UDP_RECEIVE_BUFFER = 64 << 20
+
+
+class FrameStore:
+    """sensor.frames 收到的画面字节（ADR-0151 2.3）：按 SHA-256 存整幅。一幅分几段（offset）来的，收齐了再拼；拼好的核对 SHA-256，
+    对不上的丢掉（mismatched 加一）。只留最近的：字节合计超过 limit_bytes 时先放掉最早的。"""
+
+    def __init__(self, limit_bytes=512 << 20):
+        self.limit_bytes, self.bytes, self.mismatched, self.received = limit_bytes, 0, 0, 0
+        self._done, self._parts = OrderedDict(), {}
+
+    def feed(self, body):
+        """收一条 sensor.frames 的内容（FrameBlobs 的 JSON：step、blobs[]{device, frame, sha256, data, offset, bytes, index}）。返回这次收齐的 SHA-256 列表。"""
+        finished = []
+        for blob in body.get("blobs") or []:
+            sha = str(blob.get("sha256", "")).lower()
+            if len(sha) != 64 or sha in self._done:
+                continue
+            data = base64.b64decode(blob.get("data") or "")
+            offset, total = int(blob.get("offset") or 0), int(blob.get("bytes") or len(data))
+            if offset == 0 and len(data) == total:
+                whole = data
+            else:
+                pieces = self._parts.setdefault(sha, {})
+                pieces[offset] = data
+                if sum(len(p) for p in pieces.values()) < total:
+                    continue
+                whole, at = b"", 0
+                for start in sorted(pieces):
+                    if start != at:
+                        break
+                    whole += pieces[start]
+                    at += len(pieces[start])
+                del self._parts[sha]
+            if len(whole) != total or hashlib.sha256(whole).hexdigest() != sha:
+                self.mismatched += 1
+                continue
+            self._done[sha] = whole
+            self.bytes += len(whole)
+            self.received += 1
+            finished.append(sha)
+            while len(self._done) > 1 and self.bytes > self.limit_bytes:
+                _, old = self._done.popitem(last=False)
+                self.bytes -= len(old)
+        return finished
+
+    def get(self, sha256):
+        """整幅字节；没收到（或已放掉）时为 None。"""
+        return self._done.get(str(sha256).lower())
+
+    def __contains__(self, sha256):
+        return str(sha256).lower() in self._done
+
+    def frame_bytes(self, frame):
+        """元数据一项（/1 或 /2 的 frames[] 一项）的整幅字节：带 dataBase64 的直接解开，带 blob 的按 sha256 取。没收到时抛 LookupError。"""
+        if "dataBase64" in frame:
+            return base64.b64decode(frame["dataBase64"], validate=True)
+        blob = frame.get("blob")
+        if not blob:
+            raise LookupError("这一项画面既没有 dataBase64 也没有 blob")
+        data = self.get(blob["sha256"])
+        if data is None:
+            raise LookupError(f"设备 {frame.get('id')} 第 {frame.get('step')} 步的画面字节（sha256 {blob['sha256'][:12]}…）还没从 sensor.frames 收到")
+        if len(data) != int(blob["bytes"]):
+            raise ValueError(f"设备 {frame.get('id')} 的画面字节数与 blob.bytes 不符")
+        return data
 
 
 class LinkError(Exception):
@@ -184,11 +263,16 @@ class Link:
         self._socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM if self._tcp else socket.SOCK_DGRAM)
         self._socket.settimeout(timeout)
         self._buffer, self._partial, self._closed = b"", {}, False
-        self.bye = None
+        self.bye = self.fault = None
+        self.blobs = FrameStore()                          # 1.6：sensor.frames 的画面字节（ADR-0151 2.3）
         if self._tcp:
             self._socket.connect(self._server)
             self._socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         else:
+            try:                                           # 1.6：大画面一幅上千个数据报，接收缓冲开大（系统给多少算多少）
+                self._socket.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, UDP_RECEIVE_BUFFER)
+            except OSError:
+                pass
             self._socket.bind((host if host == "127.0.0.1" else "", 0))
         points = _points(point, world_requests)
         version, capabilities = _hello_options(points, version, capabilities)
@@ -285,12 +369,13 @@ class Link:
                 data = {}
 
     def receive(self):
-        """收一条数据报文：(通道名, 周期号, 消息内容)。结束时返回 None，原因在 self.bye。"""
+        """收一条数据报文：(通道名, 周期号, 消息内容)。结束时返回 None，原因在 self.bye；连接断了时 bye 是 None，出错的内容在 self.fault。"""
         while not self._closed:
             self._instance = 0
             try:
                 channel, period, body = self._receive()
-            except (ConnectionError, OSError):
+            except (ConnectionError, OSError) as error:
+                self.fault = "%s: %s" % (type(error).__name__, error)     # 不是平台说再见，是连接自己断的
                 self._closed = True
                 return None
             if channel == CONTROL:
@@ -301,6 +386,8 @@ class Link:
                 continue                                   # status、pong 等控制报文不打扰使用者
             name = self._names.get(channel)
             if name is not None:
+                if name == FRAMES_CHANNEL:
+                    self.blobs.feed(body)                  # 1.6：先收进 link.blobs，报文照旧交出
                 return Message(name, period, body, self._instance, self._by_instance.get(self._instance))
         return None
 
@@ -457,10 +544,11 @@ class HttpLink(Link):
 
     def __init__(self, name, point=None, *, host="127.0.0.1", port=None, subscribes=None, instance=0, version="", timeout=10.0, wait_ms=10000, token=None,
                  capabilities=None, participants=None, identity=None, world_requests=False):
-        self.name, self.instance, self.bye = name, instance, None
+        self.name, self.instance, self.bye, self.fault = name, instance, None, None
         self._wait = int(wait_ms)
         self._http = http.client.HTTPConnection(host, port if port is not None else 6102, timeout=timeout + self._wait / 1000.0 + 5)
         self._outputs, self._pending, self._closed = [], deque(), False
+        self.blobs = FrameStore()                          # 1.6：sensor.frames 的画面字节（ADR-0151 2.3）
         points = _points(point, world_requests)
         version, capabilities = _hello_options(points, version, capabilities)
         hello = {"protocol": PROTOCOL, "name": name, "version": version, "language": "python", "points": points, "subscribes": list(subscribes or []), "instance": instance}
@@ -510,6 +598,8 @@ class HttpLink(Link):
             return
         participant = self.participants[0]["id"] if len(self.participants) == 1 else None
         for message in body.get("messages", []):
+            if message["channel"] == FRAMES_CHANNEL:
+                self.blobs.feed(message["body"])           # 1.6：先收进 link.blobs
             self._pending.append(Message(message["channel"], message["period"], message["body"], self.welcome.get("instance", 0), participant))
         if body.get("bye") is not None:
             self._closed, self.bye = True, body["bye"]

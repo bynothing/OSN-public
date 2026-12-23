@@ -31,6 +31,11 @@
 // world.request、world.result、message.receive 的消息（oceansim_actions.proto）只有 schema_version（1）和 payload_json（2）两项，本头文件直接按号编解，
 // 不用另生成文件。
 //
+// 大画面（ADR-0151 2.3，S01，1.5 起）：快照里有 fidelity: L2 的出画面设备时，平台加载带 sensor.frames 的配置；大于 16 KiB 的画面在元数据里只有
+// "blob":{"bytes","sha256","index"}，字节在 sensor.frames 上（消息 oceansim_frames.proto 的 FrameBlobs），先于引用它的报文到达。
+// 本客户端收到 sensor.frames 时自动收进 link.frames()（按 SHA-256 存、拼好分段、核对摘要），报文照旧交给你；FrameBlobs 按号直接解，不用另生成文件。
+//   std::string bytes; if (link.frames().frame_bytes(frame_json, &bytes)) ...   // frame_json 是元数据的一项（带 dataBase64 的小画面也能用）
+//
 // 帧：24 字节帧头（小端）+ 载荷，见契约第 1 节。
 #pragma once
 #include "linkfw.pb.h"
@@ -42,6 +47,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <deque>
 #include <map>
 #include <stdexcept>
 #include <string>
@@ -67,8 +73,9 @@
 
 namespace linkfw::client {
 
-inline constexpr const char* kSdkVersion = "1.4";                       // 本客户端的版本（1.2：#1803b 起自动声明 observation-source.v1、报版本；1.3：多参与者运行，ADR-0143；
-                                                                         // 1.4：世界改变请求与艇间消息，ADR-0145）
+inline constexpr const char* kSdkVersion = "1.5";                       // 本客户端的版本（1.2：#1803b 起自动声明 observation-source.v1、报版本；1.3：多参与者运行，ADR-0143；
+                                                                         // 1.4：世界改变请求与艇间消息，ADR-0145；1.5：大画面 sensor.frames 自动收进 frames()，ADR-0151 S01）
+inline constexpr const char* kFramesChannel = "sensor.frames";          // 大画面的字节（ADR-0151 2.3）
 inline constexpr const char* kRequestsPoint = "world-requests";         // 世界改变请求的接入点（ADR-0145 2.6）
 inline constexpr const char* kWorldRequests = "world-requests.v1";      // 认得请求、结果和消息的格式；绑 world-requests 时自动声明
 inline constexpr const char* kObservationSource = "observation-source.v1"; // 认得正式运行的测量格式（ADR-0131）
@@ -77,6 +84,135 @@ inline constexpr const char* kParticipantsEnv = "OCEANSIM_LINK_PARTICIPANTS"; //
 inline constexpr std::uint16_t kWorldInstance = 65535;                  // 世界一层（全局观察、导调）的实例号
 
 class Error : public std::runtime_error { public: using std::runtime_error::runtime_error; };
+
+namespace detail {
+// SHA-256（小写十六进制）：核对 sensor.frames 收到的画面
+inline std::string sha256_hex(const std::string& bytes) {
+    static constexpr std::uint32_t k[64] = {
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+        0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+        0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+        0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2};
+    std::uint32_t h[8] = {0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19};
+    auto rotr = [](std::uint32_t x, int n) { return (x >> n) | (x << (32 - n)); };
+    std::string m = bytes;
+    const std::uint64_t bits = static_cast<std::uint64_t>(bytes.size()) * 8;
+    m += static_cast<char>(0x80);
+    while (m.size() % 64 != 56) m += '\0';
+    for (int i = 7; i >= 0; --i) m += static_cast<char>((bits >> (8 * i)) & 0xff);
+    for (std::size_t at = 0; at < m.size(); at += 64) {
+        std::uint32_t w[64];
+        for (int i = 0; i < 16; ++i) {
+            const auto* p = reinterpret_cast<const unsigned char*>(m.data() + at + 4 * i);
+            w[i] = (std::uint32_t(p[0]) << 24) | (std::uint32_t(p[1]) << 16) | (std::uint32_t(p[2]) << 8) | p[3];
+        }
+        for (int i = 16; i < 64; ++i) w[i] = w[i - 16] + (rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >> 3)) + w[i - 7] + (rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >> 10));
+        std::uint32_t a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+        for (int i = 0; i < 64; ++i) {
+            const std::uint32_t t1 = hh + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + k[i] + w[i];
+            const std::uint32_t t2 = (rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c));
+            hh = g; g = f; f = e; e = d + t1; d = c; c = b; b = a; a = t1 + t2;
+        }
+        h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
+    }
+    static constexpr char hex[] = "0123456789abcdef";
+    std::string out;
+    for (std::uint32_t v : h) for (int s = 28; s >= 0; s -= 4) out += hex[(v >> s) & 15];
+    return out;
+}
+inline bool varint(const std::string& p, std::size_t& at, std::uint64_t* value) {
+    *value = 0;
+    for (int shift = 0; at < p.size() && shift < 64; shift += 7) {
+        const unsigned char b = static_cast<unsigned char>(p[at++]);
+        *value |= static_cast<std::uint64_t>(b & 0x7f) << shift;
+        if (!(b & 0x80)) return true;
+    }
+    return false;
+}
+inline std::string unbase64(const std::string& text);
+}  // namespace detail
+
+// sensor.frames 收到的画面字节（ADR-0151 2.3）：按 SHA-256 存整幅；分段来的收齐再拼；拼好的核对摘要，对不上的丢掉（mismatched 加一）。
+// 只留最近的：字节合计超过 limit_bytes 时先放掉最早的。
+class FrameStore {
+public:
+    std::size_t limit_bytes = 512u << 20, bytes = 0;
+    std::uint64_t received = 0, mismatched = 0;
+    // 一条 sensor.frames 的载荷（FrameBlobs 的二进制：1 step，2 blobs{1 device, 2 frame, 3 sha256, 4 data, 5 offset, 6 bytes, 7 index}）
+    void feed(const std::string& payload) {
+        std::size_t at = 0;
+        while (at < payload.size()) {
+            const unsigned char tag = static_cast<unsigned char>(payload[at++]);
+            std::uint64_t value = 0;
+            if ((tag & 7) == 0) { if (!detail::varint(payload, at, &value)) return; continue; }
+            if ((tag & 7) != 2 || !detail::varint(payload, at, &value) || at + value > payload.size()) return;
+            if (tag == 0x12) blob(payload.substr(at, static_cast<std::size_t>(value)));
+            at += static_cast<std::size_t>(value);
+        }
+    }
+    // 整幅字节；没收到（或已放掉）时返回 nullptr
+    const std::string* get(const std::string& sha256) const { const auto found = done_.find(sha256); return found == done_.end() ? nullptr : &found->second; }
+    // 元数据一项（JSON 文本）的整幅字节：带 dataBase64 的直接解开，带 blob 的按 sha256 取；没收到返回 false
+    bool frame_bytes(const std::string& frame_json, std::string* out) const {
+        const auto data = frame_json.find("\"dataBase64\":\"");
+        if (data != std::string::npos) { const auto end = frame_json.find('"', data + 14); *out = detail::unbase64(frame_json.substr(data + 14, end - data - 14)); return true; }
+        const auto blob = frame_json.find("\"blob\":{");
+        const auto sha = blob == std::string::npos ? blob : frame_json.find("\"sha256\":\"", blob);
+        if (sha == std::string::npos) return false;
+        const auto* found = get(frame_json.substr(sha + 10, 64));
+        if (!found) return false;
+        *out = *found;
+        return true;
+    }
+    // 同上，字节放进 std::vector<std::uint8_t>（ADR-0151 2.3 的写法）
+    bool frame_bytes(const std::string& frame_json, std::vector<std::uint8_t>* out) const {
+        std::string raw;
+        if (!frame_bytes(frame_json, &raw)) return false;
+        out->assign(raw.begin(), raw.end());
+        return true;
+    }
+
+private:
+    void blob(const std::string& p) {
+        std::string sha, data; std::uint64_t offset = 0, total = 0;
+        std::size_t at = 0;
+        while (at < p.size()) {
+            const unsigned char tag = static_cast<unsigned char>(p[at++]);
+            std::uint64_t value = 0;
+            if ((tag & 7) == 0) {
+                if (!detail::varint(p, at, &value)) return;
+                if (tag == 0x28) offset = value; else if (tag == 0x30) total = value;
+                continue;
+            }
+            if ((tag & 7) != 2 || !detail::varint(p, at, &value) || at + value > p.size()) return;
+            if (tag == 0x1a) sha = p.substr(at, static_cast<std::size_t>(value));
+            else if (tag == 0x22) data = p.substr(at, static_cast<std::size_t>(value));
+            at += static_cast<std::size_t>(value);
+        }
+        if (sha.size() != 64 || done_.count(sha)) return;
+        if (!total) total = data.size();
+        std::string whole;
+        if (offset == 0 && data.size() == total) whole = std::move(data);
+        else {
+            auto& pieces = parts_[sha];
+            pieces[offset] = std::move(data);
+            std::uint64_t have = 0; for (const auto& [o, piece] : pieces) have += piece.size();
+            if (have < total) return;
+            for (const auto& [o, piece] : pieces) { if (o != whole.size()) break; whole += piece; }
+            parts_.erase(sha);
+        }
+        if (whole.size() != total || detail::sha256_hex(whole) != sha) { ++mismatched; return; }
+        bytes += whole.size(); ++received;
+        order_.push_back(sha);
+        done_.emplace(sha, std::move(whole));
+        while (order_.size() > 1 && bytes > limit_bytes) { bytes -= done_[order_.front()].size(); done_.erase(order_.front()); order_.pop_front(); }
+    }
+    std::map<std::string, std::string> done_;
+    std::map<std::string, std::map<std::uint64_t, std::string>> parts_;
+    std::deque<std::string> order_;
+};
 class Rejected : public Error {
 public:
     Rejected(std::string reason, std::string detail, const std::string& hint = {})
@@ -218,6 +354,7 @@ public:
             }
             auto name = names_.find(channel);
             if (name == names_.end()) continue;
+            if (name->second == kFramesChannel) frames_.feed(payload);      // 1.5：先收进 frames()，报文照旧交出
             out->channel = name->second; out->period = period; out->payload = std::move(payload); out->instance = instance; out->participant.clear();
             for (const auto& p : participants_) if (p.instance == instance) out->participant = p.id;
             return true;
@@ -447,6 +584,10 @@ private:
     std::map<std::string, std::uint16_t> ids_;
     std::map<std::uint16_t, std::string> names_;
     std::uint64_t request_seq_ = 0;
+    FrameStore frames_;
+
+public:
+    FrameStore& frames() { return frames_; }                              // 1.5：sensor.frames 收到的画面字节（ADR-0151 2.3）
 };
 
 // world.result、message.receive 的内容（payload_json 的原文）：按号 1、2 解开；解不开时为空

@@ -78,18 +78,20 @@ namespace OceanSim.ControlLab.Ui
                 panels[f.Id]=p;devices.Children.Add(p.Frame);devices.Columns=panels.Count<=1?1:2;
             }
             if(p.Frame_==f.Frame)return;p.Frame_=f.Frame;
-            p.Title.Text=(f.IsSonar?"成像声呐 ":"成像相机 ")+f.Id;
+            p.Title.Text=(f.IsSectorMap?"避碰声呐扇区图 ":f.IsSonar?"成像声呐 ":f.Kind=="sidescan-sonar"?"侧扫 ":f.Kind=="multibeam-sonar"?"多波束 ":f.Kind=="avoidance-sonar"?"避碰声呐 ":f.Kind=="deck-camera"?"水上相机 ":"成像相机 ")+f.Id;
             p.Image.Source=f.IsSonar?SonarFan(f,480,300):Camera(f);
             string geometry=f.IsSonar
                 ?string.Format(CultureInfo.InvariantCulture,"{0} 波束 × {1} 单元 · 水平 {2:0.#}° · {3:0.#}–{4:0.#} m",f.Height,f.Width,f.Geo("horizontalDeg",90),f.Geo("minRangeM",0),f.Geo("maxRangeM",0))
                 :string.Format(CultureInfo.InvariantCulture,"{0}×{1} {2} · 水平视场 {3:0.#}° · 安装偏航 {4:0.#}°",f.Width,f.Height,f.Channels==3?"RGB":"灰度",f.Geo("hfovDeg",0),f.Geo("mountYawDeg",0));
-            p.Caption.Text=string.Format(CultureInfo.InvariantCulture,"第 {0} 帧 · 采样步 {1} · ",f.Frame,f.Step)+(f.Delivery=="delayed"?string.Format(CultureInfo.InvariantCulture,"第 {0} 步才到 · ",f.DeliveredStep):"")+geometry;
+            // G10：16 位画面说明怎么显示的（相机 rgb16 自动拉伸 + sRGB，声呐 16 位满量程）
+            string depth=f.Is16?" · "+f.DisplayNote:"";
+            p.Caption.Text=string.Format(CultureInfo.InvariantCulture,"第 {0} 帧 · 采样步 {1} · ",f.Frame,f.Step)+(f.Delivery=="delayed"?string.Format(CultureInfo.InvariantCulture,"第 {0} 步才到 · ",f.DeliveredStep):"")+geometry+depth;
         }
         // 相机：rgb8 / gray8 原图（宿主计算的画面），窗口里按比例放大
         private static BitmapSource Camera(SensorFrame f)
         {
             var format=f.Channels==3?PixelFormats.Rgb24:PixelFormats.Gray8;
-            var bitmap=BitmapSource.Create(f.Width,f.Height,96,96,format,null,f.Data,f.Width*f.Channels);bitmap.Freeze();return bitmap;
+            var bitmap=BitmapSource.Create(f.Width,f.Height,96,96,format,null,f.View(),f.Width*f.Channels);bitmap.Freeze();return bitmap;   // G10：rgb16 先换成显示用的 8 位
         }
         // 声呐：u8-beam-major（数据按波束为主序，每个波束内由近到远），画成以载体为顶点的扇面；与平台工作台同一画法
         private static BitmapSource SonarFan(SensorFrame f,int width,int height)
@@ -97,13 +99,14 @@ namespace OceanSim.ControlLab.Ui
             int beams=f.Height,bins=f.Width;double half=f.Geo("horizontalDeg",90)/2*Math.PI/180;
             double radius=Math.Min(height-16,width/2.0/Math.Max(.2,Math.Sin(Math.Min(half,Math.PI/2))));double ox=width/2.0,oy=height-8;
             var pixels=new byte[width*height*4];byte[] low={30,20,4},high={240,230,120};             // BGR：深青到亮青
+            byte[] data=f.View();                                                                    // G10：16 位按满量程换成 8 位
             for(int y=0;y<height;y++)for(int x=0;x<width;x++)
             {
                 int i=(y*width+x)*4;pixels[i+3]=255;
                 double dx=x-ox,dy=oy-y,r=Math.Sqrt(dx*dx+dy*dy)/radius,angle=Math.Atan2(dx,dy);
                 if(r>1||Math.Abs(angle)>half){pixels[i]=18;pixels[i+1]=14;pixels[i+2]=12;continue;}
                 int beam=Math.Min(beams-1,(int)Math.Floor((angle+half)/(2*half)*beams)),bin=Math.Min(bins-1,(int)Math.Floor(r*bins));
-                double v=f.Data[beam*bins+bin]/255.0;for(int c=0;c<3;c++)pixels[i+c]=(byte)Math.Round(low[c]+(high[c]-low[c])*v);
+                double v=data[beam*bins+bin]/255.0;for(int c=0;c<3;c++)pixels[i+c]=(byte)Math.Round(low[c]+(high[c]-low[c])*v);
             }
             var bitmap=BitmapSource.Create(width,height,96,96,PixelFormats.Bgra32,null,pixels,width*4);bitmap.Freeze();return bitmap;
         }

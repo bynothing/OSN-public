@@ -1,4 +1,4 @@
-// 接入框架的 C# 客户端（SDK 1.3）：TCP、JSON 编码，只用 .NET 自带的库，单个文件，可以直接拷进自己的工程。
+// 接入框架的 C# 客户端（SDK 1.4）：TCP、JSON 编码，只用 .NET 自带的库，单个文件，可以直接拷进自己的工程。
 // .NET 8 与 .NET Framework 4.8 都能编译（不用 System.Text.Json，自带一个小的 JSON 读写器 Json）。
 //
 //   using var link = new OceanSim.Link.LinkClient(new LinkOptions { Name = "my-controller", Points = { "control-runtime-v1" }, Port = port });
@@ -7,7 +7,9 @@
 //   }
 //
 // 帧：24 字节帧头（小端）+ 载荷，见 docs/协议/外部算法接入契约-v1.md 第 1 节。与 Python 的 linkfw.py 行为相同：
-// - 接 control-runtime-v1 时自动声明 observation-source.v1，握手里报 "linkfw-csharp 1.3"；
+// - 接 control-runtime-v1 时自动声明 observation-source.v1，握手里报 "linkfw-csharp 1.4"；
+// - 大画面（ADR-0151 2.3，1.4 起）：收到 sensor.frames 时自动收进 link.Frames（按 SHA-256 存、拼好分段、核对摘要），报文照旧交出；
+//   元数据里带 "blob" 的一项用 link.Frames.FrameBytes(frame) 取整幅（带 dataBase64 的小画面也能用）；
 // - 多参与者运行（ADR-0143）：Identity（control | observer | director）、Participants；都不写时取环境变量 OCEANSIM_LINK_PARTICIPANTS；
 // - 旧平台回 expected-hello 时去掉新字段 / 可选格式再握手一次；
 // - 令牌：Token，或环境变量 OCEANSIM_LINK_TOKEN；用了新字段时自动心跳。
@@ -17,6 +19,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Sockets;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace OceanSim.Link
@@ -60,9 +63,63 @@ namespace OceanSim.Link
         public string Participant;
     }
 
+    /// <summary>sensor.frames 收到的画面字节（ADR-0151 2.3）：按 SHA-256 存整幅；分段来的收齐再拼；核对摘要，对不上的丢掉（Mismatched 加一）。
+    /// 只留最近的：字节合计超过 LimitBytes 时先放掉最早的。</summary>
+    public sealed class FrameStore
+    {
+        public long LimitBytes = 512L << 20, Bytes;
+        public long Received, Mismatched;
+        readonly Dictionary<string, byte[]> _done = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        readonly Queue<string> _order = new Queue<string>();
+        readonly Dictionary<string, SortedDictionary<long, byte[]>> _parts = new Dictionary<string, SortedDictionary<long, byte[]>>(StringComparer.Ordinal);
+
+        /// <summary>收一条 sensor.frames 的内容（FrameBlobs 的 JSON：step、blobs[]{device, frame, sha256, data, offset, bytes, index}）。</summary>
+        public void Feed(Dictionary<string, object> body)
+        {
+            if (!body.TryGetValue("blobs", out var list) || !(list is List<object> blobs)) return;
+            foreach (var item in blobs)
+            {
+                var blob = item as Dictionary<string, object>; if (blob == null) continue;
+                string sha = Json.Str(blob, "sha256").ToLowerInvariant();
+                if (sha.Length != 64 || _done.ContainsKey(sha)) continue;
+                byte[] data = Convert.FromBase64String(Json.Str(blob, "data"));
+                long offset = long.Parse(string.IsNullOrEmpty(Json.Str(blob, "offset")) ? "0" : Json.Str(blob, "offset"), CultureInfo.InvariantCulture);
+                long total = string.IsNullOrEmpty(Json.Str(blob, "bytes")) ? data.Length : long.Parse(Json.Str(blob, "bytes"), CultureInfo.InvariantCulture);
+                byte[] whole;
+                if (offset == 0 && data.Length == total) whole = data;
+                else
+                {
+                    if (!_parts.TryGetValue(sha, out var pieces)) _parts[sha] = pieces = new SortedDictionary<long, byte[]>();
+                    pieces[offset] = data;
+                    if (pieces.Values.Sum(p => (long)p.Length) < total) continue;
+                    var all = new MemoryStream();
+                    foreach (var piece in pieces) { if (piece.Key != all.Length) break; all.Write(piece.Value, 0, piece.Value.Length); }
+                    whole = all.ToArray(); _parts.Remove(sha);
+                }
+                string digest;
+                using (var hash = SHA256.Create()) digest = string.Concat(hash.ComputeHash(whole).Select(b => b.ToString("x2", CultureInfo.InvariantCulture)));
+                if (whole.Length != total || digest != sha) { Mismatched++; continue; }
+                _done[sha] = whole; _order.Enqueue(sha); Bytes += whole.Length; Received++;
+                while (_order.Count > 1 && Bytes > LimitBytes) { string old = _order.Dequeue(); Bytes -= _done[old].Length; _done.Remove(old); }
+            }
+        }
+        /// <summary>整幅字节；没收到（或已放掉）时为 null。</summary>
+        public byte[] Get(string sha256) => _done.TryGetValue(sha256.ToLowerInvariant(), out var data) ? data : null;
+        /// <summary>元数据一项的整幅字节：带 dataBase64 的直接解开，带 blob 的按 sha256 取；没收到时为 null。</summary>
+        public byte[] FrameBytes(Dictionary<string, object> frame)
+        {
+            if (frame.ContainsKey("dataBase64")) return Convert.FromBase64String(Json.Str(frame, "dataBase64"));
+            var blob = Json.Obj(frame, "blob");
+            return blob == null ? null : Get(Json.Str(blob, "sha256"));
+        }
+    }
+
     public sealed class LinkClient : IDisposable
     {
-        public const string SdkVersion = "1.3";
+        public const string SdkVersion = "1.4";
+        public const string FramesChannel = "sensor.frames";
+        /// <summary>sensor.frames 收到的画面字节（ADR-0151 2.3）。</summary>
+        public FrameStore Frames { get; } = new FrameStore();
         public const string ObservationSource = "observation-source.v1";
         public const string ControlPoint = "control-runtime-v1";
         public const string ParticipantsEnv = "OCEANSIM_LINK_PARTICIPANTS";
@@ -181,6 +238,7 @@ namespace OceanSim.Link
                     continue;
                 }
                 if (!_names.TryGetValue(frame.Item1, out var name)) continue;
+                if (name == FramesChannel) Frames.Feed(frame.Item4);          // 1.4：先收进 Frames，报文照旧交出
                 _byInstance.TryGetValue(frame.Item3, out var participant);
                 message = new Message { Channel = name, Period = frame.Item2, Body = frame.Item4, Instance = frame.Item3, Participant = participant };
                 return true;

@@ -91,6 +91,10 @@ class CounterRandom:
             self._keys[(component, stream)] = key      # 只是缓存，不是状态：值由键唯一决定
         return splitmix64(key ^ (int(counter) & _MASK))
 
+    def raw(self, component, stream, counter):
+        """64 位原始输出（宿主 CounterRandom::raw；P01 的 L2 随机数 l2random.Draws 从它起算）。"""
+        return self._raw(component, stream, counter)
+
     def uniform(self, component, stream, counter):
         """[0, 1) 上的均匀数，取高 53 位。"""
         return (self._raw(component, stream, counter) >> 11) / float(1 << 53)

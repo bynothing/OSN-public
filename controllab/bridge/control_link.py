@@ -5,6 +5,7 @@ Record full numeric inputs/outputs/confirmations, never infer a physical commit
 from a produced output or from connection loss.
 """
 import argparse
+import base64
 import gzip
 from collections import OrderedDict
 import json
@@ -93,6 +94,21 @@ def open_log(path):
     return path.open('w',encoding='utf-8',buffering=1)
 
 
+def inline_frames(document, store):
+    """S01 (ADR-0151 2.3): in an oceansim-imaging-frames/2 run a frame above 16 KiB carries only {"blob":{"bytes","sha256","index"}};
+    its bytes arrive first on sensor.frames (linkfw 1.6 keeps them in link.blobs). Put them back as dataBase64 (the blob stays) so the
+    algorithm, the display and the control log get the whole frame. Frames whose bytes did not arrive stay as references."""
+    if store is None or not isinstance(document, dict):
+        return document
+    for frame in document.get('frames') or []:
+        blob = frame.get('blob')
+        if blob and 'dataBase64' not in frame:
+            data = store.get(blob.get('sha256', ''))
+            if data is not None:
+                frame['dataBase64'] = base64.b64encode(data).decode('ascii')
+    return document
+
+
 def channel_session(own):
     sys.path.insert(0,str(Path(__file__).resolve().parent))
     from control_channels import ChannelSession
@@ -103,6 +119,7 @@ class ControlBridge:
     # W16 (D28): channel lists only. The original four-channel targets, guidance, missions and their reference policies are gone.
     def __init__(self, runtime, emit, own_config, own_channels, expected_run=None):
         self.expected_run = expected_run
+        self.frames = None                                # S01: link.blobs (sensor.frames bytes) when the SDK has it
         self.notify_lifecycle = None
         self.first_target = None
         self.wait_for_target = False
@@ -279,7 +296,10 @@ class ControlBridge:
         self.pending_frame,self.pending_result,self.pending_configuration=frame,result,configuration
         self.outputs[key] = (packed(packet),output)
         while len(self.outputs)>128: self.outputs.popitem(last=False)
-        self.emit('computed',dict(**({} if not self.channels.held else dict(heldChannels=self.channels.held)),input=packet,algorithmInput=frame,referenceSource='application',output=output,runtime=result))
+        # S01 (ADR-0151 2.3): the control log and the display keep whole large frames (bytes from sensor.frames put back as dataBase64).
+        # The runtime itself got the samples as sent (large frames as references): it does not read pictures and its stdio budget is 1 MiB.
+        logged = frame if '"blob":' not in (packet.get('sensorSamplesJson') or '') else dict(frame, sensors=inline_frames(json.loads(packet['sensorSamplesJson']), self.frames))
+        self.emit('computed',dict(**({} if not self.channels.held else dict(heldChannels=self.channels.held)),input=packet,algorithmInput=logged,referenceSource='application',output=output,runtime=result))
         return output
 
     def finish(self):
@@ -292,6 +312,7 @@ class ControlBridge:
 # touches control.*, is never written to the control I/O log and never reaches ControlRuntime; losing it changes nothing
 # in the control cycle. Frames are the host's own imaging frames (same bytes as the role port and the run journal).
 DISPLAY_CHANNELS = ('sensor.imaging', 'sensor.depth', 'sensor.attitude', 'sensor.dvl', 'sensor.altimeter', 'sensor.usbl')
+FRAMES_CHANNEL = 'sensor.frames'                     # S01: bytes of large frames; only offered in runs with an L2 frame device
 
 
 class SensorDisplay:
@@ -324,7 +345,12 @@ class SensorDisplay:
 
     def run(self):
         try:
-            self.link = self.linkfw.connect(name='oceansim-control-lab-display', point=None, subscribes=list(DISPLAY_CHANNELS), version=package_version(), **self.target)
+            try:                                         # S01: also the frame bytes when the run offers them; an older run refuses the name
+                self.link = self.linkfw.connect(name='oceansim-control-lab-display', point=None, subscribes=list(DISPLAY_CHANNELS) + [FRAMES_CHANNEL],
+                                                version=package_version(), **self.target)
+            except self.linkfw.Rejected as error:
+                if error.reason != 'subscription-unknown': raise
+                self.link = self.linkfw.connect(name='oceansim-control-lab-display', point=None, subscribes=list(DISPLAY_CHANNELS), version=package_version(), **self.target)
         except Exception as error:                       # the platform may not offer the channel (older host): say so, control goes on
             self.write('display.status', dict(connected=False, error=type(error).__name__ + ': ' + str(error)))
             return
@@ -343,7 +369,9 @@ class SensorDisplay:
                     if channel == 'sensor.imaging':
                         payload = json.loads(body.get('payloadJson') or '{}')
                         self.clock = payload.get('clock', self.clock)
+                        inline_frames(payload, getattr(self.link, 'blobs', None))   # S01: sensor.frames came first
                         for frame in payload.get('frames', []):
+                            if 'blob' in frame and 'dataBase64' not in frame: continue   # bytes lost (UDP): keep the previous picture
                             self.frames[frame['id']] = frame
                     else:
                         self.readings[body.get('sensor') or channel] = dict(body, channel=channel, period=period)
@@ -438,6 +466,7 @@ def main():
             with connect(linkfw,name='oceansim-control-lab',point='control-runtime-v1',transport=args.transport,host=args.host,port=args.port,version=package_version(),
                          capabilities=['sensor-samples.v2','actuation-receipt.v1','observation-source.v1']) as link:
                 emit('connected',dict(transport=args.transport,host=args.host,port=args.port,welcome=link.welcome))
+                bridge.frames = getattr(link, 'blobs', None)    # S01: sensor.frames bytes collected by linkfw 1.6
                 if args.display_sensors and args.stdio:
                     sensors=SensorDisplay(linkfw,display,args.transport,args.host,args.port);sensors.start()
                 if args.stdio:
@@ -483,6 +512,7 @@ def run_stdio(link, bridge, emit):
         request = dict(runId=bridge.runtime.run, session=link.welcome['session'], commandId=command_id, action=action)
         link.publish('control.lifecycle', request)
         last_send = time.monotonic()
+    bridge.frames = getattr(link, 'blobs', None)        # S01: sensor.frames bytes collected by linkfw 1.6
     if 'control.lifecycle' in link.channels:
         bridge.notify_lifecycle = notify
     else:
