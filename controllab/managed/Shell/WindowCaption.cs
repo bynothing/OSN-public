@@ -78,7 +78,7 @@ namespace OceanSim.DesktopShell
             button.Foreground = foreground;
             button.Background = button.IsMouseOver || openMenu == button ? hover : Brushes.Transparent;
             bool keyboard = button.IsKeyboardFocused && System.Windows.Input.InputManager.Current.MostRecentInputDevice is System.Windows.Input.KeyboardDevice;
-            button.BorderBrush = keyboard ? ColorBrush("#548AF7") : Brushes.Transparent;
+            button.BorderBrush = keyboard ? ColorBrush("#5AA2FF") : Brushes.Transparent;
         }
         private void SetOpenMenu(Button button)
         {
@@ -96,7 +96,7 @@ namespace OceanSim.DesktopShell
         private bool fullScreen;
         private ScreenPlacement.WindowPlacementData? beforeFullScreen;
         public bool FullScreen => fullScreen;
-        private Brush foreground = ColorBrush("#DFE1E5"), hover = ColorBrush("#393B40");
+        private Brush foreground = ColorBrush("#E4EDF4"), hover = ColorBrush("#1A2C3B");
         public void SetActivity(string value){subtitle.Text="  /  "+value;}
         /// <summary>独立窗口用：标题取页面标题，不带"/ 海洋应用"副标题。</summary>
         /// <summary>显示/隐藏"有新版本"提示；text 为空即隐藏。</summary>
@@ -108,7 +108,7 @@ namespace OceanSim.DesktopShell
         }
         public void SetTitle(string value){title.Text=string.IsNullOrWhiteSpace(value)?"海洋智能装备仿真平台":value;subtitle.Text="";}
         /// <summary>当前标题栏配色（背景、文字、悬停），新开的独立窗口沿用。</summary>
-        public string[] Theme { get; private set; } = { "#2B2D30", "#DFE1E5", "#393B40", "12" };
+        public string[] Theme { get; private set; } = { "#0C1720", "#E4EDF4", "#1A2C3B", "12" };
 
         public WindowCaption(Window target, FrameworkElement content)
         {
@@ -120,16 +120,16 @@ namespace OceanSim.DesktopShell
             root = new Grid();
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(36) });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-            header = new Grid { Background = ColorBrush("#2B2D30") };
+            header = new Grid { Background = ColorBrush("#0C1720") };
             header.ColumnDefinitions.Add(new ColumnDefinition());
             header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var brand = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(13,0,0,0) };
-            var emblem = new Border { Width = 20, Height = 20, CornerRadius = new CornerRadius(5), Background = ColorBrush("#3574F0"), Margin = new Thickness(0,0,9,0) };
+            var emblem = new Border { Width = 20, Height = 20, CornerRadius = new CornerRadius(5), Background = ColorBrush("#1F6BE0"), Margin = new Thickness(0,0,9,0) };
             emblem.Child = new Path { Data = Geometry.Parse("M2,5 C4,1 7,9 10,5 M2,9 C4,5 7,13 10,9"), Stroke = Brushes.White, StrokeThickness = 1.3, Width = 12, Height = 14, Stretch = Stretch.None, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             brand.Children.Add(emblem);
             title = new TextBlock { Text = "海洋智能装备仿真平台", FontSize = fontSize, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
             subtitle = new TextBlock { Text = "  /  海洋应用", FontSize = fontSize, VerticalAlignment = VerticalAlignment.Center };
-            brand.Children.Add(title); brand.Children.Add(subtitle); brand.Children.Add(menuStrip); header.Children.Add(brand);
+            brand.Children.Add(title); brand.Children.Add(subtitle); menuStrip.Margin = new Thickness(14,0,0,0); brand.Children.Add(menuStrip); header.Children.Add(brand);
             var buttons = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0,0,5,0) };
             Grid.SetColumn(buttons,1); header.Children.Add(buttons);
             minimize = CaptionButton("最小化", "M3,8.5 L11,8.5", false);
@@ -140,7 +140,7 @@ namespace OceanSim.DesktopShell
             maximize.Click += (s,e) => { if (window.WindowState == WindowState.Maximized) SystemCommands.RestoreWindow(window); else SystemCommands.MaximizeWindow(window); };
             close.Click += (s,e) => window.Close(); // Existing active-run confirmation stays in ShellWindow.OnClosing.
             update = new Button { Height = 24, Padding = new Thickness(10,0,10,0), Margin = new Thickness(0,6,8,6), BorderThickness = new Thickness(0), FontSize = fontSize,
-                Foreground = Brushes.White, Background = ColorBrush("#3574F0"), Visibility = Visibility.Collapsed, Cursor = System.Windows.Input.Cursors.Hand };
+                Foreground = Brushes.White, Background = ColorBrush("#1F6BE0"), Visibility = Visibility.Collapsed, Cursor = System.Windows.Input.Cursors.Hand };
             WindowChrome.SetIsHitTestVisibleInChrome(update,true);
             var pill = new FrameworkElementFactory(typeof(Border));
             pill.SetBinding(Border.BackgroundProperty,new System.Windows.Data.Binding("Background") { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
@@ -154,12 +154,12 @@ namespace OceanSim.DesktopShell
             buttons.Children.Add(update);
             buttons.Children.Add(minimize); buttons.Children.Add(maximize); buttons.Children.Add(close);
             root.Children.Add(header); Grid.SetRow(content,1); root.Children.Add(content);
-            frame = new Border { BorderThickness = new Thickness(1), BorderBrush = ColorBrush("#393B40"), Background = header.Background, Child = root };
+            frame = new Border { BorderThickness = new Thickness(1), BorderBrush = ColorBrush("#1A2C3B"), Background = header.Background, Child = root };
             window.Content = frame;
             window.StateChanged += (s,e) => UpdateWindowState();
             window.Activated += (s,e) => { title.Opacity = 1; subtitle.Opacity = .72; };
             window.Deactivated += (s,e) => { title.Opacity = .65; subtitle.Opacity = .5; SetOpenMenu(null); };
-            ApplyTheme("#2B2D30", "#DFE1E5", "#393B40");
+            ApplyTheme("#0C1720", "#E4EDF4", "#1A2C3B");
             UpdateWindowState();
         }
 
@@ -203,7 +203,7 @@ namespace OceanSim.DesktopShell
         private Button CaptionButton(string label, string geometry, bool danger)
         {
             var glyph = new Path { Data = Geometry.Parse(geometry), Width = 15, Height = 15, StrokeThickness = 1.15, Stretch = Stretch.None, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, StrokeLineJoin = PenLineJoin.Round };
-            var button = new Button { Width = 42, Height = 36, Padding = new Thickness(0), BorderThickness = new Thickness(0), Background = Brushes.Transparent, Foreground = foreground, Content = glyph, ToolTip = label };
+            var button = new Button { Width = 42, Height = 36, Padding = new Thickness(0), BorderThickness = new Thickness(0), BorderBrush = Brushes.Transparent, Background = Brushes.Transparent, Foreground = foreground, Content = glyph, ToolTip = label };
             AutomationProperties.SetName(button,label);
             WindowChrome.SetIsHitTestVisibleInChrome(button,true);
             var border = new FrameworkElementFactory(typeof(Border));
@@ -221,7 +221,7 @@ namespace OceanSim.DesktopShell
             button.LostMouseCapture += (s,e) => { button.Opacity = 1; };
             button.MouseEnter += (s,e) => { button.Background = danger ? ColorBrush("#C64146") : hover; glyph.Stroke = danger ? Brushes.White : foreground; };
             button.MouseLeave += (s,e) => { button.Opacity = 1; button.Background = Brushes.Transparent; glyph.Stroke = foreground; };
-            button.IsKeyboardFocusedChanged += (s,e) => button.BorderBrush = button.IsKeyboardFocused ? ColorBrush("#548AF7") : Brushes.Transparent;
+            button.IsKeyboardFocusedChanged += (s,e) => button.BorderBrush = button.IsKeyboardFocused ? ColorBrush("#5AA2FF") : Brushes.Transparent;
             return button;
         }
         private void UpdateWindowState()

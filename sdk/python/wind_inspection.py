@@ -1,6 +1,7 @@
 """海上风电导管架巡检：一个完整的外部控制程序。配任务“海上风电导管架巡检”（wind-jacket-inspection）和巡澜 X8。
 
     python -I wind_inspection.py --port <本次 TCP 端口> [--log 日志.jsonl] [--photos 照片目录]
+    python -I wind_inspection.py --window [--port 端口]   带窗口：看它收到什么、怎么判断、发出什么（wind_window.py）
     python -I wind_inspection.py --plan 任务.json        只排航线、打印观察点，不连平台
 
 它只用任务简报里的图纸（构件、阳极设计位置、海缆计划路由、坞的位置）和艇上的设备：融合定位、姿态、测高、相机。不读场景真值。
@@ -15,7 +16,7 @@
   桩脚    旁边的海床比图纸水深低，退后放低，看桩身在哪儿入泥
 时间快用完时（--home-s）放下没看的，直接回坞；还没细看的可疑处记进日志，标明没有确认。
 要换算法：改 Mission.build（看什么、怎么走）、Inspector.suspect 和 Inspector.verify（怎么算不对）或 Helm.force（怎么控制），其余不用动。换潜航器要改下面 X8 的几个数。
-只用标准库和本目录的 linkfw、imaging_frames、first_controller、wind_findings。
+只用标准库和本目录的 linkfw、imaging_frames、first_controller、wind_findings（--window 时再加 wind_window）。
 """
 import argparse
 import heapq
@@ -589,7 +590,8 @@ class Inspector:
         return self.helm.force(goal, yaw, leg.speed, inside and ("出坞" if leg.stage == "出坞" else "进坞")), lamp
 
 
-def run(options, log=None):
+def run(options, log=None, watch=None):
+    """从接上跑到平台结束。watch：窗口（wind_window.Watch），不写就没有。"""
     def note(event, **data):
         text = json.dumps(dict(event=event, **data), ensure_ascii=False)
         if log:
@@ -597,11 +599,15 @@ def run(options, log=None):
             log.flush()
         if event != "track":
             print(text, flush=True)
+        if watch:
+            watch.note(event, data)
     bound = dict(participants=[options.participant]) if options.participant else {}
     link = linkfw.connect(name=options.name, point="control-runtime-v1", transport="tcp", host=options.host, port=options.port, version="1.0", world_requests=True,
                           capabilities=[linkfw.OBSERVATION_SOURCE, "sensor-samples.v2"], **bound)
     setup = brief = inspector = None
     lamp, stopped, tick = None, False, 0
+    if watch:
+        watch.joined()
     with link:
         for message in iter(link.receive, None):
             to = dict(participant=message.participant) if message.participant else {}
@@ -622,6 +628,8 @@ def run(options, log=None):
                     inspector = Inspector(data, options, note)
                 if body.get("positionSource") != "estimation" or body.get("attitudeSource") != "estimation":
                     raise RuntimeError("要用艇上的融合定位（现在是 %s、%s）" % (body.get("positionSource"), body.get("attitudeSource")))
+                if watch:
+                    watch.gate(link)
                 t, step = float(body["timeS"]), int(body["sourceStep"])
                 inspector.read(body, link.blobs, t, body["positionNedM"], body["eulerRpyRad"])
                 wanted = inspector.step(t)
@@ -631,6 +639,8 @@ def run(options, log=None):
                     stopped = True
                     continue
                 force, level = wanted
+                if watch:
+                    watch.cycle(body, inspector, force, level)
                 if inspector.requests:
                     link.world_request(inspector.requests, period, **to)
                     inspector.requests = []
@@ -666,6 +676,8 @@ def main():
     parser.add_argument("--log", help="把计划、每处看过的地方、航迹逐行记进这个 JSONL 文件")
     parser.add_argument("--photos", help="把每处拍到的画面存进这个目录（PNG）")
     parser.add_argument("--plan", help="只排计划：任务内容 JSON 文件")
+    parser.add_argument("--window", action="store_true", help="开一个窗口；端口可以在窗口里填")
+    parser.add_argument("--scale", default="1", help="窗口放大几倍（1、1.25、1.5、2）")
     options = parser.parse_args()
     if options.plan:
         mission = Mission(json.loads(Path(options.plan).read_text(encoding="utf-8"))["roles"][0]["brief"]["data"])
@@ -673,11 +685,19 @@ def main():
             print("%-6s %-10s %5.1f m  到 %s" % (leg.stage, leg.look or "", sum(math.dist(a, b) for a, b in zip(leg.path, leg.path[1:])), [round(v, 1) for v in leg.path[-1]]))
         print("全程 %.0f m，看 %d 处" % (mission.length(), sum(1 for leg in mission.legs if leg.look)))
         return 0
-    if not options.port:
-        parser.error("要 --port（或 --plan）")
+    if not options.port and not options.window:
+        parser.error("要 --port（或 --window、--plan）")
+    if options.window:
+        try:
+            import wind_window
+        except ImportError:
+            parser.error("这个 Python 没有 tkinter，开不了窗口（平台自带的就没有）。换一个装了 tkinter 的 Python，或去掉 --window")
     log = open(options.log, "w", encoding="utf-8") if options.log else None
     try:
-        run(options, log)
+        if options.window:
+            wind_window.Window(options, lambda watch: run(options, log, watch)).show()
+        else:
+            run(options, log)
     finally:
         if log:
             log.close()

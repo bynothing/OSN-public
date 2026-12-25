@@ -3,7 +3,7 @@
  "note": "本仓库由海智演域（OceanSim Nexus）主仓库导出；下列提交与摘要用于核对每个文件的来源。",
  "sources": [
   {
-   "commit": "7ba54bf22e99bea61754a3d66643b4ce40463e9a",
+   "commit": "7cc5c43ca0477e143ba87ea0d1262689629d9c87",
    "uncommittedChanges": false
   }
  ],
@@ -114,7 +114,7 @@
   },
   "controllab/managed/Shell/WindowCaption.cs": {
    "source": "desktop-shell/WindowCaption.cs",
-   "sha256": "2bb2cba8e6972a661bf785de5f2bf8796612820128af69fff26f2e36d8f89836"
+   "sha256": "15acefc0bf6162506d58342c5e72ba4dac6be70481e7c2be5c761461862fb9c6"
   },
   "controllab/managed/Shell/app.manifest": {
    "source": "desktop-shell/app.manifest",
@@ -422,7 +422,7 @@
   },
   "sdk/README.md": {
    "source": "open-source/osn-public/sdk/README.md",
-   "sha256": "44cfce10c922be138a3350bc5410359531d47dad634544d7b4d851ae9cbf576e"
+   "sha256": "4194694eac466d4f34b2a20589b8108717136409ab80edd2231fc72c89093df1"
   },
   "sdk/cpp/CMakeLists.txt": {
    "source": "open-source/osn-public/sdk/cpp/CMakeLists.txt",
@@ -590,7 +590,7 @@
   },
   "sdk/python/tests/test_programs.py": {
    "source": "open-source/osn-public/sdk/python/tests/test_programs.py",
-   "sha256": "31f6a8ae4f0e2209c1d93faed21a891f0984537c128b451c9493f69450ee5b44"
+   "sha256": "740dbefd7c89d657c6066bb0cebe2328eb3aa07fec1954a7671021d2df90a507"
   },
   "sdk/python/tracking_demo.py": {
    "source": "sdk/link/python/tracking_demo.py",
@@ -602,7 +602,11 @@
   },
   "sdk/python/wind_inspection.py": {
    "source": "sdk/link/python/wind_inspection.py",
-   "sha256": "e92c86ef61c3a2eb3072a19adbfb009168bc07216626927f25e44e5a2c81842b"
+   "sha256": "bfe6c61b0cbe516c003a153a77df4424b757890dac35423c997c21c78bda399c"
+  },
+  "sdk/python/wind_window.py": {
+   "source": "sdk/link/python/wind_window.py",
+   "sha256": "516851d2a456409bc1b5a85517ab38a61d206ace971169131f39fcca728fa30b"
   },
   "sdk/samples/imaging-frames/capture.ndjson": {
    "source": "open-source/osn-public/sdk/samples/imaging-frames/capture.ndjson",

@@ -29,7 +29,7 @@
 | `target_tracking.py` | 用相机或声呐找到目标，开过去停住 | 平台，装了成像相机或成像声呐 |
 | `tracking_demo.py` | 一条命令跑上一个程序：布置目标、起平台、跑多个种子、给误差 | `--package <桌面包目录>` |
 | `surface_station.py`、`surface_course.py`（配 `surface_boat.py`） | 水面船定点保持；航道穿越、认浮标 | 平台的三个水面任务 |
-| `wind_inspection.py`（配 `wind_findings.py`） | 海上风电导管架巡检：排航线、出坞、看海缆和阳极、判断异常、回坞 | 平台的“海上风电导管架巡检”任务 |
+| `wind_inspection.py`（配 `wind_findings.py`；加 `--window` 开窗口 `wind_window.py`，看它收到什么、怎么判断、发出什么） | 海上风电导管架巡检：排航线、出坞、看海缆和阳极、判断异常、回坞 | 平台的“海上风电导管架巡检”任务 |
 
 水面船和风电巡检里的载体、场景参数是示范用的，不代表真实的船、潜航器或风场。
 

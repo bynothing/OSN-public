@@ -7,7 +7,7 @@ import pytest
 
 from conftest import ROOT, SDK
 
-LIBRARIES = {"linkfw", "sensor_samples", "imaging_frames", "actuation_receipt", "observation_receipt", "mavlink", "surface_boat", "wind_findings"}
+LIBRARIES = {"linkfw", "sensor_samples", "imaging_frames", "actuation_receipt", "observation_receipt", "mavlink", "surface_boat", "wind_findings", "wind_window"}
 PROGRAMS = sorted(p.stem for p in SDK.glob("*.py") if p.stem not in LIBRARIES)
 
 
