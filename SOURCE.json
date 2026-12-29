@@ -3,7 +3,7 @@
  "note": "本仓库由海智演域（OceanSim Nexus）主仓库导出；下列提交与摘要用于核对每个文件的来源。",
  "sources": [
   {
-   "commit": "7cc5c43ca0477e143ba87ea0d1262689629d9c87",
+   "commit": "c2ccb4c8d58ff997466c903f9c5ea7bb5f7d0ab8",
    "uncommittedChanges": false
   }
  ],
@@ -422,7 +422,7 @@
   },
   "sdk/README.md": {
    "source": "open-source/osn-public/sdk/README.md",
-   "sha256": "4194694eac466d4f34b2a20589b8108717136409ab80edd2231fc72c89093df1"
+   "sha256": "a4044aed44184220111a02639031e54cd9bb1dadeb26611bedcb8dab74fd0d44"
   },
   "sdk/cpp/CMakeLists.txt": {
    "source": "open-source/osn-public/sdk/cpp/CMakeLists.txt",
@@ -516,6 +516,14 @@
    "source": "sdk/link/python/first_controller.py",
    "sha256": "b15cee119349c5889c44abca3dc67025d7f8c39d9cba0d9607c125028a40a5f8"
   },
+  "sdk/python/fleet_search.py": {
+   "source": "sdk/link/python/fleet_search.py",
+   "sha256": "d1d4de006e87c6ce7fb5b59331305c185387b811c6be6c89f9b22a05baaa2672"
+  },
+  "sdk/python/fleet_window.py": {
+   "source": "sdk/link/python/fleet_window.py",
+   "sha256": "7a209bcd14f38801e978c1cfde31aa063f1a6259bf6e348c457dfe55214e765a"
+  },
   "sdk/python/imaging_frames.py": {
    "source": "sdk/link/python/imaging_frames.py",
    "sha256": "be758717bd20748a542f02d4c053d35ade2480ba19c165bc2226df0020a76ce0"
@@ -590,7 +598,7 @@
   },
   "sdk/python/tests/test_programs.py": {
    "source": "open-source/osn-public/sdk/python/tests/test_programs.py",
-   "sha256": "740dbefd7c89d657c6066bb0cebe2328eb3aa07fec1954a7671021d2df90a507"
+   "sha256": "09336981936ba8298ce9bb0c419d526df9432460f58e388a3001360f4234c73f"
   },
   "sdk/python/tracking_demo.py": {
    "source": "sdk/link/python/tracking_demo.py",
@@ -602,11 +610,11 @@
   },
   "sdk/python/wind_inspection.py": {
    "source": "sdk/link/python/wind_inspection.py",
-   "sha256": "bfe6c61b0cbe516c003a153a77df4424b757890dac35423c997c21c78bda399c"
+   "sha256": "982c2b2b6127198372caa96ff1e0b4c717c8ebbfb1804663e82c183a15cfb704"
   },
   "sdk/python/wind_window.py": {
    "source": "sdk/link/python/wind_window.py",
-   "sha256": "516851d2a456409bc1b5a85517ab38a61d206ace971169131f39fcca728fa30b"
+   "sha256": "56f0d7ba08d333dde3dcfddad90b36f70a71213feca66f555b7dea137d74e082"
   },
   "sdk/samples/imaging-frames/capture.ndjson": {
    "source": "open-source/osn-public/sdk/samples/imaging-frames/capture.ndjson",

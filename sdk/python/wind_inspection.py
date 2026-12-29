@@ -691,7 +691,7 @@ def main():
         try:
             import wind_window
         except ImportError:
-            parser.error("这个 Python 没有 tkinter，开不了窗口（平台自带的就没有）。换一个装了 tkinter 的 Python，或去掉 --window")
+            parser.error("这个 Python 没有 tkinter，开不了窗口。换一个装了 tkinter 的 Python，或去掉 --window")
     log = open(options.log, "w", encoding="utf-8") if options.log else None
     try:
         if options.window:

@@ -149,7 +149,7 @@ class Window:
         text = self.port.get().strip()
         if not text.isdigit() or self.watch.state in ("joining", "joined"):
             return
-        self.options.port, self.watch = int(text), Watch()
+        self.options.port, self.watch = int(text), type(self.watch)()
         self.watch.state = "joining"
         self.c.delete("live", "map")
         self.shown = {}
